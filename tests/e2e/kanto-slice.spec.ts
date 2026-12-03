@@ -115,7 +115,7 @@ test('clearing the nursery unlocks the relay and its boss can be defeated', asyn
   expect(hud!.x + hud!.width).toBeLessThan(640);
   await page.screenshot({ path: testInfo.outputPath('repetidor-640x320.png') });
   await page.clock.runFor(3_000);
-  await expect(page.getByRole('status')).toContainText('carril 2');
+  await expect(page.getByRole('status')).toHaveText(/^El jefe se dirige al carril [1-5]\.$/);
   await page.clock.runFor(25_000);
   await expect(page.getByRole('heading', { name: 'Repetidor recuperado' })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Resultado guardado · 370 monedas');

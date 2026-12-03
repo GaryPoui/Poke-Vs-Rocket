@@ -106,3 +106,7 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Las portadas empaquetadas bajaron de 1,60 MB a 1,11 MB. Los sprites Pokémon autorizados siguen pendientes de entrega.
 - Pasaron 21 verificaciones de diseño y motor, 14 pruebas de Chromium y una de caché offline. La auditoría de dependencias no reportó vulnerabilidades.
 - [Especificación](specs/013-kanto-terrain-art/spec.md) · [Memoria y prompts](memories/011-escenarios-kanto.md).
+
+### Verificación de la patrulla en GitHub Actions
+
+- La prueba del repetidor observó dos fases distintas de la patrulla entre el entorno local y CI. El caso de navegador verifica el aviso visible de cambio de carril. El caso determinista del motor verifica el carril esperado y el estado de blindaje. [Memoria](memories/011-escenarios-kanto.md).

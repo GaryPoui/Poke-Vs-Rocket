@@ -22,4 +22,6 @@ Los archivos se generaron con la herramienta integrada de ImageGen y se convirti
 
 ## Continuidad
 
+CI mostró que el reloj de navegador puede avanzar durante los pasos de interacción y capturar otro aviso de la patrulla. Se ajustó la expectativa de la prueba visual para cubrir el aviso de cualquier carril válido. La comprobación exacta se mantiene en la prueba del motor.
+
 Los sprites de las especies están pendientes de entrega con autorización de publicación. Este bloque está versionado en `feature/kanto-terrain-art`. [Especificación](../specs/013-kanto-terrain-art/spec.md) · [Registro de activos](../docs/ASSET_REGISTRY.md).
