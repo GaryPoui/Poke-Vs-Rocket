@@ -55,3 +55,10 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Las once misiones reutilizan los cuatro temas gráficos de Kanto para este pase. Los encuentros especiales y los desbloqueos de especies posteriores a Pikachu siguen planificados.
 - La simulación completó las 15 misiones en orden con el equipo inicial y las reservas concedidas por la campaña. La prueba a 640 × 320 verificó el bloqueo y acceso a la misión 15 y el desplazamiento del selector.
 - [Especificación y tareas](specs/007-kanto-campaign/spec.md).
+
+## 2026-12-03 · Kanto sin conexión
+
+- Se agregó un manifiesto, iconos y un service worker asociado al build. El navegador indica cuándo puede abrir Kanto sin conexión.
+- El build precarga solo el código, las cuatro portadas y los recursos de Kanto incluidos en esta versión. Las actualizaciones cambian la caché de recursos y conservan IndexedDB.
+- Chromium verificó recarga sin red, inicio de Phaser y guardado del resultado sin conexión. Se corrigió la diferencia de cabeceras entre la descarga previa y las peticiones del módulo y su hoja de estilos.
+- [Especificación](specs/008-kanto-offline/spec.md) · [Pruebas](tests/offline/kanto.spec.ts).

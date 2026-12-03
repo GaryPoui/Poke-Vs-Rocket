@@ -8,6 +8,8 @@ Con Node 22.17 o superior, ejecutá `npm ci` y `npm run dev`. Abrí la direcció
 
 Ejecutá `npm run typecheck`, `npm test` y `npm run build` para revisar el proyecto. Para las pruebas en Chromium, ejecutá `npx playwright install chromium` y `npm run test:e2e`. `npm run simulate` ejecuta una defensa programada y una partida con el tablero vacío.
 
+Para verificar el modo sin conexión, ejecutá `npm run test:offline`. También podés servir el build con `npm run preview`. Una vez que veas «Kanto disponible sin conexión», el navegador puede recargar el juego y seguir guardando localmente.
+
 - [Diseño del juego](docs/GAME_DESIGN_DOCUMENT.md)
 - [Alcance y puertas de entrega](docs/PROJECT_SCOPE.md)
 - [Investigación](docs/RESEARCH.md)

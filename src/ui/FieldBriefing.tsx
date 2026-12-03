@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BattleResult } from '../game/core/types.ts';
 import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
@@ -39,6 +39,21 @@ export function FieldBriefing({
   const route = useRef<HTMLElement>(null);
   const hasPikachu = isPikachuUnlocked(wins);
   const completed = missions.filter(({ level }) => wins.includes(level.id)).length;
+  const [offline, setOffline] = useState(() => !navigator.onLine);
+  const [offlineReady, setOfflineReady] = useState(() => Boolean(navigator.serviceWorker?.controller));
+  useEffect(() => {
+    const connection = () => setOffline(!navigator.onLine);
+    const controller = () => setOfflineReady(Boolean(navigator.serviceWorker?.controller));
+    window.addEventListener('online', connection);
+    window.addEventListener('offline', connection);
+    navigator.serviceWorker?.addEventListener('controllerchange', controller);
+    controller();
+    return () => {
+      window.removeEventListener('online', connection);
+      window.removeEventListener('offline', connection);
+      navigator.serviceWorker?.removeEventListener('controllerchange', controller);
+    };
+  }, []);
   useEffect(() => {
     const nav = route.current;
     const selected = nav?.querySelector<HTMLButtonElement>('[aria-current="step"]');
@@ -75,6 +90,7 @@ export function FieldBriefing({
       </section>
       <div className="briefing-footer">
       <p className="campaign-progress">{completed}/{missions.length} misiones completadas</p>
+      {offlineReady && <small>{offline ? 'Sin conexión · Kanto disponible' : 'Kanto disponible sin conexión'}</small>}
       <nav ref={route} className="mission-route" aria-label="Misiones de Kanto">
         {missions.map((item: Mission) => {
           const available = canPlay(item, wins);
