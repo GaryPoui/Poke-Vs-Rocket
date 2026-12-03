@@ -1,0 +1,136 @@
+export const TICKS_PER_SECOND = 20;
+export const CELL_WIDTH = 1000;
+
+export interface Rate {
+  amount: number;
+  every: number;
+}
+
+export interface Strike {
+  damage: number;
+  every: number;
+}
+
+export interface RangedStrike extends Strike {
+  range: number;
+}
+
+export interface DefenderStage {
+  hp: number;
+  attack?: RangedStrike;
+  income?: Rate;
+}
+
+export interface EvolutionRoute {
+  id: string;
+  cost: number;
+  minAge: number;
+}
+
+export interface DefenderArchetype extends DefenderStage {
+  cost: number;
+  cooldown: number;
+  evolution?: EvolutionRoute;
+}
+
+export interface EnemyArchetype {
+  hp: number;
+  speed: number;
+  attack: Strike;
+}
+
+export interface Catalog {
+  defenders: Readonly<Record<string, DefenderArchetype>>;
+  evolutions: Readonly<Record<string, DefenderStage>>;
+  enemies: Readonly<Record<string, EnemyArchetype>>;
+}
+
+export interface Spawn {
+  at: number;
+  lane: number;
+  enemy: string;
+}
+
+export interface Wave {
+  announceAt: number;
+  spawns: readonly Spawn[];
+}
+
+export interface Level {
+  id: string;
+  title: string;
+  version: number;
+  lanes: number;
+  columns: number;
+  initialEnergy: number;
+  passiveEnergy: Rate;
+  rewardCoins: number;
+  blockedCells?: readonly { lane: number; col: number }[];
+  waves: readonly Wave[];
+}
+
+export interface Unit {
+  id: number;
+  archetypeId: string;
+  stageId: string;
+  lane: number;
+  col: number;
+  hp: number;
+  joinedAt: number;
+  nextStrike: number;
+  nextIncome: number;
+}
+
+export interface Enemy {
+  id: number;
+  archetypeId: string;
+  lane: number;
+  x: number;
+  hp: number;
+  nextStrike: number;
+}
+
+export type Action =
+  | { type: 'deploy'; archetypeId: string; lane: number; col: number }
+  | { type: 'remove'; unitId: number }
+  | { type: 'evolve'; unitId: number; routeId: string };
+
+export type Command = Action & { tick: number; seq: number };
+
+export type RejectReason =
+  | 'invalid-order' | 'invalid-cell' | 'occupied' | 'blocked'
+  | 'unknown-archetype' | 'insufficient-energy' | 'cooldown'
+  | 'missing-unit' | 'no-evolution' | 'too-early';
+
+export interface BattleResult {
+  attemptId: string;
+  levelId: string;
+  contentVersion: number;
+  outcome: 'victory' | 'defeat';
+  tick: number;
+  firstWinCoins: number;
+}
+
+export type BattleEvent = { id: string } & (
+  | { type: 'rejected'; seq: number; reason: RejectReason }
+  | { type: 'deployed' | 'removed' | 'evolved'; unitId: number }
+  | { type: 'wave'; index: number; lanes: readonly number[] }
+  | { type: 'hit'; targetId: number; damage: number }
+  | { type: 'gate'; lane: number; blocked: number }
+  | { type: 'ended'; result: BattleResult }
+);
+
+export interface BattleSnapshot {
+  levelId: string;
+  attemptId: string;
+  seed: number;
+  tick: number;
+  energy: number;
+  wave: number;
+  waveCount: number;
+  gates: boolean[];
+  units: Unit[];
+  enemies: Enemy[];
+  cooldowns: Record<string, number>;
+  result: BattleResult | null;
+}

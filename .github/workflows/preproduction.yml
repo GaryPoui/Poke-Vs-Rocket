@@ -1,4 +1,4 @@
-name: Preproduction checks
+name: Project checks
 
 on:
   pull_request:
@@ -20,5 +20,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - name: Validate design and spec traceability
-        run: node --test
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test

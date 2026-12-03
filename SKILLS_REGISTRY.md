@@ -5,7 +5,7 @@ Verificación del 03/12/2026 en Windows.
 | Herramienta | Versión o ubicación | Estado |
 | --- | --- | --- |
 | Git | 2.52.0.windows.1 | Ejecutado |
-| GitHub CLI | 2.93.0 | Detectó GaryPoui en el keyring. La verificación por API chocó con el proxy local |
+| GitHub CLI | 2.93.0 | Detectó GaryPoui en el keyring. La verificación por terminal chocó con el proxy local. El conector verificó el login GaryPoui y no dispone de creación de repositorios |
 | Node.js | 22.17.1 | Ejecutado. Supera el mínimo general documentado de Vite para la rama 22 |
 | npm / pnpm | 11.12.1 / 11.5.2 | Ejecutados |
 | Codex CLI | 0.173.0 | Ejecutado con advertencia de escritura en el directorio global |
@@ -13,7 +13,8 @@ Verificación del 03/12/2026 en Windows.
 | uv / Specify | uv ausente del PATH. Specify 1.2.3 en `%USERPROFILE%/.local/bin/specify.exe` | Specify inicializó el proyecto sin red. La consulta de v1.4.7 por Git remoto falló |
 | Chrome / Edge | Ejecutables presentes en Program Files | Detectados |
 | Firebase CLI / Vercel CLI / Aseprite / ImageMagick | Ausentes de PATH | Por verificar en sus fases |
-| React / Vite / Vitest | Hay versiones en la caché de npm | Compatibilidad conjunta pendiente |
+| TypeScript | 5.9.3 | Instalado desde la caché con lockfile y comprobación estricta |
+| React / Vite / Vitest / Playwright | Hay archivos de distribución en la caché de npm | Las consultas sin conexión fallaron con ENOTCACHED. Compatibilidad conjunta pendiente |
 | Phaser | Sin caché npm detectada | Consulta al registro bloqueada por el proxy |
 
 | Skill o paquete | Fuente y versión | Licencia | Ruta y estado | Uso |

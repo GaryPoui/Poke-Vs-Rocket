@@ -8,4 +8,4 @@ Se crearon la constitución, archivos de colaboración, política de licencias, 
 
 Sigue pendiente verificar GitHub con una sesión funcional, instalar las skills externas validadas y contrastar versiones de las dependencias de producción. El trabajo local puede avanzar con marcadores visuales propios y las skills de Spec Kit instaladas.
 
-Commit asociado por asunto `chore: inicializar repositorio y GitHub Spec Kit`.
+Commit asociado `8e3fd98`.

@@ -1,0 +1,36 @@
+{
+  "id": "kanto-01",
+  "title": "Señal de auxilio",
+  "version": 1,
+  "lanes": 5,
+  "columns": 8,
+  "initialEnergy": 120,
+  "passiveEnergy": { "amount": 15, "every": 100 },
+  "rewardCoins": 60,
+  "waves": [
+    {
+      "announceAt": 200,
+      "spawns": [
+        { "at": 260, "lane": 2, "enemy": "scout" },
+        { "at": 550, "lane": 2, "enemy": "scout" }
+      ]
+    },
+    {
+      "announceAt": 960,
+      "spawns": [
+        { "at": 1020, "lane": 1, "enemy": "scout" },
+        { "at": 1120, "lane": 2, "enemy": "scout" },
+        { "at": 1230, "lane": 3, "enemy": "runner" }
+      ]
+    },
+    {
+      "announceAt": 1760,
+      "spawns": [
+        { "at": 1820, "lane": 3, "enemy": "scout" },
+        { "at": 1860, "lane": 1, "enemy": "runner" },
+        { "at": 1920, "lane": 2, "enemy": "runner" },
+        { "at": 2010, "lane": 2, "enemy": "scout" }
+      ]
+    }
+  ]
+}

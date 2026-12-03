@@ -6,4 +6,4 @@
 4. Revisá el diff, la procedencia de assets y los datos sensibles antes de publicar.
 5. Actualizá el índice de memorias y abrí una revisión contra development.
 
-La integración de Spec Kit instalada es 1.2.3 con scripts PowerShell. Ejecutá `specify version` y revisá la sección de herramientas del registro de skills para reproducir el entorno. Las pruebas de diseño se ejecutan con Node 22 mediante `node --experimental-test-isolation=none --test`. Esta opción evita el bloqueo de procesos hijo de la terminal administrada.
+La integración de Spec Kit instalada es 1.2.3 con scripts PowerShell. Ejecutá `specify version` y revisá la sección de herramientas del registro de skills para reproducir el entorno. Con Node 22.17 o superior, ejecutá `npm ci`, `npm run typecheck` y `npm test`. El script de pruebas evita el bloqueo de procesos hijo de la terminal administrada.

@@ -1,0 +1,275 @@
+import { lookup, validateLevel } from './content.ts';
+import { evolveUnit } from './evolution.ts';
+import { CELL_WIDTH } from './types.ts';
+import type {
+  BattleEvent, BattleResult, BattleSnapshot, Catalog, Command, DefenderStage,
+  Enemy, Level, RejectReason, Unit,
+} from './types.ts';
+
+type WithEventId<T> = T extends BattleEvent ? Omit<T, 'id'> : never;
+type EventData = WithEventId<BattleEvent>;
+
+function center(unit: Unit): number {
+  return unit.col * CELL_WIDTH + CELL_WIDTH / 2;
+}
+
+export class Battle {
+  readonly #level: Level;
+  readonly #catalog: Catalog;
+  readonly #attemptId: string;
+  readonly #seed: number;
+  readonly #gates: boolean[];
+  readonly #cooldowns = new Map<string, number>();
+  #units: Unit[] = [];
+  #enemies: Enemy[] = [];
+  #events: BattleEvent[] = [];
+  #tick = 0;
+  #sequence = -1;
+  #nextId = 1;
+  #announced = 0;
+  #spawnWave = 0;
+  #spawnIndex = 0;
+  #energy: number;
+  #result: BattleResult | null = null;
+
+  constructor(level: Level, catalog: Catalog, attemptId: string, seed: number) {
+    if (!attemptId || !Number.isInteger(seed) || seed < 0 || seed > 0xffff_ffff) {
+      throw new RangeError('A battle requires an attempt ID and an unsigned 32-bit seed');
+    }
+    validateLevel(level, catalog);
+    this.#level = structuredClone(level);
+    this.#catalog = structuredClone(catalog);
+    this.#attemptId = attemptId;
+    this.#seed = seed;
+    this.#gates = Array.from({ length: level.lanes }, () => true);
+    this.#energy = level.initialEnergy;
+  }
+
+  snapshot(): BattleSnapshot {
+    return {
+      levelId: this.#level.id,
+      attemptId: this.#attemptId,
+      seed: this.#seed,
+      tick: this.#tick,
+      energy: this.#energy,
+      wave: this.#announced,
+      waveCount: this.#level.waves.length,
+      gates: [...this.#gates],
+      units: this.#units.map((unit) => ({ ...unit })),
+      enemies: this.#enemies.map((enemy) => ({ ...enemy })),
+      cooldowns: Object.fromEntries(this.#cooldowns),
+      result: this.#result && { ...this.#result },
+    };
+  }
+
+  step(commands: readonly Command[] = []): readonly BattleEvent[] {
+    if (this.#result) return [];
+    this.#tick += 1;
+    this.#events = [];
+
+    for (const command of [...commands].sort((a, b) => a.seq - b.seq)) {
+      const reason = this.#apply(command);
+      if (reason) this.#emit({ type: 'rejected', seq: command.seq, reason });
+    }
+
+    this.#earnEnergy();
+    this.#spawn();
+    this.#attack();
+    this.#advanceEnemies();
+    this.#resolveGates();
+
+    if (!this.#result && this.#spawnWave === this.#level.waves.length && !this.#enemies.length) {
+      this.#finish('victory');
+    }
+    return this.#events;
+  }
+
+  #emit(event: EventData): void {
+    this.#events.push({
+      ...event,
+      id: `${this.#attemptId}:${this.#tick}:${this.#events.length}`,
+    });
+  }
+
+  #apply(command: Command): RejectReason | undefined {
+    if (command.tick !== this.#tick || !Number.isSafeInteger(command.seq) || command.seq <= this.#sequence) {
+      return 'invalid-order';
+    }
+    this.#sequence = command.seq;
+
+    if (command.type === 'deploy') return this.#deploy(command);
+    const unit = this.#units.find(({ id }) => id === command.unitId);
+    if (!unit) return 'missing-unit';
+
+    if (command.type === 'remove') {
+      this.#units = this.#units.filter(({ id }) => id !== unit.id);
+      this.#emit({ type: 'removed', unitId: unit.id });
+      return;
+    }
+    return this.#evolve(unit, command.routeId);
+  }
+
+  #deploy(command: Extract<Command, { type: 'deploy' }>): RejectReason | undefined {
+    const { lane, col, archetypeId } = command;
+    const archetype = lookup(this.#catalog.defenders, archetypeId);
+    if (!archetype) return 'unknown-archetype';
+    if (!Number.isInteger(lane) || lane < 0 || lane >= this.#level.lanes
+      || !Number.isInteger(col) || col < 0 || col >= this.#level.columns) return 'invalid-cell';
+    if (this.#level.blockedCells?.some((cell) => cell.lane === lane && cell.col === col)) return 'blocked';
+    if (this.#units.some((unit) => unit.lane === lane && unit.col === col)) return 'occupied';
+    if (this.#tick < (this.#cooldowns.get(archetypeId) ?? 0)) return 'cooldown';
+    if (this.#energy < archetype.cost) return 'insufficient-energy';
+
+    this.#energy -= archetype.cost;
+    this.#cooldowns.set(archetypeId, this.#tick + archetype.cooldown);
+    const unit: Unit = {
+      id: this.#nextId++, archetypeId, stageId: archetypeId, lane, col,
+      hp: archetype.hp, joinedAt: this.#tick, nextStrike: this.#tick,
+      nextIncome: this.#tick + (archetype.income?.every ?? 0),
+    };
+    this.#units.push(unit);
+    this.#emit({ type: 'deployed', unitId: unit.id });
+  }
+
+  #stage(unit: Unit): DefenderStage {
+    const stage = unit.stageId === unit.archetypeId
+      ? lookup(this.#catalog.defenders, unit.archetypeId)
+      : lookup(this.#catalog.evolutions, unit.stageId);
+    if (!stage) throw new Error(`Missing stage ${unit.stageId}`);
+    return stage;
+  }
+
+  #evolve(unit: Unit, routeId: string): RejectReason | undefined {
+    const archetype = lookup(this.#catalog.defenders, unit.archetypeId);
+    const route = archetype?.evolution;
+    const next = lookup(this.#catalog.evolutions, routeId);
+    if (!archetype || !route || !next || route.id !== routeId || unit.stageId !== unit.archetypeId) {
+      return 'no-evolution';
+    }
+    if (this.#tick - unit.joinedAt < route.minAge) return 'too-early';
+    if (this.#energy < route.cost) return 'insufficient-energy';
+
+    this.#energy -= route.cost;
+    evolveUnit(unit, archetype, next, routeId);
+    if (!archetype.income && next.income) unit.nextIncome = this.#tick + next.income.every;
+    this.#emit({ type: 'evolved', unitId: unit.id });
+  }
+
+  #earnEnergy(): void {
+    const { passiveEnergy } = this.#level;
+    if (this.#tick % passiveEnergy.every === 0) this.#energy += passiveEnergy.amount;
+
+    for (const unit of this.#units) {
+      const income = this.#stage(unit).income;
+      if (income && this.#tick >= unit.nextIncome) {
+        this.#energy += income.amount;
+        unit.nextIncome = this.#tick + income.every;
+      }
+    }
+  }
+
+  #spawn(): void {
+    const announced = this.#level.waves[this.#announced];
+    if (announced?.announceAt === this.#tick) {
+      this.#announced += 1;
+      this.#emit({ type: 'wave', index: this.#announced, lanes: [...new Set(announced.spawns.map((spawn) => spawn.lane))] });
+    }
+
+    const wave = this.#level.waves[this.#spawnWave];
+    if (!wave) return;
+    let spawn = wave.spawns[this.#spawnIndex];
+    while (spawn?.at === this.#tick) {
+      const spec = lookup(this.#catalog.enemies, spawn.enemy);
+      if (!spec) throw new Error(`Missing enemy ${spawn.enemy}`);
+      this.#enemies.push({
+        id: this.#nextId++, archetypeId: spawn.enemy, lane: spawn.lane,
+        x: this.#level.columns * CELL_WIDTH, hp: spec.hp, nextStrike: this.#tick,
+      });
+      this.#spawnIndex += 1;
+      spawn = wave.spawns[this.#spawnIndex];
+    }
+    if (this.#spawnIndex === wave.spawns.length) {
+      this.#spawnWave += 1;
+      this.#spawnIndex = 0;
+    }
+  }
+
+  #attack(): void {
+    for (const unit of this.#units) {
+      const strike = this.#stage(unit).attack;
+      if (!strike || this.#tick < unit.nextStrike) continue;
+
+      const x = center(unit);
+      let target: Enemy | undefined;
+      for (const enemy of this.#enemies) {
+        if (enemy.lane === unit.lane && enemy.hp > 0 && enemy.x >= x
+          && enemy.x - x <= strike.range && (!target || enemy.x < target.x)) target = enemy;
+      }
+      if (!target) continue;
+
+      this.#hit(target, strike.damage);
+      unit.nextStrike = this.#tick + strike.every;
+    }
+    this.#enemies = this.#enemies.filter(({ hp }) => hp > 0);
+  }
+
+  #advanceEnemies(): void {
+    for (const enemy of this.#enemies) {
+      const spec = lookup(this.#catalog.enemies, enemy.archetypeId);
+      if (!spec) throw new Error(`Missing enemy ${enemy.archetypeId}`);
+
+      const next = enemy.x - spec.speed;
+      let blocker: Unit | undefined;
+      for (const unit of this.#units) {
+        if (unit.hp > 0 && unit.lane === enemy.lane && center(unit) <= enemy.x
+          && (unit.col + 1) * CELL_WIDTH >= next && (!blocker || unit.col > blocker.col)) blocker = unit;
+      }
+      if (blocker) {
+        enemy.x = Math.min(enemy.x, (blocker.col + 1) * CELL_WIDTH);
+        if (this.#tick >= enemy.nextStrike) {
+          this.#hit(blocker, spec.attack.damage);
+          enemy.nextStrike = this.#tick + spec.attack.every;
+        }
+      } else {
+        enemy.x = next;
+      }
+    }
+    this.#units = this.#units.filter(({ hp }) => hp > 0);
+  }
+
+  #hit(target: Unit | Enemy, damage: number): void {
+    target.hp = Math.max(0, target.hp - damage);
+    this.#emit({ type: 'hit', targetId: target.id, damage });
+  }
+
+  #resolveGates(): void {
+    const crossings = new Map<number, number>();
+    for (const enemy of this.#enemies) {
+      if (enemy.x <= 0) crossings.set(enemy.lane, (crossings.get(enemy.lane) ?? 0) + 1);
+    }
+
+    let breached = false;
+    for (const [lane, blocked] of crossings) {
+      if (this.#gates[lane]) {
+        this.#gates[lane] = false;
+        this.#emit({ type: 'gate', lane, blocked });
+      } else {
+        breached = true;
+      }
+    }
+    this.#enemies = this.#enemies.filter(({ x }) => x > 0);
+    if (breached) this.#finish('defeat');
+  }
+
+  #finish(outcome: BattleResult['outcome']): void {
+    this.#result = {
+      attemptId: this.#attemptId,
+      levelId: this.#level.id,
+      contentVersion: this.#level.version,
+      outcome,
+      tick: this.#tick,
+      firstWinCoins: outcome === 'victory' ? this.#level.rewardCoins : 0,
+    };
+    this.#emit({ type: 'ended', result: { ...this.#result } });
+  }
+}

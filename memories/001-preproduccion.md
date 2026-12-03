@@ -12,4 +12,4 @@ El análisis detectó tres ambigüedades y las resolvió en spec y contratos. Lo
 
 Pendientes de entorno en [SKILLS_REGISTRY.md](../SKILLS_REGISTRY.md). Continuar desde [tasks.md](../specs/002-combat-simulation/tasks.md), con integración progresiva de motor, UI y guardado. Gestionar acceso GitHub antes de publicar y registrar cada recurso de terceros con su alcance de uso.
 
-Commit asociado por asunto `docs: definir preproduccion y primera partida de Kanto`.
+Commit asociado `85cdc45`.

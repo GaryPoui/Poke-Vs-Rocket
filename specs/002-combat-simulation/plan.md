@@ -8,7 +8,7 @@ Implementar un núcleo TypeScript puro para el nivel Kanto 01. Agregar un adapta
 
 ## Contexto técnico
 
-TypeScript estricto, Phaser y React/Vite, Vitest, Playwright e IndexedDB. Versiones de dependencias de aplicación pendientes de fijar mediante instalación y lockfile. El motor corre con 20 ticks/s, unidades y distancias enteras y avance explícito. La configuración de nivel se valida antes de cargar. En la primera partida el ancho se valida contra 640 × 320 CSS.
+TypeScript estricto, Phaser y React/Vite, Vitest, Playwright e IndexedDB. TypeScript 5.9.3 quedó fijo en el lockfile. Las dependencias visuales y los runners previstos requieren instalación comprobable. Las primeras pruebas del motor usan Node 22. El motor corre con 20 ticks/s, unidades y distancias enteras y avance explícito. La configuración de nivel se valida antes de cargar. El ancho objetivo es 640 × 320 CSS.
 
 ## Constitución
 

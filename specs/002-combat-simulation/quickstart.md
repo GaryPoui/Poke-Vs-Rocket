@@ -1,6 +1,6 @@
 # Verificación de la primera partida
 
-Para verificar datos y trazabilidad desde la terminal administrada, ejecutar `node --experimental-test-isolation=none --test` desde el repositorio. La app se agrega en la fase 2 y se valida con sus propios scripts.
+Desde el repositorio, ejecutar `npm ci`, `npm run typecheck`, `npm test` y `npm run simulate`. Los replays de Kanto 01 se ejecutan sin renderizador. Los siguientes pasos son la comprobación manual de la app tras integrar las tareas de interfaz y guardado.
 
 1. Abrir Señal de auxilio en invitado con viewport horizontal 640 × 320 CSS.
 2. Desplegar generador, atacante y tanque. Verificar costos, recarga y aviso de error al tocar una casilla ocupada.
