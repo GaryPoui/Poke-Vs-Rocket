@@ -4,6 +4,8 @@ Defensa por carriles para web. La campaña empieza en Kanto y propone 135 nivele
 
 Kanto tiene quince misiones jugables, desde «Señal de auxilio» hasta «La última frecuencia». Cada misión se desbloquea al ganar y guardar la anterior. La [bitácora](BITACORA.md) reúne el trabajo realizado y el [roadmap](docs/ROADMAP.md) describe las siguientes entregas.
 
+[Jugá la campaña de Kanto en Vercel](https://poke-vs-rocket.vercel.app/).
+
 Con Node 24.12 o superior, ejecutá `npm ci` y `npm run dev`. Abrí la dirección local que muestra Vite. La partida funciona en horizontal con toque, teclado y arrastre.
 
 Ejecutá `npm run typecheck`, `npm test` y `npm run build` para revisar el proyecto. Para las pruebas en Chromium, ejecutá `npx playwright install chromium` y `npm run test:e2e`. `npm run simulate` ejecuta una defensa programada y una partida con el tablero vacío.

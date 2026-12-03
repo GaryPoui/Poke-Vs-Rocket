@@ -30,6 +30,7 @@ export interface EvolutionRoute {
 export interface DefenderArchetype extends DefenderStage {
   cost: number;
   cooldown: number;
+  maxActive?: number;
   evolution?: EvolutionRoute;
 }
 
@@ -109,7 +110,7 @@ export type Command = Action & { tick: number; seq: number };
 
 export type RejectReason =
   | 'invalid-order' | 'invalid-cell' | 'occupied' | 'blocked'
-  | 'unknown-archetype' | 'insufficient-energy' | 'cooldown'
+  | 'unknown-archetype' | 'insufficient-energy' | 'cooldown' | 'deployment-limit'
   | 'missing-unit' | 'no-evolution' | 'too-early' | 'no-supply';
 
 export interface BattleResult {

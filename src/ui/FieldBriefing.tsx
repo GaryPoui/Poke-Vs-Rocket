@@ -139,12 +139,11 @@ export function FieldBriefing({
             <div>
               <strong>N.º {pokemon.dex} · {pokemon.name}</strong>
               <small>{pokemon.types} · {pokemon.role}</small>
-              <p>{available ? pokemon.description : pokemon.id === 'eevee'
-                ? 'Se suma al completar Kanto o mediante las fichas.' : 'Se suma al ganar Puente a contraluz.'}</p>
+              <p>{available || !('unlock' in pokemon) ? pokemon.description : pokemon.unlock}</p>
               {pokemon.id === 'attacker' && <small>Evolución en batalla: Ivysaur</small>}
             </div>
             {active ? <span className="dex-active">En equipo</span> : null}
-            {available && !active && (pokemon.id === 'pikachu' || pokemon.id === 'attacker' || pokemon.id === 'eevee')
+            {available && !active && pokemon.role === 'Atacante'
               ? <button type="button" onClick={() => { onStriker(pokemon.id); pokedex.current?.close(); }}>
                 Elegir a {pokemon.name}
               </button> : null}

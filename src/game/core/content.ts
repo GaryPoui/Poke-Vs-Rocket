@@ -48,6 +48,7 @@ export function validateLevel(level: Level, catalog: Catalog): void {
     validateStage(spec, id);
     integer(spec.cost, `${id} cost`);
     integer(spec.cooldown, `${id} cooldown`);
+    if (spec.maxActive !== undefined) integer(spec.maxActive, `${id} maximum active units`, 1);
     if (spec.evolution) {
       integer(spec.evolution.cost, `${id} evolution cost`);
       integer(spec.evolution.minAge, `${id} evolution wait`);

@@ -83,3 +83,10 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Se registró la aplicación web del proyecto Firebase `poke-vs-rocket-garypoui` y se habilitó la autenticación por correo. El primer despliegue creó la base en `nam5` al activar la API. Se borró esa base vacía con autorización y el archivo de Firebase ahora exige `southamerica-east1` al aprovisionar.
 - El envío a Vercel por CLI usa la cuenta Hobby autenticada. Queda pendiente autorizar el vínculo automático entre Vercel y GitHub. La pantalla de acceso muestra Google cuando el proveedor y la variable correspondiente estén configurados.
 - [Guía de despliegue](docs/DEPLOYMENT.md) · [Configuración de Firebase](docs/FIREBASE_SETUP.md).
+
+## 2026-12-03 · Lanzamiento web y recompensa final de Kanto
+
+- Se verificó Firestore Standard en `southamerica-east1`, se desplegaron las reglas y se habilitaron correo y Google. Vercel Hobby publicó la dirección permanente. Chromium confirmó victoria, respaldo y restauración desde dos perfiles, recarga sin conexión y apertura de OAuth en Google. WebKit abrió el tablero en un perfil de iPhone horizontal simulado.
+- Zapdos se desbloquea al guardar la victoria final. Puede reemplazar a Bulbasaur, cuesta 110 de energía y solo puede haber uno activo. La regla del motor y el flujo de Pokédex tienen pruebas propias. El desbloqueo se deriva del progreso y funciona con guardados anteriores.
+- Quedan pendientes el playtesting en dispositivos físicos, los sprites Pokémon autorizados y la vinculación automática de Vercel con GitHub.
+- [Juego web](https://poke-vs-rocket.vercel.app/) · [Memoria](memories/009-lanzamiento-kanto.md).

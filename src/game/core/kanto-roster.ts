@@ -18,16 +18,23 @@ export const roster = {
   pikachu: {
     id: 'pikachu', name: 'Pikachu', dex: '025', types: 'Eléctrico',
     role: 'Atacante', description: 'Ataca más rápido, con menos alcance',
+    unlock: 'Se suma al ganar Puente a contraluz.',
   },
   eevee: {
     id: 'eevee', name: 'Eevee', dex: '133', types: 'Normal',
     role: 'Atacante', description: 'Defensa flexible con recarga más corta',
+    unlock: 'Se suma al completar Kanto o mediante las fichas.',
+  },
+  zapdos: {
+    id: 'zapdos', name: 'Zapdos', dex: '145', types: 'Eléctrico · Volador',
+    role: 'Atacante', description: 'Legendario. Largo alcance, 110 de energía y uno activo a la vez.',
+    unlock: 'Derrotá al jefe de La última frecuencia.',
   },
 } as const;
 
 export type FieldRole = keyof typeof roster;
-export type Striker = 'attacker' | 'pikachu' | 'eevee';
 export type FieldPokemon = typeof roster[FieldRole];
+export type Striker = Extract<FieldPokemon, { role: 'Atacante' }>['id'];
 
 export function isPikachuUnlocked(wins: readonly string[]): boolean {
   return wins.includes('kanto-02');
@@ -40,6 +47,7 @@ export function isEeveeUnlocked(wins: readonly string[], prizeUnlock = false): b
 export function canField(id: FieldRole, wins: readonly string[], prizeUnlock = false): boolean {
   if (id === 'pikachu') return isPikachuUnlocked(wins);
   if (id === 'eevee') return isEeveeUnlocked(wins, prizeUnlock);
+  if (id === 'zapdos') return wins.includes('kanto-15');
   return true;
 }
 

@@ -1,0 +1,7 @@
+# 2026-12-03 · Primera publicación estable de Kanto
+
+Se recreó la base Standard autorizada en São Paulo y se desplegaron las reglas vigentes. Se habilitaron correo y Google en Firebase para el dominio de Vercel. La variante estable se verificó con una cuenta sintética y dos contextos separados de Chromium. La prueba recorrió la primera batalla, comprobó el respaldo restaurado y persistente después de recargar, reprodujo una partida sin conexión y confirmó que OAuth abre la pantalla de cuenta de Google. No se inició sesión con una cuenta Google personal. WebKit verificó un tablero táctil horizontal a partir de la vista previa.
+
+Se incorporó a Zapdos como recompensa garantizada de la última misión. La condición depende de la marca de victoria, por lo que no exige migración. Su ataque extiende el alcance y su costo, intervalo y límite evitan reemplazar a todos los atacantes de la campaña. La ficha del juego es geometría original de campo. [Especificación](../specs/011-kanto-legendary/spec.md).
+
+El despliegue se realizó con la CLI en Vercel Hobby. La conexión GitHub falló por acceso al repositorio desde Vercel. Quedan el alta de esa integración, la prueba física, la recepción de sprites con permiso de publicación y la eliminación de cuentas desde la interfaz. El bloque está en los commits de la rama `release/kanto-preview`. [Sitio público](https://poke-vs-rocket.vercel.app/) · [Verificación reproducible](../tests/release/kanto-smoke.mjs).

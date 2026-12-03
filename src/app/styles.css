@@ -115,6 +115,7 @@ h1, h2, p { margin: 0; }
 [data-unit="tank"], [data-role="tank"] { --accent: #9bbbd9; }
 [data-unit="pikachu"], [data-role="pikachu"] { --accent: #f4de6b; }
 [data-unit="eevee"], [data-role="eevee"] { --accent: #e6bc90; }
+[data-unit="zapdos"], [data-role="zapdos"] { --accent: #ffcb63; }
 .portrait { display: block; object-fit: contain; image-rendering: pixelated; flex: none; }
 .pokedex {
   background: #1f342a;

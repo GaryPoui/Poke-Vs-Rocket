@@ -8,7 +8,8 @@
     },
     "tank": { "hp": 240, "cost": 45, "cooldown": 160 },
     "pikachu": { "hp": 45, "cost": 65, "cooldown": 100, "attack": { "damage": 9, "every": 13, "range": 2700 } },
-    "eevee": { "hp": 68, "cost": 55, "cooldown": 80, "attack": { "damage": 10, "every": 19, "range": 3200 } }
+    "eevee": { "hp": 68, "cost": 55, "cooldown": 80, "attack": { "damage": 10, "every": 19, "range": 3200 } },
+    "zapdos": { "hp": 58, "cost": 110, "cooldown": 180, "maxActive": 1, "attack": { "damage": 30, "every": 42, "range": 5400 } }
   },
   "evolutions": {
     "attacker-2": { "hp": 84, "attack": { "damage": 20, "every": 24, "range": 4400 } }

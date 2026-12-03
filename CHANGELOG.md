@@ -10,3 +10,4 @@
 - Bitácora acumulativa y segunda misión de Kanto, con selección de nivel y desbloqueo persistente.
 - Quince misiones de Kanto, Pokédex, tienda de Oak, encuentros, fichas y sorteo gratuito.
 - PWA con campaña y guardado sin conexión. Cuenta y respaldo privado disponibles al configurar Firebase.
+- Primera publicación persistente en Vercel, Firestore Standard en São Paulo y Zapdos como recompensa garantizada del jefe final.

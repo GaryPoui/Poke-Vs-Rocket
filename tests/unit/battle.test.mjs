@@ -86,6 +86,18 @@ test('the deployable attacker follows the team and requires the bridge reward fo
   assert.equal(available.step([deploy(2, 1, 3, 'attacker', 2)])[0].reason, 'unknown-archetype');
 });
 
+test('Zapdos requires the last boss victory and only one can be active', () => {
+  const stage = { ...missions[0].level, initialEnergy: 300 };
+  const blocked = createMissionBattle(stage, 'boss-pending', 0, ['kanto-14'], 'zapdos', true);
+  assert.equal(blocked.step([deploy(1, 0, 4, 'zapdos', 2)])[0].reason, 'unknown-archetype');
+
+  const available = createMissionBattle(stage, 'boss-cleared', 0, ['kanto-15'], 'zapdos');
+  const results = available.step([deploy(1, 0, 4, 'zapdos', 2), deploy(1, 1, 4, 'zapdos', 1)]);
+  assert.equal(results[0].type, 'deployed');
+  assert.equal(results[1].reason, 'deployment-limit');
+  assert.equal(available.snapshot().energy, 190);
+});
+
 test('special encounters award only on defeat and never spend a gate', () => {
   const setup = level([{ announceAt: 25, spawns: [{ at: 30, lane: 1, enemy: 'scout' }] }], {
     encounter: { at: 2, lane: 0, enemy: 'scout', chance: 10_000, duration: 10 },

@@ -6,4 +6,6 @@ La vista previa anónima se hizo con `vercel deploy ./dist --temporary --yes`. R
 
 El proyecto autenticado se llama `poke-vs-rocket`. Si falta autorización de la integración GitHub, el despliegue desde la rama aprobada se puede publicar por CLI con `vercel deploy --prod`. Revisá el commit y el directorio de trabajo antes de enviarlo. La integración GitHub necesita acceso explícito a `GaryPoui/Poke-Vs-Rocket`. [Despliegue desde la CLI](https://vercel.com/docs/cli/deploying-from-cli).
 
+El sitio estable responde en [poke-vs-rocket.vercel.app](https://poke-vs-rocket.vercel.app/). Con Chromium instalado, `node tests/release/kanto-smoke.mjs https://poke-vs-rocket.vercel.app/` comprueba la primera victoria y la recarga offline. `--cloud` crea una cuenta sintética y verifica la restauración en otro navegador. `--google` comprueba que el enlace llegue a la página de acceso de Google.
+
 Para habilitar la cuenta y el respaldo en producción, usá el proceso de [Firebase](FIREBASE_SETUP.md). El mismo build funciona como invitado cuando los parámetros Firebase están ausentes.

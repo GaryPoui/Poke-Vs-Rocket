@@ -30,3 +30,28 @@ test('the final mission opens in the mobile selector after the first fourteen wi
   await expect(page.getByRole('heading', { name: 'La última frecuencia' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Bulbasaur/ })).toBeEnabled();
 });
+
+test('the final victory unlocks the legendary attacker in the Pokédex', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pokédex' }).tap();
+  await expect(page.getByText('Derrotá al jefe de La última frecuencia.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Elegir a Zapdos' })).toHaveCount(0);
+  await page.evaluate(async () => {
+    const modulePath = '/src/persistence/result-store.ts';
+    const { openResultStore } = await import(modulePath);
+    const store = await openResultStore();
+    try {
+      await store.save({ attemptId: 'boss-cleared', levelId: 'kanto-15', contentVersion: 1,
+        outcome: 'victory', tick: 2000, firstWinCoins: 250 });
+    } finally {
+      store.close();
+    }
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Pokédex' }).tap();
+  await page.getByRole('button', { name: 'Elegir a Zapdos' }).tap();
+  await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
+  await page.getByRole('button', { name: /Zapdos · Atacante/ }).tap();
+  await page.getByRole('button', { name: 'Carril 3, casilla 3' }).tap();
+  await expect(page.getByRole('button', { name: 'Carril 3, casilla 3 ocupada' })).toHaveAttribute('title', 'Zapdos');
+});

@@ -11,3 +11,4 @@
 | 2026-12-03 | Vivero y jefe de El repetidor | [006-primer-tramo-kanto](memories/006-primer-tramo-kanto.md) |
 | 2026-12-03 | Equipo, tienda, campaña, PWA, fichas y respaldo | [007-kanto-jugable-y-respaldo](memories/007-kanto-jugable-y-respaldo.md) |
 | 2026-12-03 | Preparación de Firebase y Vercel | [008-infraestructura-kanto](memories/008-infraestructura-kanto.md) |
+| 2026-12-03 | Publicación estable y recompensa del jefe final | [009-lanzamiento-kanto](memories/009-lanzamiento-kanto.md) |

@@ -8,7 +8,7 @@ test('mission art and team briefing fit mobile and desktop layouts', async ({ pa
   await expect(page.getByRole('status')).toHaveText('Girá el dispositivo para empezar.');
   await page.getByRole('button', { name: 'Pokédex' }).tap();
   await expect(page.getByRole('dialog', { name: 'Pokédex de Kanto' })).toBeVisible();
-  await expect(page.getByText('3 de 5 Pokémon disponibles')).toBeVisible();
+  await expect(page.getByText('3 de 6 Pokémon disponibles')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Elegir a Pikachu' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Cerrar' }).tap();
   await expect(page.getByRole('button', { name: 'Jugar como invitado' })).toBeDisabled();
@@ -181,7 +181,7 @@ test('guest victory can retry a save and unlocks the playable bridge', async ({ 
   await page.reload();
   await expect(page.getByText(/Último intento.*Victoria.*140 monedas/)).toBeVisible();
   await page.getByRole('button', { name: 'Pokédex' }).tap();
-  await expect(page.getByText('4 de 5 Pokémon disponibles')).toBeVisible();
+  await expect(page.getByText('4 de 6 Pokémon disponibles')).toBeVisible();
   await page.getByRole('button', { name: 'Elegir a Pikachu' }).tap();
   await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
   await page.getByRole('button', { name: /Pikachu · Atacante/ }).tap();

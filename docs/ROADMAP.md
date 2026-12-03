@@ -18,3 +18,7 @@
 ## Orden de especificación
 
 Fundación (001) → combate, tablero, emergencia y entrada de batalla (002) → catálogo, enemigos y afinidades (003–006) → evolución y objetos (007–008) → progreso local, equipo y contenido Kanto → economía y colección → cuentas, nube y PWA → expansión, modos y release. El primer corte de combate incluye reglas mínimas de evolución y guardado para demostrar la partida de principio a fin.
+
+## Estado de Kanto
+
+La primera versión pública cubre los quince niveles, tienda e inventario iniciales, fichas, Pokédex, Zapdos como recompensa del jefe final, respaldo de cuenta y PWA. Se comprobó en Chromium y WebKit con perfiles móviles simulados. Para cerrar el pase de pulido quedan las pruebas en dispositivos físicos, los sprites autorizados y las ampliaciones del catálogo y de objetos previstas. [Bitácora](../BITACORA.md) · [Juego web](https://poke-vs-rocket.vercel.app/).

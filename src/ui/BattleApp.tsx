@@ -24,6 +24,7 @@ const rejection: Record<RejectReason, string> = {
   'unknown-archetype': 'Ese defensor no está disponible.',
   'insufficient-energy': 'Falta energía.',
   cooldown: 'El defensor todavía está en recarga.',
+  'deployment-limit': 'Ya alcanzaste el límite de este defensor en el tablero.',
   'missing-unit': 'La unidad ya no está en la casilla.',
   'no-evolution': 'Esa unidad no puede evolucionar.',
   'too-early': 'La unidad todavía no puede evolucionar.',
@@ -475,6 +476,7 @@ export function BattleApp() {
         : state.result.outcome === 'victory' ? 'Misión cumplida' : 'Defensa superada'}</h2>
       <p>{finalWon ? 'Las quince misiones de Kanto quedaron bajo control. El Equipo Rocket perdió su última frecuencia.'
         : state.result.outcome === 'victory' ? 'Las rutas volvieron a quedar bajo control.' : 'El Equipo Rocket atravesó una compuerta agotada.'}</p>
+      {finalWon && saveState === 'saved' && <p>La Pokédex habilitó a Zapdos para tu equipo de campo.</p>}
       {saveState === 'saving' && <p role="status">Guardando resultado…</p>}
       {saveState === 'saved' && <p role="status">Resultado guardado · {coins} monedas</p>}
       {saveState === 'error' && <><p role="alert">El resultado sigue disponible. Reintentá el guardado.</p>

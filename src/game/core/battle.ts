@@ -131,6 +131,8 @@ export class Battle {
       || !Number.isInteger(col) || col < 0 || col >= this.#level.columns) return 'invalid-cell';
     if (this.#level.blockedCells?.some((cell) => cell.lane === lane && cell.col === col)) return 'blocked';
     if (this.#units.some((unit) => unit.lane === lane && unit.col === col)) return 'occupied';
+    if (archetype.maxActive !== undefined
+      && this.#units.filter((unit) => unit.archetypeId === archetypeId).length >= archetype.maxActive) return 'deployment-limit';
     if (this.#tick < (this.#cooldowns.get(archetypeId) ?? 0)) return 'cooldown';
     if (this.#energy < archetype.cost) return 'insufficient-energy';
 
