@@ -1,0 +1,33 @@
+{
+  "id": "kanto-03",
+  "title": "Vivero en alerta",
+  "version": 1,
+  "lanes": 5,
+  "columns": 8,
+  "initialEnergy": 145,
+  "passiveEnergy": { "amount": 15, "every": 100 },
+  "rewardCoins": 100,
+  "blockedCells": [
+    { "lane": 0, "col": 4 }, { "lane": 1, "col": 5 },
+    { "lane": 2, "col": 1 }, { "lane": 2, "col": 3 }, { "lane": 2, "col": 5 },
+    { "lane": 3, "col": 5 }, { "lane": 4, "col": 4 }
+  ],
+  "waves": [
+    { "announceAt": 100, "spawns": [
+      { "at": 160, "lane": 2, "enemy": "scout" },
+      { "at": 340, "lane": 2, "enemy": "runner" }
+    ] },
+    { "announceAt": 470, "spawns": [
+      { "at": 530, "lane": 1, "enemy": "scout" },
+      { "at": 610, "lane": 3, "enemy": "runner" },
+      { "at": 720, "lane": 2, "enemy": "scout" }
+    ] },
+    { "announceAt": 920, "spawns": [
+      { "at": 980, "lane": 0, "enemy": "runner" },
+      { "at": 1080, "lane": 4, "enemy": "scout" },
+      { "at": 1170, "lane": 2, "enemy": "runner" },
+      { "at": 1320, "lane": 0, "enemy": "scout" },
+      { "at": 1380, "lane": 4, "enemy": "runner" }
+    ] }
+  ]
+}

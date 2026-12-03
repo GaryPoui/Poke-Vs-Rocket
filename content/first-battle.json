@@ -13,6 +13,10 @@
   },
   "enemies": {
     "scout": { "hp": 60, "speed": 25, "attack": { "damage": 9, "every": 20 } },
-    "runner": { "hp": 35, "speed": 46, "attack": { "damage": 8, "every": 14 } }
+    "runner": { "hp": 35, "speed": 46, "attack": { "damage": 8, "every": 14 } },
+    "relay-boss": {
+      "hp": 300, "speed": 16, "attack": { "damage": 15, "every": 22 },
+      "patrol": { "lanes": [2, 1, 2, 3], "every": 100, "shieldTicks": 40 }
+    }
   }
 }

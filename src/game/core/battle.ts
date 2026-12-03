@@ -30,6 +30,7 @@ export class Battle {
   #spawnWave = 0;
   #spawnIndex = 0;
   #energy: number;
+  #supplyEnergy: number;
   #result: BattleResult | null = null;
 
   constructor(level: Level, catalog: Catalog, attemptId: string, seed: number) {
@@ -43,6 +44,7 @@ export class Battle {
     this.#seed = seed;
     this.#gates = Array.from({ length: level.lanes }, () => true);
     this.#energy = level.initialEnergy;
+    this.#supplyEnergy = level.supplyEnergy ?? 0;
   }
 
   snapshot(): BattleSnapshot {
@@ -52,6 +54,7 @@ export class Battle {
       seed: this.#seed,
       tick: this.#tick,
       energy: this.#energy,
+      supplyEnergy: this.#supplyEnergy,
       wave: this.#announced,
       waveCount: this.#level.waves.length,
       gates: [...this.#gates],
@@ -74,6 +77,7 @@ export class Battle {
 
     this.#earnEnergy();
     this.#spawn();
+    this.#updatePatrol();
     this.#attack();
     this.#advanceEnemies();
     this.#resolveGates();
@@ -98,6 +102,13 @@ export class Battle {
     this.#sequence = command.seq;
 
     if (command.type === 'deploy') return this.#deploy(command);
+    if (command.type === 'supply') {
+      if (!this.#supplyEnergy) return 'no-supply';
+      this.#energy += this.#supplyEnergy;
+      this.#emit({ type: 'supply', energy: this.#supplyEnergy });
+      this.#supplyEnergy = 0;
+      return;
+    }
     const unit = this.#units.find(({ id }) => id === command.unitId);
     if (!unit) return 'missing-unit';
 
@@ -183,7 +194,7 @@ export class Battle {
       if (!spec) throw new Error(`Missing enemy ${spawn.enemy}`);
       this.#enemies.push({
         id: this.#nextId++, archetypeId: spawn.enemy, lane: spawn.lane,
-        x: this.#level.columns * CELL_WIDTH, hp: spec.hp, nextStrike: this.#tick,
+        x: this.#level.columns * CELL_WIDTH, hp: spec.hp, nextStrike: this.#tick, deployedAt: this.#tick,
       });
       this.#spawnIndex += 1;
       spawn = wave.spawns[this.#spawnIndex];
@@ -191,6 +202,21 @@ export class Battle {
     if (this.#spawnIndex === wave.spawns.length) {
       this.#spawnWave += 1;
       this.#spawnIndex = 0;
+    }
+  }
+
+  #updatePatrol(): void {
+    for (const enemy of this.#enemies) {
+      const patrol = lookup(this.#catalog.enemies, enemy.archetypeId)?.patrol;
+      if (!patrol) continue;
+      const age = this.#tick - enemy.deployedAt;
+      const elapsed = age % patrol.every;
+      const index = Math.floor(age / patrol.every) % patrol.lanes.length;
+      enemy.lane = patrol.lanes[index] ?? enemy.lane;
+      enemy.shielded = elapsed < patrol.shieldTicks;
+      enemy.nextLane = patrol.lanes[(index + 1) % patrol.lanes.length] ?? enemy.lane;
+      enemy.movesAt = this.#tick + patrol.every - elapsed;
+      if (elapsed === patrol.every - 35) this.#emit({ type: 'patrol', lane: enemy.nextLane });
     }
   }
 
@@ -207,7 +233,7 @@ export class Battle {
       }
       if (!target) continue;
 
-      this.#hit(unit.id, target, strike.damage);
+      this.#hit(unit.id, target, target.shielded ? Math.max(1, Math.floor(strike.damage / 4)) : strike.damage);
       unit.nextStrike = this.#tick + strike.every;
     }
     this.#enemies = this.#enemies.filter(({ hp }) => hp > 0);
@@ -252,6 +278,11 @@ export class Battle {
     for (const [lane, blocked] of crossings) {
       if (this.#gates[lane]) {
         this.#gates[lane] = false;
+        for (const enemy of this.#enemies) {
+          if (enemy.lane === lane && enemy.x <= 0 && enemy.movesAt !== undefined) {
+            enemy.x = CELL_WIDTH * Math.min(3, this.#level.columns);
+          }
+        }
         this.#emit({ type: 'gate', lane, blocked });
       } else {
         breached = true;

@@ -86,6 +86,69 @@ test('a second incursion defeats the guest when the gate has spent its charge', 
   assert.deepEqual(battle.step(), []);
 });
 
+test('Kanto 03 and 04 have winning deployments with the starting equipment', () => {
+  const [, bridge, nursery, relay] = missions;
+  assert.ok(canPlay(nursery, [bridge.level.id]));
+  assert.equal(canPlay(relay, [bridge.level.id]), false);
+  assert.ok(canPlay(relay, [nursery.level.id]));
+  const nurseryDefense = [
+    deploy(1, 0, 4, 'attacker', 2), deploy(1, 1, 0, 'generator', 0),
+    deploy(210, 2, 4, 'attacker', 1), deploy(410, 3, 4, 'attacker', 3),
+    deploy(710, 4, 6, 'attacker', 0), deploy(915, 5, 6, 'attacker', 4),
+    { type: 'evolve', tick: 1201, seq: 6, unitId: 1, routeId: 'attacker-2' },
+  ];
+  const relayDefense = [
+    deploy(1, 0, 4, 'attacker', 2), deploy(1, 1, 0, 'generator', 4),
+    { type: 'supply', tick: 1, seq: 2 },
+    deploy(120, 3, 4, 'attacker', 1), deploy(250, 4, 4, 'attacker', 3),
+    { type: 'evolve', tick: 420, seq: 5, unitId: 1, routeId: 'attacker-2' },
+    deploy(640, 6, 5, 'attacker', 2), deploy(870, 7, 5, 'attacker', 1),
+  ];
+  for (const [mission, commands] of [[nursery, nurseryDefense], [relay, relayDefense]]) {
+    const { events, snapshot } = run(createMissionBattle(mission.level, mission.level.id, 42), commands, 2000);
+    assert.equal(snapshot.result.outcome, 'victory', mission.level.id);
+    assert.ok(!events.some(({ type }) => type === 'rejected'), mission.level.id);
+    if (mission === relay) {
+      assert.ok(events.some(({ type }) => type === 'patrol'));
+      assert.equal(events.filter(({ type }) => type === 'supply').length, 1);
+    }
+  }
+});
+
+test('relay reserve is spent once and the boss announces and changes lanes', () => {
+  const relay = missions[3];
+  const commands = [
+    { type: 'supply', tick: 1, seq: 0 }, { type: 'supply', tick: 1, seq: 1 },
+    deploy(1, 2, 4, 'attacker', 2), deploy(120, 3, 4, 'attacker', 1),
+    deploy(250, 4, 4, 'attacker', 3),
+  ];
+  const { events, snapshot } = run(createMissionBattle(relay.level, 'supply', 1), commands, 1060);
+  const boss = snapshot.enemies.find(({ archetypeId }) => archetypeId === 'relay-boss');
+  assert.equal(snapshot.supplyEnergy, 0);
+  assert.equal(events.filter(({ type }) => type === 'supply').length, 1);
+  assert.equal(events.find(({ type }) => type === 'rejected').reason, 'no-supply');
+  assert.equal(events.find(({ type }) => type === 'patrol').lane, 1);
+  assert.equal(boss.lane, 1);
+  assert.equal(boss.shielded, true);
+});
+
+test('a gate pushes a boss back and a new breach with no charge is a defeat', () => {
+  const setup = level([{ announceAt: 1, spawns: [{ at: 2, lane: 0, enemy: 'boss' }] }]);
+  const bossCatalog = structuredClone(catalog);
+  bossCatalog.enemies.boss = {
+    hp: 20, speed: 1000, attack: { damage: 1, every: 1 },
+    patrol: { lanes: [0, 1], every: 60, shieldTicks: 20 },
+  };
+  const battle = new Battle(setup, bossCatalog, 'boss-gate', 0);
+  const first = run(battle, [], 3);
+  assert.equal(first.snapshot.enemies[0].x, 2000);
+  assert.equal(first.snapshot.gates[0], false);
+  assert.equal(first.snapshot.result, null);
+  battle.step();
+  battle.step();
+  assert.equal(battle.snapshot().result.outcome, 'defeat');
+});
+
 test('simultaneous crossings use one gate per lane and defeat takes precedence', () => {
   const wave = { announceAt: 1, spawns: [
     { at: 2, lane: 0, enemy: 'scout' }, { at: 2, lane: 0, enemy: 'scout' },

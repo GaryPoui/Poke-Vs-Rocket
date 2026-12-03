@@ -49,14 +49,15 @@ export function FieldBriefing({ portrait, start, last, coins, mission, wins, sel
       </section>
       <div className="briefing-footer">
       <nav className="mission-route" aria-label="Misiones de Kanto">
-        {missions.map((item) => {
+        {missions.map((item: Mission) => {
           const available = canPlay(item, wins);
           const won = wins.includes(item.level.id);
           return <button type="button" key={item.level.id} disabled={!available}
             aria-current={mission.level.id === item.level.id ? 'step' : undefined} onClick={() => select(item)}>
             <span className="route-number">{item.order}</span>
             <span><strong>{item.level.title}</strong>
-              <small>{available ? (won ? 'Completada' : 'Disponible') : 'Requiere ganar la misión 01'}</small></span>
+              <small>{available ? (won ? 'Completada' : 'Disponible')
+                : `Requiere ganar la misión ${missions.find((prior) => prior.level.id === item.requires)?.order}`}</small></span>
           </button>;
         })}
       </nav>

@@ -35,6 +35,7 @@ export function validateLevel(level: Level, catalog: Catalog): void {
   integer(level.columns, 'column count', 1, 24);
   integer(level.initialEnergy, 'initial energy', 0);
   integer(level.rewardCoins, 'victory coins', 0);
+  integer(level.supplyEnergy ?? 0, 'supply energy', 0);
   validateRate(level.passiveEnergy, 'passive energy');
 
   for (const cell of level.blockedCells ?? []) {
@@ -59,11 +60,17 @@ export function validateLevel(level: Level, catalog: Catalog): void {
     integer(spec.hp, `${id} HP`);
     integer(spec.speed, `${id} speed`);
     validateStrike(spec.attack, id);
+    if (spec.patrol) {
+      integer(spec.patrol.every, `${id} patrol interval`, 40);
+      integer(spec.patrol.shieldTicks, `${id} shield duration`, 1, spec.patrol.every - 1);
+      if (new Set(spec.patrol.lanes).size < 2) throw new Error(`Patrol needs distinct lanes for ${id}`);
+    }
   }
 
   if (!level.id || !level.waves.length) throw new Error('A level needs an ID and waves');
 
   let lastSpawn = 0;
+  let patrolCount = 0;
   for (const wave of level.waves) {
     integer(wave.announceAt, 'wave announcement', lastSpawn + 1);
     if (!wave.spawns.length) throw new Error('A wave needs spawns');
@@ -71,7 +78,13 @@ export function validateLevel(level: Level, catalog: Catalog): void {
     for (const spawn of wave.spawns) {
       integer(spawn.at, 'spawn tick', lastSpawn);
       integer(spawn.lane, 'spawn lane', 0, level.lanes - 1);
-      if (!lookup(catalog.enemies, spawn.enemy)) throw new Error(`Unknown enemy ${spawn.enemy}`);
+      const enemy = lookup(catalog.enemies, spawn.enemy);
+      if (!enemy) throw new Error(`Unknown enemy ${spawn.enemy}`);
+      if (enemy.patrol) {
+        if (++patrolCount > 1) throw new Error('A level can contain only one patrol boss');
+        if (enemy.patrol.lanes[0] !== spawn.lane) throw new Error('Patrol must start at the spawn lane');
+        for (const lane of enemy.patrol.lanes) integer(lane, 'patrol lane', 0, level.lanes - 1);
+      }
       lastSpawn = spawn.at;
     }
   }

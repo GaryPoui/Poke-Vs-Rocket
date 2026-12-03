@@ -1,0 +1,32 @@
+{
+  "id": "kanto-04",
+  "title": "El repetidor",
+  "version": 1,
+  "lanes": 5,
+  "columns": 8,
+  "initialEnergy": 160,
+  "passiveEnergy": { "amount": 15, "every": 100 },
+  "rewardCoins": 130,
+  "supplyEnergy": 60,
+  "blockedCells": [
+    { "lane": 0, "col": 5 }, { "lane": 1, "col": 6 },
+    { "lane": 3, "col": 6 }, { "lane": 4, "col": 5 }
+  ],
+  "waves": [
+    { "announceAt": 100, "spawns": [
+      { "at": 160, "lane": 2, "enemy": "scout" },
+      { "at": 300, "lane": 1, "enemy": "runner" },
+      { "at": 380, "lane": 3, "enemy": "scout" }
+    ] },
+    { "announceAt": 510, "spawns": [
+      { "at": 570, "lane": 1, "enemy": "scout" },
+      { "at": 650, "lane": 3, "enemy": "runner" },
+      { "at": 730, "lane": 2, "enemy": "scout" }
+    ] },
+    { "announceAt": 900, "spawns": [
+      { "at": 960, "lane": 2, "enemy": "relay-boss" },
+      { "at": 1030, "lane": 3, "enemy": "scout" },
+      { "at": 1110, "lane": 1, "enemy": "runner" }
+    ] }
+  ]
+}

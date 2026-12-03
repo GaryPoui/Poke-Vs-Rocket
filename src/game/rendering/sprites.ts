@@ -95,6 +95,21 @@ export const sprites = {
     '..............',
     '..............',
   ],
+  'relay-boss': [
+    '..xx......xx..',
+    '..xrx....xrx..',
+    '..xxxxxxxxxx..',
+    '.xttttrrrtttx.',
+    'xttbyrttrybttx',
+    'xttbyrttrybttx',
+    'xgtttrwwrtttgx',
+    'xggtttrrttgggx',
+    '.xgtxxxxxxgtx.',
+    '..xxx....xxx..',
+    '..xrx....xrx..',
+    '.xxrx....xrxx.',
+    '.xxxx....xxxx.',
+  ],
 } as const;
 
 export type Sprite = keyof typeof sprites;

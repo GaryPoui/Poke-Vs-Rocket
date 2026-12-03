@@ -52,6 +52,8 @@ h1, h2, p { margin: 0; }
 .landing.bridge {
   --outpost: url('../assets/kanto-bridge.jpg');
 }
+.landing.nursery { --outpost: url('../assets/kanto-nursery.jpg'); }
+.landing.relay { --outpost: url('../assets/kanto-relay.jpg'); }
 .landing-inner {
   width: min(100%, 88rem);
   min-height: 100dvh;
@@ -133,6 +135,8 @@ h1, h2, p { margin: 0; }
 .charge strong { color: var(--gold); }
 .charge i { font-style: normal; }
 .stats .round { min-width: 5.55rem; }
+.boss-state b { display: block; color: var(--gold); font: 800 .85rem var(--mono); }
+.unit-actions .resupply { border-color: #c7a15b; background-color: #3d4329; color: #ffe1a2; }
 .round > span { font-size: .62rem; color: var(--muted); display: block; }
 .stats progress { display: block; width: 100%; height: .35rem; accent-color: #b6df99; }
 

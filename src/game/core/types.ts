@@ -37,6 +37,7 @@ export interface EnemyArchetype {
   hp: number;
   speed: number;
   attack: Strike;
+  patrol?: { lanes: readonly number[]; every: number; shieldTicks: number };
 }
 
 export interface Catalog {
@@ -65,6 +66,7 @@ export interface Level {
   initialEnergy: number;
   passiveEnergy: Rate;
   rewardCoins: number;
+  supplyEnergy?: number;
   blockedCells?: readonly { lane: number; col: number }[];
   waves: readonly Wave[];
 }
@@ -88,11 +90,16 @@ export interface Enemy {
   x: number;
   hp: number;
   nextStrike: number;
+  deployedAt: number;
+  shielded?: boolean;
+  nextLane?: number;
+  movesAt?: number;
 }
 
 export type Action =
   | { type: 'deploy'; archetypeId: string; lane: number; col: number }
   | { type: 'remove'; unitId: number }
+  | { type: 'supply' }
   | { type: 'evolve'; unitId: number; routeId: string };
 
 export type Command = Action & { tick: number; seq: number };
@@ -100,7 +107,7 @@ export type Command = Action & { tick: number; seq: number };
 export type RejectReason =
   | 'invalid-order' | 'invalid-cell' | 'occupied' | 'blocked'
   | 'unknown-archetype' | 'insufficient-energy' | 'cooldown'
-  | 'missing-unit' | 'no-evolution' | 'too-early';
+  | 'missing-unit' | 'no-evolution' | 'too-early' | 'no-supply';
 
 export interface BattleResult {
   attemptId: string;
@@ -115,6 +122,8 @@ export type BattleEvent = { id: string } & (
   | { type: 'rejected'; seq: number; reason: RejectReason }
   | { type: 'deployed' | 'removed' | 'evolved'; unitId: number }
   | { type: 'wave'; index: number; lanes: readonly number[] }
+  | { type: 'supply'; energy: number }
+  | { type: 'patrol'; lane: number }
   | { type: 'hit'; sourceId: number; targetId: number; damage: number }
   | { type: 'gate'; lane: number; blocked: number }
   | { type: 'ended'; result: BattleResult }
@@ -126,6 +135,7 @@ export interface BattleSnapshot {
   seed: number;
   tick: number;
   energy: number;
+  supplyEnergy: number;
   wave: number;
   waveCount: number;
   gates: boolean[];

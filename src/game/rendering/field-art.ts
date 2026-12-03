@@ -30,7 +30,8 @@ export function fieldCanvas(mission: Mission): HTMLCanvasElement {
     rect('#385839', left, y, right - left, laneHeight);
     rect('#263e2e', left, y, right - left, 1);
     rect('#517447', left, y + 2, right - left, 3);
-    rect(lane % 2 ? '#8f8253' : '#9c895c', left, y + 7, right - left, 12);
+    const track = mission.theme === 'relay' ? '#5b6059' : lane % 2 ? '#8f8253' : '#9c895c';
+    rect(track, left, y + 7, right - left, 12);
     rect('#6e7047', left, y + 5, right - left, 2);
     rect('#6e6746', left, y + 19, right - left, 2);
     rect('#47683e', left, y + 21, right - left, 3);
@@ -54,6 +55,28 @@ export function fieldCanvas(mission: Mission): HTMLCanvasElement {
     rect('#344f47', 5, y + 6, left - 12, laneHeight - 12);
     rect('#b08c47', right + 6, y + 10, 9, 5);
     rect('#d1ab65', right + 8, y + 11, 6, 2);
+  }
+  if (mission.theme === 'nursery' || mission.theme === 'relay') {
+    for (const { lane, col } of blockedCells ?? []) {
+      const x = left + col * cellWidth;
+      const y = lane * laneHeight;
+      if (mission.theme === 'nursery') {
+        rect('#283f2b', x + 1, y + 1, cellWidth - 2, laneHeight - 2);
+        rect('#8a6946', x + 3, y + 4, cellWidth - 6, laneHeight - 8);
+        rect('#493b30', x + 5, y + 6, cellWidth - 10, laneHeight - 12);
+        for (let seed = 0; seed < 6; seed += 1) {
+          const seedX = x + 7 + seed * 5;
+          rect('#496f3e', seedX, y + 8 + seed % 2 * 5, 4, 5);
+          rect('#9ab25c', seedX + 1, y + 7 + seed % 2 * 5, 3, 2);
+        }
+      } else {
+        rect('#313836', x + 1, y + 2, cellWidth - 2, laneHeight - 4);
+        rect('#6b7469', x + 4, y + 5, cellWidth - 8, laneHeight - 10);
+        for (let stripe = 6; stripe < cellWidth - 6; stripe += 7) {
+          rect('#c59953', x + stripe, y + 8, 3, laneHeight - 16);
+        }
+      }
+    }
   }
   if (mission.theme === 'bridge') {
     for (const { lane, col } of blockedCells ?? []) {

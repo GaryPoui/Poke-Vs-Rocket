@@ -29,3 +29,10 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Ganar «Señal de auxilio» y guardar desbloquea el puente. La segunda victoria aporta 80 monedas y el saldo de ambos primeros triunfos es 140. El guardado anterior conserva su esquema y determina el desbloqueo a partir de las victorias registradas.
 - Se revisó el tablero a 640 × 320 y se comprobó en Chromium la derrota inicial, el reintento de guardado, ambas victorias, la recarga y el rechazo de despliegue sobre agua. Pendientes de alcance posterior: premio de especie, misión 03 y playtesting en teléfonos físicos.
 - [Especificación de progreso](specs/003-kanto-bridge/spec.md) · [Memoria del puente](memories/005-puente-de-kanto.md).
+
+## 2026-12-03 · Primer tramo de Kanto
+
+- Incorporados «Vivero en alerta» y «El repetidor», con portadas originales, bancales, obstáculos del repetidor y desbloqueos persistentes. La tercera misión otorga el acceso a una reserva de 60 de energía para la cuarta, de un uso por intento.
+- El jefe Armazón Rocket anticipa su siguiente carril, alterna blindaje y exposición, y retrocede si lo repele una compuerta cargada. El motor valida la derrota tras otra incursión sin defensa.
+- Se verificaron estrategias de victoria sin azar en las cuatro misiones. Chromium completó el vivero y el repetidor, usó la reserva, comprobó el indicador del jefe a 640 × 320 y conservó 370 monedas al recargar.
+- Quedan pendientes la colección jugable, la economía, las misiones 05–15, la cuenta, la PWA y el despliegue. [Especificación](specs/004-kanto-vertical-slice/spec.md) · [Memoria](memories/006-primer-tramo-kanto.md).

@@ -1,6 +1,6 @@
 # Campaña y niveles
 
-Kanto tiene quince niveles planificados. Los cuatro primeros forman el corte vertical. Las misiones 01 y 02 ya son jugables. Cada ficha se traduce a coordenadas, incursiones y recompensas verificadas. El objetivo es que cada regla aparezca primero en condiciones favorables y se combine más adelante.
+Kanto tiene quince niveles planificados. Los cuatro primeros forman el corte vertical. Las misiones 01 a 04 ya son jugables. Cada ficha se traduce a coordenadas, incursiones y recompensas verificadas. El objetivo es que cada regla aparezca primero en condiciones favorables y se combine más adelante.
 
 | ID | Misión | Decisión central | Hito |
 | --- | --- | --- | --- |

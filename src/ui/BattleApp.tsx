@@ -23,7 +23,14 @@ const rejection: Record<RejectReason, string> = {
   'missing-unit': 'La unidad ya no está en la casilla.',
   'no-evolution': 'Esa unidad no puede evolucionar.',
   'too-early': 'La unidad todavía no puede evolucionar.',
+  'no-supply': 'La reserva ya se usó en este intento.',
 };
+const resultNames = {
+  outpost: ['Puesto asegurado', 'Puesto perdido'],
+  bridge: ['Puente asegurado', 'Puente perdido'],
+  nursery: ['Vivero asegurado', 'Vivero perdido'],
+  relay: ['Repetidor recuperado', 'Repetidor perdido'],
+} as const;
 
 function message(events: readonly BattleEvent[]): string | undefined {
   for (const event of [...events].reverse()) {
@@ -32,6 +39,8 @@ function message(events: readonly BattleEvent[]): string | undefined {
     if (event.type === 'gate') return `Compuerta del carril ${event.lane + 1} agotada.`;
     if (event.type === 'evolved') return 'Evolución completada.';
     if (event.type === 'removed') return 'Casilla liberada.';
+    if (event.type === 'supply') return `Reserva usada. +${event.energy} de energía.`;
+    if (event.type === 'patrol') return `Armazón Rocket se dirige al carril ${event.lane + 1}.`;
   }
 }
 
@@ -234,13 +243,20 @@ export function BattleApp() {
   if (!state) return <FieldBriefing portrait={portrait} start={start} last={last} coins={coins}
     mission={mission} wins={wins} select={setMission} />;
 
+  const boss = state.enemies.find((enemy) => enemy.movesAt !== undefined);
+  const warningLane = boss?.movesAt !== undefined && boss.movesAt - state.tick <= 35 ? boss.nextLane : undefined;
+  const blockedLabel = mission.theme === 'bridge' ? 'agua' : mission.theme === 'nursery' ? 'bancal' : 'bloqueada';
+
   return <main className="field-terminal">
     <div className="mission-desk">
     <header className="hud">
       <div className="title"><span>KANTO · MISIÓN {mission.order}</span><h1>{level.title}</h1></div>
       <div className="stats">
         <span className="charge"><small>Energía</small><strong><i aria-hidden="true">ϟ</i> {state.energy}</strong></span>
-        <span className="gate-count"><small>Compuertas</small><strong>{openGates}/{level.lanes}</strong></span>
+        {boss ? <span className="boss-state" aria-label="Estado del Armazón Rocket">
+          <small>Armazón Rocket · {boss.hp} PS</small>
+          <b>{boss.shielded ? 'Blindado' : 'Expuesto'}</b>
+        </span> : <span className="gate-count"><small>Compuertas</small><strong>{openGates}/{level.lanes}</strong></span>}
         <span className="round"><small>Oleada {state.wave}/{level.waves.length}</small>
           <progress aria-label="Avance de oleadas" value={state.wave} max={level.waves.length} />
           <span>{seconds !== null ? `Próxima en ${seconds} s` : 'Última defensa'}</span></span>
@@ -259,7 +275,7 @@ export function BattleApp() {
       </div>
       <div className="approaches" aria-hidden="true">
         {state.gates.map((_, lane) => {
-          const incoming = level.waves.some(({ announceAt, spawns }) => announceAt <= state.tick
+          const incoming = lane === warningLane || level.waves.some(({ announceAt, spawns }) => announceAt <= state.tick
             && spawns.some((spawn) => spawn.lane === lane && spawn.at > state.tick && spawn.at <= state.tick + 60));
           return <span className={incoming ? 'incoming' : ''} key={lane}>{incoming ? '!' : '‹'}</span>;
         })}
@@ -271,7 +287,7 @@ export function BattleApp() {
           const occupant = state?.units.find((candidate) => candidate.lane === lane && candidate.col === col);
           const blocked = level.blockedCells?.some((tile) => tile.lane === lane && tile.col === col);
           return <button key={index} type="button" data-lane={lane} data-column={col}
-            aria-label={`Carril ${lane + 1}, casilla ${col + 1}${occupant ? ' ocupada' : blocked ? ' agua' : ''}`}
+            aria-label={`Carril ${lane + 1}, casilla ${col + 1}${occupant ? ' ocupada' : blocked ? ` ${blockedLabel}` : ''}`}
             aria-pressed={Boolean(occupant && occupant.id === unitId)}
             data-available={Boolean(selection && !occupant && !blocked)}
             tabIndex={index === focus ? 0 : -1}
@@ -304,12 +320,15 @@ export function BattleApp() {
           </button>;
         })}
       </div>
-      {unit && running && <div className="unit-actions">
-        {evolution && !removal && <button type="button" onClick={() => queue({ type: 'evolve', unitId: unit.id, routeId: evolution.id })}>
+      {running && (unit || state.supplyEnergy > 0) && <div className="unit-actions">
+        {state.supplyEnergy > 0 && !removal && <button className="resupply" type="button" onClick={() => queue({ type: 'supply' })}>
+          Reserva +{state.supplyEnergy}
+        </button>}
+        {unit && evolution && !removal && <button type="button" onClick={() => queue({ type: 'evolve', unitId: unit.id, routeId: evolution.id })}>
           Evolucionar · {evolution.cost}
         </button>}
-        <button type="button" onClick={() => setRemoval(!removal)}>{removal ? 'Cancelar' : 'Retirar'}</button>
-        {removal && <button type="button" onClick={() => { queue({ type: 'remove', unitId: unit.id }); setUnitId(null); setRemoval(false); }}>Confirmar retirada</button>}
+        {unit && <button type="button" onClick={() => setRemoval(!removal)}>{removal ? 'Cancelar' : 'Retirar'}</button>}
+        {unit && removal && <button type="button" onClick={() => { queue({ type: 'remove', unitId: unit.id }); setUnitId(null); setRemoval(false); }}>Confirmar retirada</button>}
       </div>}
       </div>
       <p role="status">{portrait ? 'Girá el dispositivo para continuar.'
@@ -325,9 +344,7 @@ export function BattleApp() {
     {state.result && <section className={`result ${state.result.outcome}`}>
       <div className="result-panel">
       <span className="result-icon" aria-hidden="true">{state.result.outcome === 'victory' ? '◆' : '×'}</span>
-      <h2>{state.result.outcome === 'victory'
-        ? (mission.theme === 'bridge' ? 'Puente asegurado' : 'Puesto asegurado')
-        : (mission.theme === 'bridge' ? 'Puente perdido' : 'Puesto perdido')}</h2>
+      <h2>{resultNames[mission.theme][state.result.outcome === 'victory' ? 0 : 1]}</h2>
       <p>{state.result.outcome === 'victory' ? 'Las cinco rutas volvieron a quedar bajo control.' : 'El Equipo Rocket atravesó una compuerta agotada.'}</p>
       {saveState === 'saving' && <p role="status">Guardando resultado…</p>}
       {saveState === 'saved' && <p role="status">Resultado guardado · {coins} monedas</p>}

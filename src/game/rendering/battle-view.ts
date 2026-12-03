@@ -58,7 +58,11 @@ export function mountBattleView(
           this.#actors.set(entity.id, image);
         }
         if (image.texture.key !== sprite) image.setTexture(sprite);
-        image.setPosition(x, y - 2).setScale(sprite === 'attacker-2' ? 3 : 2.6);
+        const boss = !defender && entity.movesAt !== undefined;
+        image.setPosition(x, y - 2).setScale(boss ? 3.2 : sprite === 'attacker-2' ? 3 : 2.6);
+        if (boss && entity.shielded) {
+          g.lineStyle(2, 0xb2e8eb, 0.85).strokeRoundedRect(x - 24, y - 24, 48, 42, 6);
+        }
         g.fillStyle(0x1c2824).fillRect(x - 14, y + 18, 28, 3);
         g.fillStyle(defender ? 0xb5ed94 : 0xffaa83).fillRect(
           x - 13, y + 19, 26 * entity.hp / (health.get(sprite) ?? entity.hp), 1,
