@@ -1,0 +1,10 @@
+# Registro de activos
+
+| ID | Elemento | Estado | Licencia y ruta |
+| --- | --- | --- | --- |
+| wireframe-ui | Formas de compuerta, cuadrícula y fichas | Referencia interna de preproducción | Arte geométrico propio integrado en [wireframe](wireframes/index.html) |
+| handoff-diagrams | Ocho bocetos de traspaso y su galería | Contexto consultado, fuera del repositorio | Mantener en el directorio padre |
+| kanto-defenders | Primer lote de sprites y animaciones | Pendiente de entrega y ficha individual | Según autorización del propietario |
+| kanto-environments | Terrenos, compuertas y fondos originales | Planificado para corte vertical | Registrar atlas y animaciones conforme se produzcan |
+
+Para incorporar un archivo, registrar ID, versión, autor, procedencia, tamaño, transparencia, formato, animaciones, ruta y permisos. Los archivos sin permiso público se mantienen en la ubicación local prevista. [Política de licencias](../ASSET_LICENSES.md)

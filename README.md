@@ -6,6 +6,7 @@ El proyecto está en preproducción. La [especificación de combate](specs/002-c
 
 - [Diseño del juego](docs/GAME_DESIGN_DOCUMENT.md)
 - [Investigación](docs/RESEARCH.md)
+- [Wireframes](docs/wireframes/index.html)
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Guía para contribuir](CONTRIBUTING.md)
 - [Registro de sesiones de Codex](CODEX_MEMORY_INDEX.md)

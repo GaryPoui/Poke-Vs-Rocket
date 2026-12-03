@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poke Vs Rocket · Wireframes</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #eef6e7; background: #142722; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 52rem; margin: auto; padding: 0.65rem max(0.65rem, env(safe-area-inset-right)) 0.65rem max(0.65rem, env(safe-area-inset-left)); }
+    header, nav, .bar, .roles, .actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    header { justify-content: space-between; }
+    h1, h2, p { margin: 0.35rem 0; }
+    h1 { font-size: clamp(1.2rem, 4vw, 2rem); }
+    h2 { font-size: 1.2rem; }
+    nav { margin: 0.5rem 0; gap: 0.25rem; }
+    nav a, .control { min-height: 2.75rem; display: inline-flex; align-items: center; color: inherit; background: #244d45; padding: 0 0.65rem; border: 1px solid #658979; text-decoration: none; border-radius: 4px; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #f6c769; outline-offset: 2px; }
+    .screen { background: #1d3931; border: 1px solid #658979; padding: 0.75rem; border-radius: 6px; }
+    .screen:not(#combate) { display: none; }
+    .screen:target { display: block; }
+    main:has(.screen:target) #combate:not(:target) { display: none; }
+    .prototype { color: #b4d0be; font-size: 0.85rem; }
+    .bar { justify-content: space-between; gap: 0.3rem; }
+    .energy { color: #f6c769; }
+    .board { display: grid; gap: 2px; margin: 0.3rem 0; border-right: 4px solid #a65852; border-left: 4px solid #8ab9a4; }
+    .lane { display: grid; grid-template-columns: 2.4rem repeat(8, minmax(0, 1fr)); gap: 2px; }
+    .lane > span { height: clamp(24px, 10dvh, 46px); min-width: 0; display: grid; place-items: center; font-weight: 700; background: #3c6958; }
+    .lane:nth-child(even) > span { background: #325b4d; }
+    .lane > .gate { background: #276e70; color: #fff; }
+    .lane > .spent { background: #333c3c; }
+    .lane > .unit { background: #f2ce89; color: #25332e; }
+    .lane > .enemy { background: #a6494d; }
+    .lane > .selected { outline: 2px solid #f6c769; outline-offset: -2px; }
+    .roles { gap: 0.35rem; }
+    .panel { background: #29493d; margin: 0.75rem 0; padding: 0.7rem; border-left: 3px solid #f6c769; }
+    a[aria-current] { border-color: #f6c769; }
+    @media (max-height: 410px) and (orientation: landscape) {
+      body:has(#combate:target) header, body:has(#combate:target) nav { display: none; }
+      .lane > span { height: clamp(24px, 11.5dvh, 46px); }
+    }
+    @media (orientation: portrait) { .board { overflow-x: auto; } .lane { min-width: 320px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>Poke Vs Rocket</h1><span class="prototype">Wireframes de preproducción</span></header>
+  <nav aria-label="Pantallas">
+    <a href="#inicio">Inicio</a><a href="#mapa">Mapa</a><a href="#equipo">Equipo</a>
+    <a href="#combate">Combate</a><a href="#tienda">Tienda de Oak</a><a href="#inventario">Inventario</a>
+    <a href="#recompensas">Recompensas</a><a href="#pokedex">Pokédex</a><a href="#cuenta">Cuenta</a><a href="#perfil">Perfil</a>
+  </nav>
+  <section class="screen" id="inicio"><h2>Inicio</h2><p>Progreso local de invitado</p><a class="control" href="#mapa">Jugar</a> <a class="control" href="#cuenta">Cuenta</a></section>
+  <section class="screen" id="mapa"><h2>Kanto</h2><div class="panel"><strong>Señal de auxilio</strong><p>Defendé el puesto de investigación durante tres oleadas.</p><a class="control" href="#equipo">Preparar defensa</a></div><p>Puente a contraluz · Se abre tras el nivel 01</p></section>
+  <section class="screen" id="equipo"><h2>Preparación</h2><p>Amenazas: reclutas y corredores. Terreno: firme.</p><div class="panel">Generador · Atacante · Tanque</div><a class="control" href="#inventario">Elegir objeto</a> <a class="control" href="#combate">Empezar batalla</a></section>
+  <section class="screen" id="combate" aria-label="Combate">
+    <div class="bar"><strong class="energy">Energía 120</strong><strong>Oleada 1 de 3</strong><a class="control" href="#pausa">Pausa</a></div>
+    <div class="board" role="img" aria-label="Cinco carriles de ocho casillas. Compuerta 3 agotada. Amenazas en los carriles 1 y 3.">
+      <div class="lane"><span class="gate">◆</span><span></span><span class="unit">E</span><span></span><span class="unit">A</span><span></span><span></span><span class="enemy">!</span><span></span></div>
+      <div class="lane"><span class="gate">◆</span><span></span><span></span><span class="unit">T</span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="lane"><span class="gate spent">×</span><span></span><span></span><span class="unit">A</span><span></span><span></span><span class="enemy">!</span><span></span><span></span></div>
+      <div class="lane"><span class="gate">◆</span><span></span><span class="unit">E</span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="lane"><span class="gate">◆</span><span></span><span></span><span></span><span class="selected"></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="roles"><span class="control">E · 45</span><span class="control">A · 60</span><span class="control">T · 45</span><span class="control">Evolucionar · 55</span><span class="control">Retirar</span><a class="control" href="#resultado">Resultado</a></div>
+  </section>
+  <section class="screen" id="pausa"><h2>Partida en pausa</h2><a class="control" href="#combate">Continuar</a> <a class="control" href="#cuenta">Ajustes</a> <a class="control" href="#mapa">Salir al mapa</a></section>
+  <section class="screen" id="resultado"><h2>Resultado</h2><details open><summary>Victoria</summary><p>Primer triunfo. 60 monedas. Resultado guardado.</p></details><details><summary>Derrota</summary><p>La compuerta del carril 3 se agotó antes de la última oleada.</p></details><details><summary>Error de guardado</summary><p>Conservar el resultado en pantalla y ofrecer reintento.</p></details><a class="control" href="#mapa">Volver a Kanto</a> <a class="control" href="#equipo">Reintentar</a></section>
+  <section class="screen" id="tienda"><h2>Tienda de Oak</h2><p>Monedas 180</p><p>Buscar por nombre, tipo o rol</p><div class="panel">Pokémon · Consumibles · Evolución</div><p>Objeto táctico · 40 monedas · Confirmación antes de gastar</p><a class="control" href="#inventario">Ver inventario</a></section>
+  <section class="screen" id="inventario"><h2>Inventario</h2><div class="panel">Consumibles · Permanentes</div><p>Objeto táctico × 1 · Un uso por batalla</p><a class="control" href="#equipo">Volver al equipo</a></section>
+  <section class="screen" id="recompensas"><h2>Recompensas</h2><p>1 ficha · Garantía en 3 intentos</p><div class="panel">Común 70% · Poco común 23% · Raro 7%</div><p>Duplicado: conversión automática en monedas.</p><details><summary>Historial</summary><p>Resultado, conversión y saldo.</p></details></section>
+  <section class="screen" id="pokedex"><h2>Pokédex</h2><p>Obtenidos 3 de 7 disponibles · Datos de wireframe</p><div class="panel">Filtros por región, tipo, rol, obtención y estado</div><p>Bulbasaur · Distancia · Evolución en batalla</p><p>Detalle: características, línea y desbloqueo.</p></section>
+  <section class="screen" id="cuenta"><h2>Cuenta y ajustes</h2><p>Invitado · Guardado local</p><details><summary>Acceso y registro</summary><p>Correo, Google y recuperación de contraseña.</p></details><details><summary>Guardado</summary><p>Exportar, restaurar o elegir una revisión cuando exista un conflicto.</p></details><details><summary>Preferencias</summary><p>Volumen, contraste y movimiento reducido.</p></details><a class="control" href="#inicio">Seguir como invitado</a></section>
+  <section class="screen" id="perfil"><h2>Perfil</h2><div class="panel">Kanto · 1 de 15 misiones</div><p>Logros · Batallas · Colección</p></section>
+</main>
+</body>
+</html>

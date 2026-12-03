@@ -6,7 +6,7 @@ Verificación del 03/12/2026 en Windows.
 | --- | --- | --- |
 | Git | 2.52.0.windows.1 | Ejecutado |
 | GitHub CLI | 2.93.0 | Detectó GaryPoui en el keyring. La verificación por API chocó con el proxy local |
-| Node.js | 22.17.1 | Ejecutado. Actualizar al menos a la revisión mínima que requiera Vite cuando se instalen dependencias |
+| Node.js | 22.17.1 | Ejecutado. Supera el mínimo general documentado de Vite para la rama 22 |
 | npm / pnpm | 11.12.1 / 11.5.2 | Ejecutados |
 | Codex CLI | 0.173.0 | Ejecutado con advertencia de escritura en el directorio global |
 | Python | 3.11.9 según Specify | Disponible para Specify. `python` en PATH es un alias de WindowsApps |
