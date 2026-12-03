@@ -6,7 +6,8 @@
       "attack": { "damage": 12, "every": 24, "range": 4000 },
       "evolution": { "id": "attacker-2", "cost": 55, "minAge": 400 }
     },
-    "tank": { "hp": 240, "cost": 45, "cooldown": 160 }
+    "tank": { "hp": 240, "cost": 45, "cooldown": 160 },
+    "pikachu": { "hp": 45, "cost": 65, "cooldown": 100, "attack": { "damage": 9, "every": 13, "range": 2700 } }
   },
   "evolutions": {
     "attacker-2": { "hp": 84, "attack": { "damage": 20, "every": 24, "range": 4400 } }

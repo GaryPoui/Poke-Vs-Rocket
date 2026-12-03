@@ -76,6 +76,15 @@ test('Kanto 02 requires Kanto 01 and is winnable with the starting equipment', (
   assert.ok(!events.some(({ type }) => type === 'rejected'));
 });
 
+test('the deployable attacker follows the team and requires the bridge reward for Pikachu', () => {
+  const level = missions[0].level;
+  const blocked = createMissionBattle(level, 'locked-pikachu', 0, [], 'pikachu');
+  assert.equal(blocked.step([deploy(1, 0, 4, 'pikachu', 2)])[0].reason, 'unknown-archetype');
+  const available = createMissionBattle(level, 'available-pikachu', 0, ['kanto-02'], 'pikachu');
+  assert.equal(available.step([deploy(1, 0, 4, 'pikachu', 2)])[0].type, 'deployed');
+  assert.equal(available.step([deploy(2, 1, 3, 'attacker', 2)])[0].reason, 'unknown-archetype');
+});
+
 test('a second incursion defeats the guest when the gate has spent its charge', () => {
   const battle = createFirstBattle('defeat', 7);
   const result = run(battle, [], 1100);

@@ -2,11 +2,20 @@ import catalog from '../../../content/first-battle.json' with { type: 'json' };
 import level from '../../../content/levels/kanto-01.json' with { type: 'json' };
 import { Battle } from './battle.ts';
 import type { Level } from './types.ts';
+import { activeSquad } from './kanto-roster.ts';
+import type { Striker } from './kanto-roster.ts';
 
 export function createFirstBattle(attemptId: string, seed: number): Battle {
   return createMissionBattle(level, attemptId, seed);
 }
 
-export function createMissionBattle(mission: Level, attemptId: string, seed: number): Battle {
-  return new Battle(mission, catalog, attemptId, seed);
+export function createMissionBattle(
+  mission: Level,
+  attemptId: string,
+  seed: number,
+  wins: readonly string[] = [],
+  striker: Striker = 'attacker',
+): Battle {
+  const defenders = Object.fromEntries(activeSquad(wins, striker).map(({ id }) => [id, catalog.defenders[id]]));
+  return new Battle(mission, { ...catalog, defenders }, attemptId, seed);
 }

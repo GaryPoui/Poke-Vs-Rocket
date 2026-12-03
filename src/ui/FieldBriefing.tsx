@@ -1,15 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import type { BattleResult } from '../game/core/types.ts';
 import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
+import { isPikachuUnlocked, roster } from '../game/core/kanto-roster.ts';
+import type { FieldPokemon, Striker } from '../game/core/kanto-roster.ts';
 import { spriteCanvas } from '../game/rendering/sprites.ts';
 import type { Sprite } from '../game/rendering/sprites.ts';
-
-export const roles = [
-  { id: 'generator', name: 'Generador', callSign: 'Baliza', description: 'Produce energía' },
-  { id: 'attacker', name: 'Atacante', callSign: 'Vigía', description: 'Dispara por su carril' },
-  { id: 'tank', name: 'Tanque', callSign: 'Bastión', description: 'Frena el avance rival' },
-] as const;
 
 export function Portrait({ sprite }: { sprite: Sprite }) {
   const source = useMemo(() => spriteCanvas(sprite).toDataURL(), [sprite]);
@@ -23,16 +19,23 @@ interface BriefingProps {
   coins: number;
   mission: Mission;
   wins: readonly string[];
+  squad: readonly FieldPokemon[];
+  onStriker: (striker: Striker) => void;
   select: (mission: Mission) => void;
 }
 
-export function FieldBriefing({ portrait, start, last, coins, mission, wins, select }: BriefingProps) {
+export function FieldBriefing({ portrait, start, last, coins, mission, wins, squad, onStriker, select }: BriefingProps) {
   const [first, ...rest] = mission.level.title.split(' ');
+  const pokedex = useRef<HTMLDialogElement>(null);
+  const hasPikachu = isPikachuUnlocked(wins);
   return <main className={`landing ${mission.theme}`}>
     <div className="landing-inner">
       <header className="masthead">
         <span className="wordmark"><i aria-hidden="true" /> POKE<span> VS </span>ROCKET</span>
-        <span className="region"><span aria-hidden="true">◆</span> Región de Kanto</span>
+        <div className="masthead-actions">
+          <span className="region"><span aria-hidden="true">◆</span> Región de Kanto</span>
+          <button type="button" className="pokedex-button" onClick={() => pokedex.current?.showModal()}>Pokédex</button>
+        </div>
       </header>
       <section className="hero-copy">
         <p className="eyebrow"><span aria-hidden="true" /> KANTO · MISIÓN {mission.order}</p>
@@ -62,12 +65,40 @@ export function FieldBriefing({ portrait, start, last, coins, mission, wins, sel
         })}
       </nav>
       <section className="roster" aria-label="Equipo de campo">
-        {roles.map((role) => <div className="roster-unit" key={role.id} data-unit={role.id}>
+        {squad.map((role) => <div className="roster-unit" key={role.id} data-unit={role.id}>
           <Portrait sprite={role.id} />
-          <div><strong>{role.callSign}</strong><small>{role.description}</small></div>
+          <div><strong>{role.name}</strong><small>{role.types} · {role.role}</small></div>
         </div>)}
+        {hasPikachu && <button type="button" onClick={() => pokedex.current?.showModal()}>Cambiar atacante</button>}
       </section>
       </div>
     </div>
+    <dialog className="pokedex" ref={pokedex} aria-labelledby="pokedex-title">
+      <header>
+        <h2 id="pokedex-title">Pokédex de Kanto</h2>
+        <form method="dialog"><button type="submit">Cerrar</button></form>
+      </header>
+      <p>{hasPikachu ? '4' : '3'} de 4 Pokémon disponibles</p>
+      <ul>
+        {Object.values(roster).map((pokemon) => {
+          const available = pokemon.id !== 'pikachu' || hasPikachu;
+          const active = squad.some(({ id }) => id === pokemon.id);
+          return <li key={pokemon.id}>
+            {available ? <Portrait sprite={pokemon.id} /> : <span className="portrait" aria-hidden="true">?</span>}
+            <div>
+              <strong>N.º {pokemon.dex} · {pokemon.name}</strong>
+              <small>{pokemon.types} · {pokemon.role}</small>
+              <p>{available ? pokemon.description : 'Se suma al ganar Puente a contraluz.'}</p>
+              {pokemon.id === 'attacker' && <small>Evolución en batalla: Ivysaur</small>}
+            </div>
+            {active ? <span className="dex-active">En equipo</span> : null}
+            {available && !active && (pokemon.id === 'pikachu' || pokemon.id === 'attacker')
+              ? <button type="button" onClick={() => { onStriker(pokemon.id); pokedex.current?.close(); }}>
+                Elegir a {pokemon.name}
+              </button> : null}
+          </li>;
+        })}
+      </ul>
+    </dialog>
   </main>;
 }

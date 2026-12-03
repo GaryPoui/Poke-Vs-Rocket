@@ -36,3 +36,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - El jefe Armazón Rocket anticipa su siguiente carril, alterna blindaje y exposición, y retrocede si lo repele una compuerta cargada. El motor valida la derrota tras otra incursión sin defensa.
 - Se verificaron estrategias de victoria sin azar en las cuatro misiones. Chromium completó el vivero y el repetidor, usó la reserva, comprobó el indicador del jefe a 640 × 320 y conservó 370 monedas al recargar.
 - Quedan pendientes la colección jugable, la economía, las misiones 05–15, la cuenta, la PWA y el despliegue. [Especificación](specs/004-kanto-vertical-slice/spec.md) · [Memoria](memories/006-primer-tramo-kanto.md).
+
+## 2026-12-03 · Equipo Pokémon y Pokédex
+
+- El jugador empieza con Caterpie, Bulbasaur y Squirtle. El guardado de la victoria de «Puente a contraluz» desbloquea a Pikachu, un atacante que se puede elegir en lugar de Bulbasaur.
+- La Pokédex muestra números y tipos, especies bloqueadas y el equipo activo. Bulbasaur evoluciona a Ivysaur en su casilla. La selección del atacante se mantiene durante la sesión.
+- Se verificó desde el navegador el desbloqueo, la selección de Pikachu y su despliegue. Las fichas de campo propias siguen como representación visual provisional. [Especificación](specs/005-kanto-team/spec.md).

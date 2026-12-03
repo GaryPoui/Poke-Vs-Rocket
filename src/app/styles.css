@@ -63,6 +63,8 @@ h1, h2, p { margin: 0; }
   padding: max(1.4rem, env(safe-area-inset-top)) max(clamp(1.25rem, 5vw, 4.75rem), env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(clamp(1.25rem, 5vw, 4.75rem), env(safe-area-inset-left));
 }
 .masthead { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding-bottom: .85rem; border-bottom: 1px solid #dfedcb42; }
+.masthead-actions { display: flex; align-items: center; gap: .4rem; }
+.pokedex-button { padding-inline: .6rem; background: #1a3027; font-weight: 750; }
 .wordmark, .region { font: 800 .78rem/1.2 var(--mono); letter-spacing: .1em; }
 .wordmark > span, .region > span { color: var(--gold); }
 .wordmark i { display: inline-block; width: .68rem; height: .68rem; background: var(--gold); transform: rotate(45deg); margin: 0 .48rem 0 .13rem; }
@@ -109,7 +111,32 @@ h1, h2, p { margin: 0; }
 [data-unit="generator"], [data-role="generator"] { --accent: #f7cf77; }
 [data-unit="attacker"], [data-role="attacker"] { --accent: #94d595; }
 [data-unit="tank"], [data-role="tank"] { --accent: #9bbbd9; }
+[data-unit="pikachu"], [data-role="pikachu"] { --accent: #f4de6b; }
 .portrait { display: block; object-fit: contain; image-rendering: pixelated; flex: none; }
+.pokedex {
+  background: #1f342a;
+  color: var(--cream);
+  border: 1px solid #a1a574;
+  max-width: min(94vw, 37rem);
+  width: 100%;
+  max-height: 90dvh;
+  padding: .8rem;
+}
+.pokedex::backdrop { background: #101c19c9; }
+.pokedex header { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.pokedex h2 { font-family: var(--display); font-size: 1.35rem; }
+.pokedex p { color: #d2dfca; font-size: .82rem; }
+.pokedex ul { display: grid; gap: .35rem; padding: 0; margin: .7rem 0 0; }
+.pokedex li {
+  display: grid;
+  grid-template-columns: 2.7rem 1fr auto;
+  align-items: center;
+  gap: .5rem;
+  padding: .35rem;
+  background: #293e33;
+  border: 1px solid #617759;
+}
+.dex-active { color: #bce6a6; font-size: .74rem; }
 
 .field-terminal {
   min-height: 100dvh;
@@ -238,6 +265,7 @@ h1, h2, p { margin: 0; }
   .masthead { gap: .25rem; }
   .wordmark, .region { font-size: .64rem; }
   .region { padding: .35rem; }
+  .masthead-actions .region { display: none; }
   .hero-copy { padding-block: 2rem .95rem; align-self: end; }
   .hero-copy h1 { font-size: clamp(3.2rem, 13vw, 6.2rem); }
   .roster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

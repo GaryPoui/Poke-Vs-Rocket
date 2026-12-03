@@ -4,14 +4,15 @@ import catalog from '../../content/first-battle.json' with { type: 'json' };
 import { createMissionBattle } from '../game/core/first-battle.ts';
 import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
+import { activeSquad, roster } from '../game/core/kanto-roster.ts';
+import type { FieldRole, Striker } from '../game/core/kanto-roster.ts';
 import { TICKS_PER_SECOND } from '../game/core/types.ts';
 import type { Action, BattleEvent, BattleResult, BattleSnapshot, Command, RejectReason } from '../game/core/types.ts';
 import { collectFeedback } from '../game/rendering/field-feedback.ts';
 import type { Feedback } from '../game/rendering/field-feedback.ts';
 import { openResultStore } from '../persistence/result-store.ts';
-import { FieldBriefing, Portrait, roles } from './FieldBriefing.tsx';
+import { FieldBriefing, Portrait } from './FieldBriefing.tsx';
 
-type Role = typeof roles[number]['id'];
 const rejection: Record<RejectReason, string> = {
   'invalid-order': 'Acción vencida.',
   'invalid-cell': 'Elegí una casilla del tablero.',
@@ -54,14 +55,15 @@ export function BattleApp() {
   const commands = useRef<Command[]>([]);
   const seq = useRef(0);
   const savePending = useRef(false);
-  const drag = useRef<{ role: Role; x: number; y: number } | null>(null);
+  const drag = useRef<{ role: FieldRole; x: number; y: number } | null>(null);
 
   const [state, setState] = useState<BattleSnapshot | null>(null);
   const [mission, setMission] = useState<Mission>(missions[0]);
   const [wins, setWins] = useState<readonly string[]>([]);
+  const [striker, setStriker] = useState<Striker>('attacker');
   const [paused, setPaused] = useState(false);
   const [portrait, setPortrait] = useState(() => matchMedia(orientation).matches);
-  const [selection, setSelection] = useState<Role | null>(null);
+  const [selection, setSelection] = useState<FieldRole | null>(null);
   const [unitId, setUnitId] = useState<number | null>(null);
   const [removal, setRemoval] = useState(false);
   const [notice, setNotice] = useState('Elegí un defensor y tocá una casilla.');
@@ -73,6 +75,7 @@ export function BattleApp() {
   const [sceneRetry, setSceneRetry] = useState(0);
   const hasBattle = state !== null;
   const { level } = mission;
+  const squad = activeSquad(wins, striker);
 
   useEffect(() => {
     const media = matchMedia(orientation);
@@ -165,7 +168,7 @@ export function BattleApp() {
   function start() {
     if (savePending.current || portrait || !canPlay(mission, wins)) return;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
-    battle.current = createMissionBattle(level, crypto.randomUUID(), seed);
+    battle.current = createMissionBattle(level, crypto.randomUUID(), seed, wins, striker);
     live.current = battle.current.snapshot();
     feedback.current = [];
     commands.current = [];
@@ -178,7 +181,7 @@ export function BattleApp() {
     setPaused(false);
     setFocus(0);
     setNotice(mission.hint);
-    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[data-role="attacker"]')?.focus());
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[data-striker="true"]')?.focus());
   }
 
   function returnToCampaign() {
@@ -241,7 +244,7 @@ export function BattleApp() {
   }
 
   if (!state) return <FieldBriefing portrait={portrait} start={start} last={last} coins={coins}
-    mission={mission} wins={wins} select={setMission} />;
+    mission={mission} wins={wins} squad={squad} onStriker={setStriker} select={setMission} />;
 
   const boss = state.enemies.find((enemy) => enemy.movesAt !== undefined);
   const warningLane = boss?.movesAt !== undefined && boss.movesAt - state.tick <= 35 ? boss.nextLane : undefined;
@@ -285,10 +288,12 @@ export function BattleApp() {
           const lane = Math.floor(index / level.columns);
           const col = index % level.columns;
           const occupant = state?.units.find((candidate) => candidate.lane === lane && candidate.col === col);
+          const species = occupant?.stageId === 'attacker-2' ? 'Ivysaur' : occupant ? roster[occupant.archetypeId as FieldRole]?.name : undefined;
           const blocked = level.blockedCells?.some((tile) => tile.lane === lane && tile.col === col);
           return <button key={index} type="button" data-lane={lane} data-column={col}
             aria-label={`Carril ${lane + 1}, casilla ${col + 1}${occupant ? ' ocupada' : blocked ? ` ${blockedLabel}` : ''}`}
             aria-pressed={Boolean(occupant && occupant.id === unitId)}
+            title={species}
             data-available={Boolean(selection && !occupant && !blocked)}
             tabIndex={index === focus ? 0 : -1}
             onClick={() => cell(lane, col)} onKeyDown={(event) => arrows(event, lane, col)} />;
@@ -299,12 +304,13 @@ export function BattleApp() {
     {!state.result && <footer className="controls">
       <div className="controls-line">
       <div className="roles" aria-label="Defensores">
-        {roles.map((role) => {
+        {squad.map((role) => {
           const remaining = Math.max(0, (state.cooldowns[role.id] ?? 0) - state.tick);
           const price = catalog.defenders[role.id].cost;
           return <button key={role.id} type="button" data-role={role.id}
+            data-striker={role.role === 'Atacante'}
             data-cooling={remaining > 0}
-            aria-label={`${role.callSign} · ${role.name} · ${remaining ? `${Math.ceil(remaining / TICKS_PER_SECOND)} segundos de recarga` : `${price} de energía`}`}
+            aria-label={`${role.name} · ${role.role} · ${remaining ? `${Math.ceil(remaining / TICKS_PER_SECOND)} segundos de recarga` : `${price} de energía`}`}
             aria-pressed={selection === role.id} disabled={!running}
             onClick={() => { setSelection(role.id); setUnitId(null); setRemoval(false); }}
             onPointerDown={(event) => {
@@ -315,7 +321,7 @@ export function BattleApp() {
             onPointerCancel={() => { drag.current = null; }}
             onPointerUp={release}>
             <Portrait sprite={role.id} />
-            <span><strong>{role.callSign}</strong><small>{role.name}</small></span>
+            <span><strong>{role.name}</strong><small>{role.role}</small></span>
             <em>{remaining ? `${Math.ceil(remaining / TICKS_PER_SECOND)}s` : `ϟ${price}`}</em>
           </button>;
         })}
@@ -325,7 +331,7 @@ export function BattleApp() {
           Reserva +{state.supplyEnergy}
         </button>}
         {unit && evolution && !removal && <button type="button" onClick={() => queue({ type: 'evolve', unitId: unit.id, routeId: evolution.id })}>
-          Evolucionar · {evolution.cost}
+          Evolucionar a Ivysaur · {evolution.cost}
         </button>}
         {unit && <button type="button" onClick={() => setRemoval(!removal)}>{removal ? 'Cancelar' : 'Retirar'}</button>}
         {unit && removal && <button type="button" onClick={() => { queue({ type: 'remove', unitId: unit.id }); setUnitId(null); setRemoval(false); }}>Confirmar retirada</button>}
