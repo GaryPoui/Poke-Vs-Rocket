@@ -9,3 +9,4 @@
 | 2026-12-03 | Arte y claridad de la primera misión | [004-arte-de-kanto](memories/004-arte-de-kanto.md) |
 | 2026-12-03 | Bitácora, segundo nivel y progreso | [005-puente-de-kanto](memories/005-puente-de-kanto.md) |
 | 2026-12-03 | Vivero y jefe de El repetidor | [006-primer-tramo-kanto](memories/006-primer-tramo-kanto.md) |
+| 2026-12-03 | Equipo, tienda, campaña, PWA, fichas y respaldo | [007-kanto-jugable-y-respaldo](memories/007-kanto-jugable-y-respaldo.md) |

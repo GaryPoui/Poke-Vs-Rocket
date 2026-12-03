@@ -1,0 +1,7 @@
+# Publicación web
+
+El frontend compila con Node 24.12 o superior y `npm ci` seguido de `npm run build`. En Vercel se importa `GaryPoui/Poke-Vs-Rocket` con Vite, producción desde `main` y directorio de salida `dist`. `development` integra las ramas de trabajo. El proyecto debe quedar dentro de una cuenta Hobby para uso no comercial. [Vercel CLI](https://vercel.com/docs/cli/deploy) · [Vercel Hobby](https://vercel.com/legal/terms).
+
+La vista previa anónima se hizo con `vercel deploy ./dist --temporary --yes`. Recibe solo el artefacto web y vence una hora después del despliegue. La publicación permanente necesita una sesión en la cuenta Vercel responsable del proyecto. Cuando quede enlazada, verificá HTTPS, partida de invitado, teclado, toque, recarga offline y que una cuenta creada en producción pueda restaurar su respaldo en otro navegador. Para revertir el frontend, promové un despliegue conocido en Vercel y revisá que la versión del service worker permita volver a abrir el juego con los datos de IndexedDB.
+
+Para habilitar la cuenta y el respaldo en producción, usá el proceso de [Firebase](FIREBASE_SETUP.md). El mismo build funciona como invitado cuando los parámetros Firebase están ausentes.

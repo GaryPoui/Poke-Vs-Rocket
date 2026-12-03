@@ -4,6 +4,8 @@ import type { BatteryOperation, BatteryStatus, InventorySummary } from '../game/
 import { duplicateCoins, pickPrize } from '../game/core/field-rewards.ts';
 import type { DrawReceipt, RewardsSummary } from '../game/core/field-rewards.ts';
 import { isEeveeUnlocked } from '../game/core/kanto-roster.ts';
+import { checkedBackup, decodeWins, encodeWins, sameBackup } from './progress-backup.ts';
+import type { ProgressBackup } from './progress-backup.ts';
 
 export interface ResultReceipt {
   result: BattleResult;
@@ -37,6 +39,14 @@ function rewards(progress: Progress): RewardsSummary {
   return { tokens: progress.tokens ?? 0, misses: progress.rewardMisses ?? 0, eevee: progress.eevee ?? false };
 }
 
+function backupFrom(progress: Progress): ProgressBackup {
+  return {
+    format: 1, wins: encodeWins(progress.wonLevels), coins: progress.coins,
+    batteries: progress.fieldBatteries ?? 0, tokens: progress.tokens ?? 0,
+    misses: progress.rewardMisses ?? 0, eevee: progress.eevee ?? false,
+  };
+}
+
 function requestValue<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
@@ -58,6 +68,9 @@ export async function openResultStore(
   save: (result: BattleResult) => Promise<SaveStatus>;
   get: (attemptId: string) => Promise<ResultReceipt | undefined>;
   latest: () => Promise<SaveStatus | undefined>;
+  profile: () => Promise<Omit<SaveStatus, 'receipt'> & { receipt?: ResultReceipt }>;
+  exportBackup: () => Promise<ProgressBackup>;
+  restoreBackup: (snapshot: ProgressBackup, expectedLocal: ProgressBackup) => Promise<void>;
   battery: (operation: BatteryOperation, requestId: string) => Promise<BatteryStatus>;
   draw: (requestId: string, roll: number) => Promise<DrawReceipt & { inventory: InventorySummary; rewards: RewardsSummary }>;
   close: () => void;
@@ -74,15 +87,47 @@ export async function openResultStore(
   const db = await requestValue(request);
   db.onversionchange = () => db.close();
 
+  async function profile() {
+    const transaction = db.transaction(['results', 'progress']);
+    const stored = await requestValue<Progress | undefined>(transaction.objectStore('progress').get('local'));
+    const progress = stored ?? freshProgress();
+    const receipt = progress.latestAttemptId
+      ? await requestValue<ResultReceipt | undefined>(transaction.objectStore('results').get(progress.latestAttemptId))
+      : undefined;
+    return { ...(receipt ? { receipt } : {}), ...inventory(progress), wonLevels: progress.wonLevels, rewards: rewards(progress) };
+  }
+
   return {
     close: () => db.close(),
     get: (attemptId) => requestValue(db.transaction('results').objectStore('results').get(attemptId)),
     async latest() {
-      const transaction = db.transaction(['results', 'progress']);
-      const progress = await requestValue<Progress | undefined>(transaction.objectStore('progress').get('local'));
-      if (!progress?.latestAttemptId) return;
-      const receipt = await requestValue<ResultReceipt | undefined>(transaction.objectStore('results').get(progress.latestAttemptId));
-      return receipt && { receipt, ...inventory(progress), wonLevels: progress.wonLevels, rewards: rewards(progress) };
+      const current = await profile();
+      return current.receipt && { ...current, receipt: current.receipt };
+    },
+    profile,
+    async exportBackup() {
+      const request = db.transaction('progress').objectStore('progress').get('local');
+      const progress = (await requestValue<Progress | undefined>(request)) ?? freshProgress();
+      return backupFrom(progress);
+    },
+    async restoreBackup(value, expectedLocal) {
+      const snapshot = checkedBackup(value);
+      const transaction = db.transaction('progress', 'readwrite');
+      const completion = committed(transaction);
+      try {
+        const store = transaction.objectStore('progress');
+        const progress = (await requestValue<Progress | undefined>(store.get('local'))) ?? freshProgress();
+        if (!sameBackup(backupFrom(progress), expectedLocal)) throw new Error('backup-conflict');
+        store.put({
+          ...progress, coins: snapshot.coins, wonLevels: decodeWins(snapshot.wins), fieldBatteries: snapshot.batteries,
+          tokens: snapshot.tokens, rewardMisses: snapshot.misses, eevee: snapshot.eevee,
+        } satisfies Progress);
+        await completion;
+      } catch (error) {
+        try { transaction.abort(); } catch { /* The transaction may already be aborted. */ }
+        await completion.catch(() => {});
+        throw error;
+      }
     },
     async draw(requestId, roll) {
       const id = `draw/${requestId}`;

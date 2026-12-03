@@ -95,24 +95,27 @@ export function BattleApp() {
   const { level } = mission;
   const squad = activeSquad(wins, striker, rewards.eevee);
 
+  async function refreshProfile() {
+    const store = await openResultStore();
+    try {
+      const latest = await store.profile();
+      setLast(latest.receipt?.result ?? null);
+      setCoins(latest.coins);
+      setFieldBatteries(latest.fieldBatteries);
+      setRewards(latest.rewards);
+      setWins(latest.wonLevels);
+    } finally {
+      store.close();
+    }
+  }
+
   useEffect(() => {
     const media = matchMedia(orientation);
     const resize = () => setPortrait(media.matches);
     const visibility = () => { if (document.hidden) setPaused(true); };
     media.addEventListener('change', resize);
     document.addEventListener('visibilitychange', visibility);
-    void openResultStore().then(async (store) => {
-      try {
-        const latest = await store.latest();
-        setLast(latest?.receipt.result ?? null);
-        setCoins(latest?.coins ?? 0);
-        setFieldBatteries(latest?.fieldBatteries ?? 0);
-        if (latest) setRewards(latest.rewards);
-        setWins(latest?.wonLevels ?? []);
-      } finally {
-        store.close();
-      }
-    }).catch(() => setNotice('El navegador no pudo abrir el guardado.'));
+    void refreshProfile().catch(() => setNotice('El navegador no pudo abrir el guardado.'));
     return () => {
       media.removeEventListener('change', resize);
       document.removeEventListener('visibilitychange', visibility);
@@ -355,6 +358,7 @@ export function BattleApp() {
     shop={{ coins, fieldBatteries, buying, notice: shopNotice, onPurchase: () => void buyBattery() }}
     rewards={{ ...rewards, drawing, notice: rewardNotice, onDraw: () => void drawPrize() }}
     equipping={equipping} equippedBattery={equippedBattery} onEquip={setEquippedBattery} startError={startError}
+    onRestore={refreshProfile}
     mission={mission} wins={wins} squad={squad}
     onStriker={(value) => { if (!gearPending.current) setStriker(value); }}
     select={(value) => { if (!gearPending.current) setMission(value); }} />;

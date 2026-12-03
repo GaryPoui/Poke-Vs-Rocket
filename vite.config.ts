@@ -11,7 +11,8 @@ export default defineConfig({
     apply: 'build',
     enforce: 'post',
     generateBundle(_options, bundle) {
-      const buildFiles = Object.keys(bundle).filter((path) => path.startsWith('assets/')).sort();
+      const buildFiles = Object.keys(bundle).filter((path) =>
+        path.startsWith('assets/') && !path.startsWith('assets/PlayerAccount-')).sort();
       const files = ['index.html', ...publicFiles, ...buildFiles];
       const source = readFileSync(workerSource, 'utf8');
       const hash = createHash('sha256').update(source).update(JSON.stringify(files));

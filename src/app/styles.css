@@ -143,6 +143,21 @@ h1, h2, p { margin: 0; }
 .shop .shop-coins { color: var(--gold); font: 800 .95rem var(--mono); }
 .rewards li > span:last-child { color: var(--gold); font: 800 .9rem var(--mono); }
 .rewards > p { margin: .56rem 0; }
+.account-form { display: grid; gap: .55rem; margin-top: .6rem; }
+.account-form label { display: grid; gap: .25rem; font-size: .84rem; }
+.account-form input {
+  min-height: 44px;
+  padding-inline: .5rem;
+  background: #142820;
+  color: inherit;
+  border: 1px solid #879d77;
+  border-radius: 4px;
+  font: inherit;
+}
+.account-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .3rem; }
+.backup-comparison { margin-block: .65rem; }
+.backup-comparison p { padding: .3rem 0; }
+.masthead-actions { flex-wrap: wrap; justify-content: end; }
 .field-battery { color: var(--gold); font-size: 1.7rem; text-align: center; }
 .equipment-choice { display: flex; align-items: center; gap: .4rem; margin-top: .55rem; color: #f5dda0; font-size: .84rem; }
 

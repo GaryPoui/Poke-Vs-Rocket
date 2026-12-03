@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.17"
+    "node": ">=24.12"
   },
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "test": "node --test tests/preproduction.test.mjs && vitest run",
     "test:e2e": "playwright test",
+    "test:cloud": "node --test tests/cloud/rules.mjs && playwright test --config playwright.cloud.config.ts",
     "test:offline": "npm run build && playwright test --config playwright.offline.config.ts",
     "typecheck": "tsc --project tsconfig.json",
     "simulate": "node --experimental-strip-types scripts/simulate.ts"
@@ -25,8 +26,12 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "firebase": "13.4.0",
     "phaser": "4.2.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "1.14.7"
   }
 }

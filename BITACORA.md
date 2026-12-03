@@ -69,3 +69,10 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - El sorteo gratuito muestra 70% de probabilidad de monedas, 23% de batería y 7% de Eevee. El décimo sorteo garantiza Eevee tras nueve sin obtenerlo. El duplicado se convierte en 90 monedas. Completar Kanto también desbloquea a Eevee.
 - Se verificaron las 10.000 posiciones del sorteo, una muestra de 10.000 semillas de encuentros, fuga sin pérdida de compuerta, premio guardado, selección de Eevee y canje simultáneo entre pestañas. El recorrido completo sigue siendo ganable sin usar fichas.
 - [Especificación](specs/009-kanto-rewards/spec.md) · [Validación de navegador](tests/e2e/field-rewards.spec.ts).
+
+## 2026-12-03 · Cuenta, respaldo y vista previa web
+
+- Se agregó la opción de cuenta al configurar Firebase. Podés comparar el progreso local con la nube y elegir cuál se reemplaza. Firestore guarda un respaldo privado por jugador y verifica revisiones. Los recibos individuales quedan en el navegador.
+- Se verificaron alta e ingreso por correo, respaldo y restauración entre dos perfiles de Chromium, cancelación, rechazo de una revisión obsoleta y persistencia tras recarga. Las reglas rechazaron lecturas y escrituras entre usuarios, campos extra y datos fuera de rango.
+- Pasaron 20 pruebas de diseño y simulación, 12 de navegador invitado, una offline y dos de cuenta y reglas con emuladores. La vista previa anónima de Vercel es temporal y se compiló en modo invitado. Quedan pendientes la cuenta en producción, Google real, publicación estable y pruebas en equipos físicos.
+- [Especificación](specs/010-cloud-backup/spec.md) · [Memoria](memories/007-kanto-jugable-y-respaldo.md) · [Guía de despliegue](docs/DEPLOYMENT.md).

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { BattleResult } from '../game/core/types.ts';
 import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
@@ -10,6 +10,9 @@ import { OakShop } from './OakShop.tsx';
 import type { ShopProps } from './OakShop.tsx';
 import { KantoRewards } from './KantoRewards.tsx';
 import type { RewardsProps } from './KantoRewards.tsx';
+import { canUseCloud } from '../cloud/capability.ts';
+
+const PlayerAccount = lazy(() => import('./PlayerAccount.tsx'));
 
 export function Portrait({ sprite }: { sprite: Sprite }) {
   const source = useMemo(() => spriteCanvas(sprite).toDataURL(), [sprite]);
@@ -25,6 +28,7 @@ interface BriefingProps {
   equipping: boolean;
   equippedBattery: boolean;
   onEquip: (equipped: boolean) => void;
+  onRestore: () => Promise<void>;
   startError: string;
   mission: Mission;
   wins: readonly string[];
@@ -34,7 +38,7 @@ interface BriefingProps {
 }
 
 export function FieldBriefing({
-  portrait, start, last, shop, rewards, equipping, equippedBattery, onEquip, startError,
+  portrait, start, last, shop, rewards, equipping, equippedBattery, onEquip, onRestore, startError,
   mission, wins, squad, onStriker, select,
 }: BriefingProps) {
   const [first, ...rest] = mission.level.title.split(' ');
@@ -43,6 +47,7 @@ export function FieldBriefing({
   const collected = Object.values(roster).filter((pokemon) => canField(pokemon.id, wins, rewards.eevee)).length;
   const completed = missions.filter(({ level }) => wins.includes(level.id)).length;
   const [offline, setOffline] = useState(() => !navigator.onLine);
+  const [account, setAccount] = useState(false);
   const [offlineReady, setOfflineReady] = useState(() => Boolean(navigator.serviceWorker?.controller));
   useEffect(() => {
     const connection = () => setOffline(!navigator.onLine);
@@ -71,6 +76,8 @@ export function FieldBriefing({
           <button type="button" className="pokedex-button" onClick={() => pokedex.current?.showModal()}>Pokédex</button>
           <OakShop {...shop} />
           <KantoRewards {...rewards} />
+          {canUseCloud && <button className="pokedex-button" type="button" disabled={offline}
+            onClick={() => setAccount(true)}>Cuenta</button>}
         </div>
       </header>
       <section className="hero-copy">
@@ -145,5 +152,8 @@ export function FieldBriefing({
         })}
       </ul>
     </dialog>
+    {account && <Suspense fallback={<p>Cargando cuenta…</p>}>
+      <PlayerAccount close={() => setAccount(false)} onRestore={onRestore} />
+    </Suspense>}
   </main>;
 }
