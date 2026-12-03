@@ -2,6 +2,7 @@ import outpost from '../../../content/levels/kanto-01.json' with { type: 'json' 
 import bridge from '../../../content/levels/kanto-02.json' with { type: 'json' };
 import nursery from '../../../content/levels/kanto-03.json' with { type: 'json' };
 import relay from '../../../content/levels/kanto-04.json' with { type: 'json' };
+import { lateKanto } from '../../../content/levels/kanto-05-15.ts';
 import type { Level } from './types.ts';
 
 export interface Mission {
@@ -39,6 +40,7 @@ export const missions = [
     hint: 'Prepará los carriles centrales. Tenés una reserva de 60 de energía por intento.',
     duration: '~1½ min',
   },
+  ...lateKanto,
 ] as const satisfies readonly Mission[];
 
 export function canPlay(mission: Mission, wins: readonly string[]): boolean {

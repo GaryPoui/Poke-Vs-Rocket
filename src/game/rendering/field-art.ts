@@ -56,7 +56,7 @@ export function fieldCanvas(mission: Mission): HTMLCanvasElement {
     rect('#b08c47', right + 6, y + 10, 9, 5);
     rect('#d1ab65', right + 8, y + 11, 6, 2);
   }
-  if (mission.theme === 'nursery' || mission.theme === 'relay') {
+  if (mission.theme !== 'bridge') {
     for (const { lane, col } of blockedCells ?? []) {
       const x = left + col * cellWidth;
       const y = lane * laneHeight;

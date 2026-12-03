@@ -85,9 +85,11 @@ h1, h2, p { margin: 0; }
 .mission-detail, .last-attempt, .rotate-hint { color: #d8e0c7; font-size: .82rem; }
 .last-attempt, .rotate-hint { margin-top: .85rem; }
 .briefing-footer { display: grid; gap: .7rem; }
-.mission-route { display: flex; flex-wrap: wrap; gap: .4rem; }
+.campaign-progress { color: #ddd9b6; font: 700 .8rem var(--mono); }
+.mission-route { display: flex; overflow-x: auto; gap: .4rem; scrollbar-width: thin; padding: 2px 2px 5px; }
 .mission-route button {
   display: flex;
+  flex: 0 0 10.5rem;
   align-items: center;
   gap: .6rem;
   text-align: left;
@@ -276,7 +278,6 @@ h1, h2, p { margin: 0; }
   .roster-unit { display: block; padding: .38rem; }
   .roster-unit .portrait { width: 32px; height: 30px; }
   .roster-unit small { font-size: .66rem; }
-  .mission-route { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mission-route button { gap: .3rem; padding-inline: .38rem; }
   .field-terminal .gate-count { display: none; }
   .field-terminal .roles { flex-wrap: wrap; }

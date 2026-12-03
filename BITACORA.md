@@ -48,3 +48,10 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Se agregaron la tienda, el contador de monedas y la Batería de campo. Cuesta 40 monedas y se consume al iniciar una misión si el jugador marca que quiere equiparla. Da una reserva de 60 de energía de un solo uso.
 - Se amplió IndexedDB a la versión 2. La actualización conserva los resultados y victorias anteriores. Compras y equipamientos usan transacciones y recibos para evitar gastos duplicados incluso entre pestañas.
 - Chromium verificó compra, fondos insuficientes, recarga, equipamiento, consumo y migración de un guardado previo. [Especificación y tareas](specs/006-oak-inventory/spec.md).
+
+## 2026-12-03 · Ruta completa de Kanto
+
+- Se añadieron las misiones 05–15 con secuencias de oleadas propias, armaduras, saboteadores y un jefe final con una patrulla distinta. La ruta de quince niveles muestra el avance y el cierre de Kanto.
+- Las once misiones reutilizan los cuatro temas gráficos de Kanto para este pase. Los encuentros especiales y los desbloqueos de especies posteriores a Pikachu siguen planificados.
+- La simulación completó las 15 misiones en orden con el equipo inicial y las reservas concedidas por la campaña. La prueba a 640 × 320 verificó el bloqueo y acceso a la misión 15 y el desplazamiento del selector.
+- [Especificación y tareas](specs/007-kanto-campaign/spec.md).

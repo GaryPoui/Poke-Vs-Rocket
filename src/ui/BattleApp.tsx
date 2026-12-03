@@ -42,7 +42,7 @@ function message(events: readonly BattleEvent[]): string | undefined {
     if (event.type === 'evolved') return 'Evolución completada.';
     if (event.type === 'removed') return 'Casilla liberada.';
     if (event.type === 'supply') return `Reserva usada. +${event.energy} de energía.`;
-    if (event.type === 'patrol') return `Armazón Rocket se dirige al carril ${event.lane + 1}.`;
+    if (event.type === 'patrol') return `El jefe se dirige al carril ${event.lane + 1}.`;
   }
 }
 
@@ -317,6 +317,8 @@ export function BattleApp() {
     select={(value) => { if (!gearPending.current) setMission(value); }} />;
 
   const boss = state.enemies.find((enemy) => enemy.movesAt !== undefined);
+  const bossName = boss?.archetypeId === 'command-rig' ? 'Comando Rocket' : 'Armazón Rocket';
+  const finalWon = mission.order === missions.at(-1)?.order && state.result?.outcome === 'victory';
   const warningLane = boss?.movesAt !== undefined && boss.movesAt - state.tick <= 35 ? boss.nextLane : undefined;
   const blockedLabel = mission.theme === 'bridge' ? 'agua' : mission.theme === 'nursery' ? 'bancal' : 'bloqueada';
 
@@ -326,8 +328,8 @@ export function BattleApp() {
       <div className="title"><span>KANTO · MISIÓN {mission.order}</span><h1>{level.title}</h1></div>
       <div className="stats">
         <span className="charge"><small>Energía</small><strong><i aria-hidden="true">ϟ</i> {state.energy}</strong></span>
-        {boss ? <span className="boss-state" aria-label="Estado del Armazón Rocket">
-          <small>Armazón Rocket · {boss.hp} PS</small>
+        {boss ? <span className="boss-state" aria-label={`Estado del ${bossName}`}>
+          <small>{bossName} · {boss.hp} PS</small>
           <b>{boss.shielded ? 'Blindado' : 'Expuesto'}</b>
         </span> : <span className="gate-count"><small>Compuertas</small><strong>{openGates}/{level.lanes}</strong></span>}
         <span className="round"><small>Oleada {state.wave}/{level.waves.length}</small>
@@ -420,8 +422,11 @@ export function BattleApp() {
     {state.result && <section className={`result ${state.result.outcome}`}>
       <div className="result-panel">
       <span className="result-icon" aria-hidden="true">{state.result.outcome === 'victory' ? '◆' : '×'}</span>
-      <h2>{resultNames[mission.theme][state.result.outcome === 'victory' ? 0 : 1]}</h2>
-      <p>{state.result.outcome === 'victory' ? 'Las cinco rutas volvieron a quedar bajo control.' : 'El Equipo Rocket atravesó una compuerta agotada.'}</p>
+      <h2>{finalWon ? 'Kanto recuperado' : Number(mission.order) <= 4
+        ? resultNames[mission.theme][state.result.outcome === 'victory' ? 0 : 1]
+        : state.result.outcome === 'victory' ? 'Misión cumplida' : 'Defensa superada'}</h2>
+      <p>{finalWon ? 'Las quince misiones de Kanto quedaron bajo control. El Equipo Rocket perdió su última frecuencia.'
+        : state.result.outcome === 'victory' ? 'Las rutas volvieron a quedar bajo control.' : 'El Equipo Rocket atravesó una compuerta agotada.'}</p>
       {saveState === 'saving' && <p role="status">Guardando resultado…</p>}
       {saveState === 'saved' && <p role="status">Resultado guardado · {coins} monedas</p>}
       {saveState === 'error' && <><p role="alert">El resultado sigue disponible. Reintentá el guardado.</p>

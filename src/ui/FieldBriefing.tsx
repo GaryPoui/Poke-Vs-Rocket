@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { BattleResult } from '../game/core/types.ts';
 import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
@@ -36,7 +36,14 @@ export function FieldBriefing({
 }: BriefingProps) {
   const [first, ...rest] = mission.level.title.split(' ');
   const pokedex = useRef<HTMLDialogElement>(null);
+  const route = useRef<HTMLElement>(null);
   const hasPikachu = isPikachuUnlocked(wins);
+  const completed = missions.filter(({ level }) => wins.includes(level.id)).length;
+  useEffect(() => {
+    const nav = route.current;
+    const selected = nav?.querySelector<HTMLButtonElement>('[aria-current="step"]');
+    if (nav && selected) nav.scrollLeft += selected.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+  }, [mission.level.id]);
   return <main className={`landing ${mission.theme}`}>
     <div className="landing-inner">
       <header className="masthead">
@@ -67,7 +74,8 @@ export function FieldBriefing({
         {last && <p className="last-attempt">Último intento · {last.outcome === 'victory' ? 'Victoria' : 'Derrota'} · {shop.coins} monedas</p>}
       </section>
       <div className="briefing-footer">
-      <nav className="mission-route" aria-label="Misiones de Kanto">
+      <p className="campaign-progress">{completed}/{missions.length} misiones completadas</p>
+      <nav ref={route} className="mission-route" aria-label="Misiones de Kanto">
         {missions.map((item: Mission) => {
           const available = canPlay(item, wins);
           const won = wins.includes(item.level.id);

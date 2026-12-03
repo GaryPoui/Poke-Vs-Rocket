@@ -2,7 +2,7 @@
 
 Defensa por carriles para web. La campaña empieza en Kanto y propone 135 niveles originales repartidos en nueve regiones. El juego se diseña para jugar gratis en español, desde el celular en horizontal o desde una computadora, con opción de invitado.
 
-Las primeras cuatro misiones de Kanto son jugables, desde «Señal de auxilio» hasta el jefe de «El repetidor». Cada misión se desbloquea al ganar y guardar la anterior. La [bitácora](BITACORA.md) reúne el trabajo realizado y el [roadmap](docs/ROADMAP.md) describe las siguientes entregas.
+Kanto tiene quince misiones jugables, desde «Señal de auxilio» hasta «La última frecuencia». Cada misión se desbloquea al ganar y guardar la anterior. La [bitácora](BITACORA.md) reúne el trabajo realizado y el [roadmap](docs/ROADMAP.md) describe las siguientes entregas.
 
 Con Node 22.17 o superior, ejecutá `npm ci` y `npm run dev`. Abrí la dirección local que muestra Vite. La partida funciona en horizontal con toque, teclado y arrastre.
 
