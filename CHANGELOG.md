@@ -7,3 +7,4 @@
 - Simulación determinista de «Señal de auxilio».
 - Prototipo de «Señal de auxilio» en Phaser y React con controles y guardado verificados en Chromium.
 - Portada ilustrada de Kanto, equipo con siluetas propias, terreno pixelado y señales de combate por carril.
+- Bitácora acumulativa y segunda misión de Kanto, con selección de nivel y desbloqueo persistente.

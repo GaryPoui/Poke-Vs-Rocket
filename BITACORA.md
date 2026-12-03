@@ -1,0 +1,31 @@
+# Bitácora de Poke Vs Rocket
+
+Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones, los archivos y la evidencia disponible. El [índice de memorias](CODEX_MEMORY_INDEX.md) enlaza el detalle técnico y los commits históricos.
+
+## 2026-12-03 · Fundación y preproducción
+
+- Lectura del traspaso y de las referencias. Inicialización del repositorio local independiente, GitHub Spec Kit 1.2.3 y la constitución.
+- Investigación de defensa por carriles, tecnología, economía y referencias regionales. Diseño de 135 niveles en nueve regiones, con 15 fichas de Kanto y cuatro misiones para el corte vertical.
+- Primera especificación, arquitectura, wireframes, plan de arte, control de licencias y validaciones de diseño.
+- [Memoria de preparación](memories/000-preparacion.md) · [Memoria de preproducción](memories/001-preproduccion.md).
+
+## 2026-12-03 · Motor y primer prototipo
+
+- Motor determinista con cinco carriles, energía, despliegue, ataques, defensas de emergencia, evolución y retirada. Resultado del invitado en IndexedDB.
+- Tras recuperar el acceso a red se creó el repositorio público, se instalaron Phaser, React, Vite, Vitest y Playwright, y se publicó la primera misión web.
+- Verificación de victoria, derrota, controles, recarga, reintento de guardado y premio único entre pestañas. CI del prototipo aprobado.
+- [Memoria del motor](memories/002-motor-primera-partida.md) · [Memoria del prototipo web](memories/003-prototipo-web.md).
+
+## 2026-12-03 · Arte de la primera misión
+
+- Portada ilustrada del puesto de investigación, sprites y terreno originales, panel de equipo y HUD. Señales por carril y efectos de ataque, evolución y compuerta.
+- Capturas revisadas a 1440 × 900, 390 × 844 y 640 × 320. Pasaron 18 pruebas y CI. Integrado en `development` con el commit `93e9364`.
+- [Memoria de arte](memories/004-arte-de-kanto.md) · [CI](https://github.com/GaryPoui/Poke-Vs-Rocket/actions/runs/47152960760).
+
+## 2026-12-03 · Progresión y segundo nivel
+
+- Se incorporó esta bitácora. Las instrucciones del repositorio ahora piden actualizarla en el mismo commit de cada bloque.
+- Se agregó «Puente a contraluz», con portada propia, pasarela central, casillas de agua bloqueadas y corredores por los flancos. El selector de Kanto indica si cada misión está disponible, bloqueada o completada.
+- Ganar «Señal de auxilio» y guardar desbloquea el puente. La segunda victoria aporta 80 monedas y el saldo de ambos primeros triunfos es 140. El guardado anterior conserva su esquema y determina el desbloqueo a partir de las victorias registradas.
+- Se revisó el tablero a 640 × 320 y se comprobó en Chromium la derrota inicial, el reintento de guardado, ambas victorias, la recarga y el rechazo de despliegue sobre agua. Pendientes de alcance posterior: premio de especie, misión 03 y playtesting en teléfonos físicos.
+- [Especificación de progreso](specs/003-kanto-bridge/spec.md) · [Memoria del puente](memories/005-puente-de-kanto.md).

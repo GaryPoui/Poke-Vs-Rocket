@@ -6,7 +6,7 @@ El material de traspaso incluye ocho diagramas originales reconstruidos, referen
 | --- | --- | --- |
 | Arte y audio de Pokémon | El propietario declara contar con recursos autorizados. Se requiere identificar los archivos y el alcance por recurso. | Pendiente de identificar los permisos de redistribución de cada archivo |
 | Capturas y búsquedas visuales externas | Referencia de investigación | Enlaces a las fuentes |
-| Portada de Kanto | Imagen original generada con ImageGen para el proyecto y exportada a JPEG. Uso, modificación y publicación en el proyecto | Permitida para este repositorio con registro de procedencia |
+| Portadas de Kanto | Imágenes originales generadas con ImageGen para el proyecto y exportadas a JPEG. Uso, modificación y publicación en el proyecto | Permitida para este repositorio con registro de procedencia |
 | Sprites y terreno de campo | Arte propio construido mediante código para el prototipo. Uso, modificación y distribución bajo la licencia del código del repo | Permitida con el repositorio |
 
 El registro por entrada debe incluir ID, autor o titular, origen, versión, permiso de uso, permiso de modificación, permiso de redistribución, atribución y ruta. Conservá la evidencia privada en un canal autorizado.

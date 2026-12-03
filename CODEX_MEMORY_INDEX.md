@@ -7,3 +7,4 @@
 | 2026-12-03 | Motor de la primera partida | [002-motor-primera-partida](memories/002-motor-primera-partida.md) |
 | 2026-12-03 | Publicación de GitHub y prototipo web | [003-prototipo-web](memories/003-prototipo-web.md) |
 | 2026-12-03 | Arte y claridad de la primera misión | [004-arte-de-kanto](memories/004-arte-de-kanto.md) |
+| 2026-12-03 | Bitácora, segundo nivel y progreso | [005-puente-de-kanto](memories/005-puente-de-kanto.md) |

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import catalog from '../../../content/first-battle.json' with { type: 'json' };
-import level from '../../../content/levels/kanto-01.json' with { type: 'json' };
+import type { Mission } from '../core/missions.ts';
 import type { BattleSnapshot } from '../core/types.ts';
 import { FIELD_WIDTH, FIELD_HEIGHT, GRID_LEFT, GRID_WIDTH, fieldCanvas } from './field-art.ts';
 import { point } from './field-feedback.ts';
@@ -13,17 +13,19 @@ const health = new Map(Object.entries({ ...catalog.defenders, ...catalog.evoluti
 
 export function mountBattleView(
   parent: HTMLElement,
+  mission: Mission,
   read: () => BattleSnapshot | null,
   readFeedback: () => readonly Feedback[],
   ready: () => void,
 ): Phaser.Game {
+  const { level } = mission;
   class Field extends Phaser.Scene {
     #actors = new Map<number, Phaser.GameObjects.Image>();
     #effects?: Phaser.GameObjects.Graphics;
     #last?: BattleSnapshot | null;
 
     create() {
-      this.textures.addCanvas('field', fieldCanvas(level.lanes, level.columns));
+      this.textures.addCanvas('field', fieldCanvas(mission));
       this.add.image(0, 0, 'field').setOrigin(0).setScale(2);
       for (const sprite of Object.keys(sprites) as Sprite[]) {
         this.textures.addCanvas(sprite, spriteCanvas(sprite));
@@ -48,7 +50,7 @@ export function mountBattleView(
       for (const entity of [...state.units, ...state.enemies]) {
         const defender = 'stageId' in entity;
         const sprite = defender ? entity.stageId : entity.archetypeId;
-        const { x, y } = point(entity);
+        const { x, y } = point(entity, level);
         visible.add(entity.id);
         let image = this.#actors.get(entity.id);
         if (!image) {

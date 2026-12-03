@@ -1,0 +1,34 @@
+{
+  "id": "kanto-02",
+  "title": "Puente a contraluz",
+  "version": 1,
+  "lanes": 5,
+  "columns": 8,
+  "initialEnergy": 135,
+  "passiveEnergy": { "amount": 15, "every": 100 },
+  "rewardCoins": 80,
+  "blockedCells": [
+    { "lane": 0, "col": 2 }, { "lane": 0, "col": 3 }, { "lane": 0, "col": 4 },
+    { "lane": 1, "col": 2 }, { "lane": 1, "col": 3 }, { "lane": 1, "col": 4 },
+    { "lane": 3, "col": 2 }, { "lane": 3, "col": 3 }, { "lane": 3, "col": 4 },
+    { "lane": 4, "col": 2 }, { "lane": 4, "col": 3 }, { "lane": 4, "col": 4 }
+  ],
+  "waves": [
+    { "announceAt": 140, "spawns": [
+      { "at": 200, "lane": 2, "enemy": "scout" },
+      { "at": 330, "lane": 4, "enemy": "runner" },
+      { "at": 470, "lane": 2, "enemy": "scout" }
+    ] },
+    { "announceAt": 660, "spawns": [
+      { "at": 720, "lane": 0, "enemy": "runner" },
+      { "at": 800, "lane": 2, "enemy": "scout" },
+      { "at": 980, "lane": 4, "enemy": "scout" }
+    ] },
+    { "announceAt": 1290, "spawns": [
+      { "at": 1350, "lane": 0, "enemy": "scout" },
+      { "at": 1410, "lane": 4, "enemy": "runner" },
+      { "at": 1470, "lane": 2, "enemy": "runner" },
+      { "at": 1530, "lane": 2, "enemy": "scout" }
+    ] }
+  ]
+}

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { Battle } from '../../src/game/core/battle.ts';
-import { createFirstBattle } from '../../src/game/core/first-battle.ts';
+import { createFirstBattle, createMissionBattle } from '../../src/game/core/first-battle.ts';
+import { canPlay, missions } from '../../src/game/core/missions.ts';
 
 const catalog = {
   defenders: {
@@ -52,6 +53,27 @@ test('Kanto 01 can be won deterministically with guaranteed roles and an evoluti
   assert.equal(first.events.filter(({ type }) => type === 'wave').length, 3);
   assert.equal(first.events.filter(({ type }) => type === 'evolved').length, 1);
   assert.equal(first.events.filter(({ type }) => type === 'rejected').length, 0);
+});
+
+test('Kanto 02 requires Kanto 01 and is winnable with the starting equipment', () => {
+  const [outpost, bridge] = missions;
+  assert.equal(canPlay(outpost, []), true);
+  assert.equal(canPlay(bridge, []), false);
+  assert.equal(canPlay(bridge, [outpost.level.id]), true);
+
+  const commands = [
+    deploy(1, 0, 4, 'attacker', 2),
+    deploy(1, 1, 1, 'generator', 4),
+    deploy(211, 2, 5, 'attacker', 4),
+    deploy(531, 3, 5, 'attacker', 0),
+    { type: 'evolve', tick: 731, seq: 4, unitId: 1, routeId: 'attacker-2' },
+  ];
+  const { events, snapshot } = run(createMissionBattle(bridge.level, 'bridge', 42), commands, 2000);
+  assert.equal(snapshot.result.outcome, 'victory');
+  assert.equal(snapshot.result.levelId, 'kanto-02');
+  assert.equal(snapshot.result.firstWinCoins, 80);
+  assert.ok(snapshot.gates.every(Boolean));
+  assert.ok(!events.some(({ type }) => type === 'rejected'));
 });
 
 test('a second incursion defeats the guest when the gate has spent its charge', () => {

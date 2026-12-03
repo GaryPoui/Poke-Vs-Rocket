@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import catalog from '../../content/first-battle.json' with { type: 'json' };
-import level from '../../content/levels/kanto-01.json' with { type: 'json' };
-import { createFirstBattle } from '../game/core/first-battle.ts';
+import { createMissionBattle } from '../game/core/first-battle.ts';
+import { canPlay, missions } from '../game/core/missions.ts';
+import type { Mission } from '../game/core/missions.ts';
 import { TICKS_PER_SECOND } from '../game/core/types.ts';
 import type { Action, BattleEvent, BattleResult, BattleSnapshot, Command, RejectReason } from '../game/core/types.ts';
 import { collectFeedback } from '../game/rendering/field-feedback.ts';
@@ -38,7 +39,7 @@ const orientation = '(orientation: portrait)';
 
 export function BattleApp() {
   const canvas = useRef<HTMLDivElement>(null);
-  const battle = useRef<ReturnType<typeof createFirstBattle> | null>(null);
+  const battle = useRef<ReturnType<typeof createMissionBattle> | null>(null);
   const live = useRef<BattleSnapshot | null>(null);
   const feedback = useRef<Feedback[]>([]);
   const commands = useRef<Command[]>([]);
@@ -47,6 +48,8 @@ export function BattleApp() {
   const drag = useRef<{ role: Role; x: number; y: number } | null>(null);
 
   const [state, setState] = useState<BattleSnapshot | null>(null);
+  const [mission, setMission] = useState<Mission>(missions[0]);
+  const [wins, setWins] = useState<readonly string[]>([]);
   const [paused, setPaused] = useState(false);
   const [portrait, setPortrait] = useState(() => matchMedia(orientation).matches);
   const [selection, setSelection] = useState<Role | null>(null);
@@ -60,6 +63,7 @@ export function BattleApp() {
   const [sceneStatus, setSceneStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [sceneRetry, setSceneRetry] = useState(0);
   const hasBattle = state !== null;
+  const { level } = mission;
 
   useEffect(() => {
     const media = matchMedia(orientation);
@@ -72,6 +76,7 @@ export function BattleApp() {
         const latest = await store.latest();
         setLast(latest?.receipt.result ?? null);
         setCoins(latest?.coins ?? 0);
+        setWins(latest?.wonLevels ?? []);
       } finally {
         store.close();
       }
@@ -89,13 +94,13 @@ export function BattleApp() {
     let dispose: (() => void) | undefined;
     void import('../game/rendering/battle-view.ts').then(({ mountBattleView }) => {
       if (!active) return;
-      const game = mountBattleView(parent, () => live.current, () => feedback.current, () => {
+      const game = mountBattleView(parent, mission, () => live.current, () => feedback.current, () => {
         if (active) setSceneStatus('ready');
       });
       dispose = () => game.destroy(true);
     }).catch(() => { if (active) setSceneStatus('error'); });
     return () => { active = false; dispose?.(); };
-  }, [hasBattle, sceneRetry]);
+  }, [hasBattle, mission, sceneRetry]);
 
   async function save(result: BattleResult) {
     if (savePending.current) return;
@@ -107,6 +112,7 @@ export function BattleApp() {
         const status = await store.save(result);
         setLast(status.receipt.result);
         setCoins(status.coins);
+        setWins(status.wonLevels);
         setSaveState('saved');
       } finally {
         store.close();
@@ -133,7 +139,7 @@ export function BattleApp() {
         const snapshot = battle.current.snapshot();
         feedback.current = feedback.current
           .filter((effect) => snapshot.tick - effect.tick < 15)
-          .concat(collectFeedback(events, snapshot, live.current));
+          .concat(collectFeedback(events, snapshot, live.current, level));
         live.current = snapshot;
         setState(snapshot);
         const update = message(events);
@@ -145,12 +151,12 @@ export function BattleApp() {
     }
     animation = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(animation);
-  }, [paused, portrait, sceneStatus]);
+  }, [level, paused, portrait, sceneStatus]);
 
   function start() {
-    if (savePending.current || portrait) return;
+    if (savePending.current || portrait || !canPlay(mission, wins)) return;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
-    battle.current = createFirstBattle(crypto.randomUUID(), seed);
+    battle.current = createMissionBattle(level, crypto.randomUUID(), seed);
     live.current = battle.current.snapshot();
     feedback.current = [];
     commands.current = [];
@@ -162,8 +168,18 @@ export function BattleApp() {
     setSaveState(null);
     setPaused(false);
     setFocus(0);
-    setNotice('Elegí un defensor y tocá una casilla. El carril 3 recibe la primera incursión.');
+    setNotice(mission.hint);
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[data-role="attacker"]')?.focus());
+  }
+
+  function returnToCampaign() {
+    battle.current = null;
+    live.current = null;
+    commands.current = [];
+    setState(null);
+    setSceneStatus('loading');
+    const next = missions.find((candidate) => candidate.order > mission.order && canPlay(candidate, wins));
+    if (next) setMission(next);
   }
 
   const running = Boolean(state && !state.result && !paused && !portrait && sceneStatus === 'ready');
@@ -215,12 +231,13 @@ export function BattleApp() {
     }
   }
 
-  if (!state) return <FieldBriefing portrait={portrait} start={start} last={last} coins={coins} />;
+  if (!state) return <FieldBriefing portrait={portrait} start={start} last={last} coins={coins}
+    mission={mission} wins={wins} select={setMission} />;
 
   return <main className="field-terminal">
     <div className="mission-desk">
     <header className="hud">
-      <div className="title"><span>KANTO · MISIÓN 01</span><h1>Señal de auxilio</h1></div>
+      <div className="title"><span>KANTO · MISIÓN {mission.order}</span><h1>{level.title}</h1></div>
       <div className="stats">
         <span className="charge"><small>Energía</small><strong><i aria-hidden="true">ϟ</i> {state.energy}</strong></span>
         <span className="gate-count"><small>Compuertas</small><strong>{openGates}/{level.lanes}</strong></span>
@@ -252,10 +269,11 @@ export function BattleApp() {
           const lane = Math.floor(index / level.columns);
           const col = index % level.columns;
           const occupant = state?.units.find((candidate) => candidate.lane === lane && candidate.col === col);
+          const blocked = level.blockedCells?.some((tile) => tile.lane === lane && tile.col === col);
           return <button key={index} type="button" data-lane={lane} data-column={col}
-            aria-label={`Carril ${lane + 1}, casilla ${col + 1}${occupant ? ' ocupada' : ''}`}
+            aria-label={`Carril ${lane + 1}, casilla ${col + 1}${occupant ? ' ocupada' : blocked ? ' agua' : ''}`}
             aria-pressed={Boolean(occupant && occupant.id === unitId)}
-            data-available={Boolean(selection && !occupant)}
+            data-available={Boolean(selection && !occupant && !blocked)}
             tabIndex={index === focus ? 0 : -1}
             onClick={() => cell(lane, col)} onKeyDown={(event) => arrows(event, lane, col)} />;
         })}
@@ -307,13 +325,16 @@ export function BattleApp() {
     {state.result && <section className={`result ${state.result.outcome}`}>
       <div className="result-panel">
       <span className="result-icon" aria-hidden="true">{state.result.outcome === 'victory' ? '◆' : '×'}</span>
-      <h2>{state.result.outcome === 'victory' ? 'Puesto asegurado' : 'Puesto perdido'}</h2>
+      <h2>{state.result.outcome === 'victory'
+        ? (mission.theme === 'bridge' ? 'Puente asegurado' : 'Puesto asegurado')
+        : (mission.theme === 'bridge' ? 'Puente perdido' : 'Puesto perdido')}</h2>
       <p>{state.result.outcome === 'victory' ? 'Las cinco rutas volvieron a quedar bajo control.' : 'El Equipo Rocket atravesó una compuerta agotada.'}</p>
       {saveState === 'saving' && <p role="status">Guardando resultado…</p>}
       {saveState === 'saved' && <p role="status">Resultado guardado · {coins} monedas</p>}
       {saveState === 'error' && <><p role="alert">El resultado sigue disponible. Reintentá el guardado.</p>
         <button type="button" onClick={() => { if (state.result) void save(state.result); }}>Reintentar guardado</button></>}
       <button className="primary" type="button" disabled={portrait || saveState !== 'saved'} onClick={start}>Volver a jugar</button>
+      <button type="button" disabled={saveState !== 'saved'} onClick={returnToCampaign}>Volver a Kanto</button>
       </div>
     </section>}
     </div>

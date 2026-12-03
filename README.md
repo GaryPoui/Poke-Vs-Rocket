@@ -2,7 +2,7 @@
 
 Defensa por carriles para web. La campaña empieza en Kanto y propone 135 niveles originales repartidos en nueve regiones. El juego se diseña para jugar gratis en español, desde el celular en horizontal o desde una computadora, con opción de invitado.
 
-La primera partida jugable es «Señal de auxilio». La [especificación de combate](specs/002-combat-simulation/spec.md) y el [roadmap](docs/ROADMAP.md) contienen su alcance y los puntos pendientes.
+Las primeras dos misiones jugables son «Señal de auxilio» y «Puente a contraluz». El puente se desbloquea al ganar la primera misión y guardar el resultado. La [bitácora](BITACORA.md) reúne el trabajo realizado y el [roadmap](docs/ROADMAP.md) describe las siguientes entregas.
 
 Con Node 22.17 o superior, ejecutá `npm ci` y `npm run dev`. Abrí la dirección local que muestra Vite. La partida funciona en horizontal con toque, teclado y arrastre.
 
@@ -14,6 +14,7 @@ Ejecutá `npm run typecheck`, `npm test` y `npm run build` para revisar el proye
 - [Wireframes](docs/wireframes/index.html)
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Guía para contribuir](CONTRIBUTING.md)
+- [Bitácora del proyecto](BITACORA.md)
 - [Registro de sesiones de Codex](CODEX_MEMORY_INDEX.md)
 
 La licencia MIT se aplica al trabajo propio incluido bajo esa licencia. Los activos y marcas de terceros se rigen por sus autorizaciones correspondientes. [Registro de licencias](ASSET_LICENSES.md)

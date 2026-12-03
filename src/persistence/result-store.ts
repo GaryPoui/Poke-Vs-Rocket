@@ -15,6 +15,7 @@ interface Progress {
 interface SaveStatus {
   receipt: ResultReceipt;
   coins: number;
+  wonLevels: readonly string[];
 }
 
 function requestValue<T>(request: IDBRequest<T>): Promise<T> {
@@ -57,7 +58,7 @@ export async function openResultStore(
       const progress = await requestValue<Progress | undefined>(transaction.objectStore('progress').get('local'));
       if (!progress?.latestAttemptId) return;
       const receipt = await requestValue<ResultReceipt | undefined>(transaction.objectStore('results').get(progress.latestAttemptId));
-      return receipt && { receipt, coins: progress.coins };
+      return receipt && { receipt, coins: progress.coins, wonLevels: progress.wonLevels };
     },
     async save(result) {
       const transaction = db.transaction(['results', 'progress'], 'readwrite');
@@ -73,7 +74,7 @@ export async function openResultStore(
         const progress: Progress = stored ?? { id: 'local', coins: 0, wonLevels: [] };
         if (existing) {
           await completion;
-          return { receipt: existing, coins: progress.coins };
+          return { receipt: existing, coins: progress.coins, wonLevels: progress.wonLevels };
         }
 
         const firstWin = result.outcome === 'victory' && !progress.wonLevels.includes(result.levelId);
@@ -87,7 +88,7 @@ export async function openResultStore(
         const writeReceipt = results.add(receipt);
         const writeProgress = progressStore.put(progress);
         await Promise.all([requestValue(writeReceipt), requestValue(writeProgress), completion]);
-        return { receipt, coins: progress.coins };
+        return { receipt, coins: progress.coins, wonLevels: progress.wonLevels };
       } catch (error) {
         try {
           transaction.abort();

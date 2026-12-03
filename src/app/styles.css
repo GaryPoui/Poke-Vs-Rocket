@@ -49,6 +49,9 @@ h1, h2, p { margin: 0; }
   background-position: center, center, 58% 52%;
   background-size: cover;
 }
+.landing.bridge {
+  --outpost: url('../assets/kanto-bridge.jpg');
+}
 .landing-inner {
   width: min(100%, 88rem);
   min-height: 100dvh;
@@ -77,6 +80,19 @@ h1, h2, p { margin: 0; }
 .hero-actions .primary { padding: .65rem .95rem; }
 .mission-detail, .last-attempt, .rotate-hint { color: #d8e0c7; font-size: .82rem; }
 .last-attempt, .rotate-hint { margin-top: .85rem; }
+.briefing-footer { display: grid; gap: .7rem; }
+.mission-route { display: flex; flex-wrap: wrap; gap: .4rem; }
+.mission-route button {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  text-align: left;
+  background: #182b24ef;
+  padding: .35rem .65rem;
+}
+.mission-route button[aria-current="step"] { border-color: var(--gold); }
+.mission-route strong { display: block; font-size: .85rem; }
+.route-number { color: var(--gold); font: 700 .85rem var(--mono); }
 .roster { display: flex; flex-wrap: wrap; gap: .5rem; }
 .roster-unit {
   display: flex;
@@ -198,6 +214,7 @@ h1, h2, p { margin: 0; }
   .brief, .hero-actions { margin-top: .65rem; }
   .roster-unit { padding: .2rem .45rem; }
   .roster-unit .portrait { width: 30px; height: 28px; }
+  .briefing-footer { gap: .4rem; }
 
   .mission-desk { width: min(100%, calc((100dvh - 143px) * 3.2)); }
   .hud { margin-bottom: .24rem; padding: .25rem .38rem; }
@@ -223,6 +240,8 @@ h1, h2, p { margin: 0; }
   .roster-unit { display: block; padding: .38rem; }
   .roster-unit .portrait { width: 32px; height: 30px; }
   .roster-unit small { font-size: .66rem; }
+  .mission-route { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mission-route button { gap: .3rem; padding-inline: .38rem; }
   .field-terminal .gate-count { display: none; }
   .field-terminal .roles { flex-wrap: wrap; }
 }

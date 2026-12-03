@@ -80,6 +80,7 @@ test('a spent gate and defeat are shown, then the guest result survives reload',
   await expect(page.getByRole('status')).toContainText('Resultado guardado');
   await page.reload();
   await expect(page.getByText(/Último intento.*Derrota/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Puente a contraluz/ })).toBeDisabled();
 });
 
 test('the keyboard and pointer drag can deploy defenders', async ({ page }) => {
@@ -104,7 +105,7 @@ test('the keyboard and pointer drag can deploy defenders', async ({ page }) => {
   await page.screenshot({ path: 'test-results/first-battle-640x320.png' });
 });
 
-test('guest victory can retry an interrupted save and retains its first-win reward', async ({ page }) => {
+test('guest victory can retry a save and unlocks the playable bridge', async ({ page }, testInfo) => {
   const errors: Error[] = [];
   page.on('pageerror', (error) => errors.push(error));
   await page.clock.install();
@@ -141,6 +142,39 @@ test('guest victory can retry an interrupted save and retains its first-win rewa
   await expect(page.getByRole('status')).toHaveText('Resultado guardado · 60 monedas');
   await page.reload();
   await expect(page.getByText(/Último intento.*Victoria.*60 monedas/)).toBeVisible();
+
+  const bridge = page.getByRole('button', { name: /Puente a contraluz/ });
+  await expect(bridge).toBeEnabled();
+  await bridge.tap();
+  await expect(page.getByRole('heading', { name: /Puente.*a contraluz/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
+  await expect(page.getByRole('button', { name: /Atacante/ })).toBeEnabled();
+
+  await page.getByRole('button', { name: /Atacante/ }).tap();
+  await page.getByRole('button', { name: 'Carril 1, casilla 3 agua' }).tap();
+  await page.clock.runFor(100);
+  await expect(page.getByRole('status')).toHaveText('Ese terreno está bloqueado.');
+  await expect(page.locator('.charge')).toContainText('135');
+  await page.getByRole('button', { name: 'Carril 3, casilla 5' }).tap();
+  await page.getByRole('button', { name: /Generador/ }).tap();
+  await page.getByRole('button', { name: 'Carril 5, casilla 2' }).tap();
+  await page.clock.runFor(10_600);
+  await page.getByRole('button', { name: /Atacante/ }).tap();
+  await page.getByRole('button', { name: 'Carril 5, casilla 6' }).tap();
+  await page.screenshot({ path: testInfo.outputPath('puente-640x320.png') });
+  await page.clock.runFor(16_100);
+  await page.getByRole('button', { name: /Atacante/ }).tap();
+  await page.getByRole('button', { name: 'Carril 1, casilla 6' }).tap();
+  await page.clock.runFor(10_100);
+  await page.getByRole('button', { name: 'Carril 3, casilla 5 ocupada' }).tap();
+  await page.getByRole('button', { name: /Evolucionar/ }).tap();
+  await page.clock.runFor(46_000);
+  await expect(page.getByRole('heading', { name: 'Puente asegurado' })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Resultado guardado · 140 monedas');
+  await page.getByRole('button', { name: 'Volver a Kanto' }).tap();
+  await expect(page.getByRole('button', { name: /Puente a contraluz.*Completada/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Último intento.*Victoria.*140 monedas/)).toBeVisible();
   expect(errors).toEqual([]);
 });
 

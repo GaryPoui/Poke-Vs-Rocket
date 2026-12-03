@@ -1,9 +1,12 @@
+import type { Mission } from '../core/missions.ts';
+
 export const FIELD_WIDTH = 800;
 export const FIELD_HEIGHT = 250;
 export const GRID_LEFT = 52;
 export const GRID_WIDTH = 704;
 
-export function fieldCanvas(lanes: number, columns: number): HTMLCanvasElement {
+export function fieldCanvas(mission: Mission): HTMLCanvasElement {
+  const { lanes, columns, blockedCells } = mission.level;
   const canvas = document.createElement('canvas');
   const width = canvas.width = FIELD_WIDTH / 2;
   const height = canvas.height = FIELD_HEIGHT / 2;
@@ -51,6 +54,26 @@ export function fieldCanvas(lanes: number, columns: number): HTMLCanvasElement {
     rect('#344f47', 5, y + 6, left - 12, laneHeight - 12);
     rect('#b08c47', right + 6, y + 10, 9, 5);
     rect('#d1ab65', right + 8, y + 11, 6, 2);
+  }
+  if (mission.theme === 'bridge') {
+    for (const { lane, col } of blockedCells ?? []) {
+      const x = left + col * cellWidth;
+      const y = lane * laneHeight;
+      rect('#204a57', x, y, cellWidth, laneHeight);
+      rect('#2e6270', x, y + 4, cellWidth, laneHeight - 8);
+      for (let ripple = 0; ripple < 5; ripple += 1) {
+        const offset = (ripple * 11 + lane * 23 + col * 7) % (cellWidth - 12);
+        rect(ripple % 2 ? '#60949a' : '#397988', x + 2 + offset, y + 3 + ripple * 4, 5 + ripple, 1);
+      }
+    }
+    const deckStart = left + cellWidth * 2;
+    const deckTop = laneHeight * 2;
+    rect('#4a3832', deckStart, deckTop, cellWidth * 3, laneHeight);
+    for (let plank = 0; plank < cellWidth * 3; plank += 5) {
+      rect(plank % 2 ? '#ad8758' : '#967049', deckStart + plank, deckTop + 3, 4, laneHeight - 6);
+    }
+    rect('#d7ac6e', deckStart, deckTop + 2, cellWidth * 3, 2);
+    rect('#d7ac6e', deckStart, deckTop + laneHeight - 4, cellWidth * 3, 2);
   }
   return canvas;
 }
