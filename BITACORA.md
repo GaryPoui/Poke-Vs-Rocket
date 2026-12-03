@@ -90,3 +90,11 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Zapdos se desbloquea al guardar la victoria final. Puede reemplazar a Bulbasaur, cuesta 110 de energía y solo puede haber uno activo. La regla del motor y el flujo de Pokédex tienen pruebas propias. El desbloqueo se deriva del progreso y funciona con guardados anteriores.
 - Quedan pendientes el playtesting en dispositivos físicos, los sprites Pokémon autorizados y la vinculación automática de Vercel con GitHub.
 - [Juego web](https://poke-vs-rocket.vercel.app/) · [Memoria](memories/009-lanzamiento-kanto.md).
+
+## 2026-12-03 · Identidad visual de Kanto
+
+- Nueva estación de campo en pixel art, panel de ruta con progreso y estados, fichas de equipo con tipos y Pokédex numerada. Se actualizaron la tienda, los premios, los iconos instalables y el contraste del HUD.
+- El tablero combina senderos de arena y vegetación con superficies de acero en instalaciones Rocket. Agua, huerta y obstáculos conservan sus señales propias. La portada en WebP pesa 308 kB frente a 457 kB de la imagen anterior.
+- Se revisaron capturas a 1440 × 900, 390 × 844 y 640 × 320. El caso de navegador ahora verifica el orden de la Pokédex, las etiquetas de tipo, el progreso y el retorno de foco. Pendientes los archivos autorizados de las especies.
+- Pasaron 21 verificaciones de diseño y motor, 13 casos de navegador, la prueba offline y las dos de cuenta y reglas. También se verificó el despliegue táctil en Chromium y WebKit con perfil móvil simulado.
+- [Especificación](specs/012-kanto-visual-identity/spec.md) · [Memoria y prompt](memories/010-identidad-visual-kanto.md).

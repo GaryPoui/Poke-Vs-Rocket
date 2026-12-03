@@ -14,6 +14,8 @@ El juego se ve como un puesto de investigación al borde de caminos naturales. E
 | Movimiento | Anticipación breve en ataques, mayor pausa al impactar y destello localizado en evolución. Alternativa con movimiento reducido |
 | Audio | Señal corta por incursión, campana por oleada y compás ambiental propio. Control de volumen y señales equivalentes en pantalla |
 
-La portada muestra el puesto de investigación entre pinos al atardecer y reserva espacio oscuro para el título. En combate, la vegetación delimita cinco senderos de grava, con compuertas numeradas y acceso enemigo señalizado. Baliza, Vigía y Bastión son aparatos de campo temporales con siluetas propias. Los impactos, evolución y pulso de compuerta usan efectos breves dibujados a partir de los eventos del motor.
+La portada de Señal de auxilio muestra una estación de investigación rural con cubierta coral, observatorio, antenas y sendero de arena. La composición deja espacio para la misión a la izquierda en horizontal y franja de paisaje por encima del briefing en vertical. Las tarjetas de ruta llevan marco crema y color por terreno. La Pokédex usa una carcasa coral con luz turquesa y tipos escritos en etiquetas.
+
+En combate, los senderos de arena contrastan con la vegetación y los corredores Rocket usan acero azulado. Las compuertas numeradas y los accesos rojos separan defensa y amenaza. Las unidades usan fichas de campo provisionales. Los impactos, evolución y pulso de compuerta usan efectos breves dibujados a partir de los eventos del motor. [Memoria y prompt del panorama](../memories/010-identidad-visual-kanto.md).
 
 Animaciones a completar por activo según corresponda: espera, ataque, impacto, derrota y evolución. Los atlas se agrupan por región y se validan por dimensión, transparencia, celdas, nombres, peso, licencia y referencias. Usar un identificador estable para cambiar arte sin tocar contenido.

@@ -5,12 +5,19 @@ test('mission art and team briefing fit mobile and desktop layouts', async ({ pa
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Señal.*de auxilio/ })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Equipo de campo' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Ruta de Kanto' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await expect(page.getByRole('status')).toHaveText('Girá el dispositivo para empezar.');
   await page.getByRole('button', { name: 'Pokédex' }).tap();
-  await expect(page.getByRole('dialog', { name: 'Pokédex de Kanto' })).toBeVisible();
+  const dex = page.getByRole('dialog', { name: 'Pokédex de Kanto' });
+  await expect(dex).toBeVisible();
+  await expect(dex.getByRole('listitem').first()).toContainText('N.º 001 · Bulbasaur');
+  await expect(dex.getByText('Veneno', { exact: true })).toBeVisible();
+  await expect(dex.getByRole('progressbar')).toHaveJSProperty('value', 3);
   await expect(page.getByText('3 de 6 Pokémon disponibles')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Elegir a Pikachu' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Cerrar' }).tap();
+  await expect(page.getByRole('button', { name: 'Pokédex' })).toBeFocused();
   await expect(page.getByRole('button', { name: 'Jugar como invitado' })).toBeDisabled();
   await page.screenshot({ path: testInfo.outputPath('briefing-portrait.png') });
 
@@ -19,7 +26,7 @@ test('mission art and team briefing fit mobile and desktop layouts', async ({ pa
   const image = await page.locator('main').evaluate(async (main) => {
     const image = new Image();
     const url = getComputedStyle(main).getPropertyValue('--outpost').match(/url\(["']?(.*?)["']?\)/)?.[1];
-    if (!url) throw new Error('Missing outpost artwork');
+    if (!url?.endsWith('kanto-field-lab.webp')) throw new Error('Missing outpost artwork');
     image.src = url;
     await image.decode();
     return image.naturalWidth;

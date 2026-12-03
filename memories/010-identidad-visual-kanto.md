@@ -1,0 +1,15 @@
+# 2026-12-03 · Identidad visual de Kanto
+
+Se revisaron los diagramas y el moodboard del traspaso. El laboratorio rural y la relación de Oak con la Pokédex orientaron la dirección visual del menú. El laboratorio, los senderos, el marco de campo, el dispositivo Pokédex, los iconos y las superficies del juego tienen diseños propios. [Kanto y el Profesor Oak](https://pokemonletsgo.pokemon.com/es-la/kanto-region/) · [Ediciones de Game Boy Advance](https://www.pokemon.com/us/pokemon-video-games/pokemon-firered-version-and-pokemon-leafgreen-version).
+
+El menú separa la misión activa, la ruta desplazable y el equipo. La Pokédex se ordena por número, escribe los tipos y muestra las condiciones de desbloqueo. Se ajustaron las superficies de tienda, recompensas y HUD. El combate distingue senderos exteriores y corredores Rocket con dos paletas y mantiene agua, bancales y obstáculos en sus casillas. Los iconos instalables siguen el emblema del menú.
+
+Arte principal generado con la herramienta integrada de ImageGen. Fue convertido a WebP de 1536 × 1024 y 307.802 bytes en `src/assets/kanto-field-lab.webp`. El hero empaquetado anterior pesaba 457.200 bytes. La PWA descarga la nueva imagen dentro de su caché versionada.
+
+## Prompt de arte
+
+> Generate original pixel art environmental key art for Poke Vs Rocket, a Kanto-set field research tower defense. Asset: just one landscape illustration, as a web game's field-briefing hero, wide landscape 3:2 composition (full bleed). View from above at about 50 degrees in the style of a colorful early-2000s handheld 16-bit adventure. A newly designed rural Pokémon research outpost on a sunny morning: a small plaster field laboratory with brick-red stepped roof, a navy observatory dome offset to its right, lit turquoise windows and two compact rooftop antenna dishes; an original curved pale sandy route passes in front, landscaped with vibrant grass, tall layered pines, loose stones, white-and-yellow wildflowers and a hint of sparkling pond on the right edge. Forest and low hills in upper distance. Emphasize clustered pixels, crisp 2D tile-like edges and a curated sea-green, straw, coral and golden palette, clean deliberately pixelated shapes and strong visual hierarchy; airy bright green colors. Locate building and antenna across the center-right but fully visible with mobile crop; use calmer rich teal shaded forest on the left thirds for overlayable headings. Nothing displayed as text; no logos, UI, watermarks, brand marks, characters, monsters, or direct reproductions of maps, buildings or sprites from existing games. No poster frame. Beautiful hand-authored-feeling retro-game opening vista.
+
+## Validación y continuidad
+
+El flujo de diseño se revisó a 1440 × 900, 390 × 844 y 640 × 320. Las fichas sobre el tablero siguen siendo marcadores de campo, a la espera de los sprites y permisos de redistribución entregados por el propietario. En este bloque se actualizaron la biblia de arte, el registro y las licencias. El commit queda identificado en el historial de `feature/kanto-visual-identity`. [Spec](../specs/012-kanto-visual-identity/spec.md).

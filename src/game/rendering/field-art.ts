@@ -5,6 +5,20 @@ export const FIELD_HEIGHT = 250;
 export const GRID_LEFT = 52;
 export const GRID_WIDTH = 704;
 
+const outdoor = {
+  grass: '#517d46', border: '#33513a', bank: '#71995a', bankDark: '#446940',
+  trail: ['#c9ad76', '#bda471'], ridge: '#929457', edge: '#9e884f',
+  leaves: ['#8aad5d', '#426f45'], gravel: ['#d9c38f', '#8f784f'],
+  entry: '#6e483b', entryLight: '#b76843',
+} as const;
+
+const relay = {
+  grass: '#434f56', border: '#282f3c', bank: '#64747a', bankDark: '#364750',
+  trail: ['#838d8e', '#758485'], ridge: '#485b5f', edge: '#596a6d',
+  leaves: ['#73878c', '#354953'], gravel: ['#a6ac9d', '#5d7071'],
+  entry: '#603945', entryLight: '#b2635e',
+} as const;
+
 export function fieldCanvas(mission: Mission): HTMLCanvasElement {
   const { lanes, columns, blockedCells } = mission.level;
   const canvas = document.createElement('canvas');
@@ -15,6 +29,7 @@ export function fieldCanvas(mission: Mission): HTMLCanvasElement {
   const right = left + GRID_WIDTH / 2;
   const laneHeight = height / lanes;
   const cellWidth = (right - left) / columns;
+  const terrain = mission.theme === 'relay' ? relay : outdoor;
   const rect = (color: string, x: number, y: number, w: number, h: number) => {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, h);
@@ -23,38 +38,45 @@ export function fieldCanvas(mission: Mission): HTMLCanvasElement {
   rect('#1b302b', 0, 0, width, height);
   rect('#30433c', 0, 0, left - 1, height);
   rect('#839180', left - 2, 0, 2, height);
-  rect('#5c4437', right, 0, width - right, height);
-  rect('#91775c', right + 2, 0, 2, height);
+  rect(terrain.entry, right, 0, width - right, height);
+  rect(terrain.entryLight, right + 2, 0, 2, height);
   for (let lane = 0; lane < lanes; lane += 1) {
     const y = lane * laneHeight;
-    rect('#385839', left, y, right - left, laneHeight);
-    rect('#263e2e', left, y, right - left, 1);
-    rect('#517447', left, y + 2, right - left, 3);
-    const track = mission.theme === 'relay' ? '#5b6059' : lane % 2 ? '#8f8253' : '#9c895c';
-    rect(track, left, y + 7, right - left, 12);
-    rect('#6e7047', left, y + 5, right - left, 2);
-    rect('#6e6746', left, y + 19, right - left, 2);
-    rect('#47683e', left, y + 21, right - left, 3);
+    rect(terrain.grass, left, y, right - left, laneHeight);
+    rect(terrain.border, left, y, right - left, 1);
+    rect(terrain.bank, left, y + 2, right - left, 3);
+    rect(terrain.trail[lane % 2 === 0 ? 0 : 1], left, y + 7, right - left, 12);
+    rect(terrain.ridge, left, y + 5, right - left, 2);
+    rect(terrain.edge, left, y + 19, right - left, 2);
+    rect(terrain.bankDark, left, y + 21, right - left, 3);
 
     for (let col = 0; col < columns; col += 1) {
       const x = left + col * cellWidth;
-      rect('#514c36', x, y + 5, 1, laneHeight - 7);
-      rect('#c3ad76', x + 2, y + 9, 3, 1);
-      rect('#b29f6b', x + cellWidth - 5, y + 17, 3, 1);
+      rect(terrain.edge, x, y + 5, 1, laneHeight - 7);
+      rect(terrain.gravel[0], x + 2, y + 9, 3, 1);
+      rect(terrain.gravel[0], x + cellWidth - 5, y + 17, 3, 1);
       for (let patch = 0; patch < 8; patch += 1) {
         const n = lane * 103 + col * 59 + patch * 37;
         const dx = 3 + n % 36;
         const dy = patch % 2 ? 2 + n % 3 : 22 + n % 2;
-        rect(patch % 3 ? '#66844c' : '#314f39', x + dx, y + dy, 2 + n % 3, 1);
-        rect(patch % 3 ? '#ad9865' : '#7b714b', x + dx, y + 8 + n % 10, 1 + n % 3, 1);
+        const shade = patch % 3 === 0 ? 1 : 0;
+        rect(terrain.leaves[shade], x + dx, y + dy, 2 + n % 3, 1);
+        rect(terrain.gravel[shade], x + dx, y + 8 + n % 10, 1 + n % 3, 1);
+      }
+      if (mission.theme !== 'relay' && (lane + col) % 3 === 0) {
+        const flowerX = x + 8 + (col * 11 + lane * 3) % 24;
+        rect('#355b3e', flowerX, y + 20, 4, 3);
+        rect('#f2edbf', flowerX + 1, y + 20, 2, 1);
+        rect('#e7b953', flowerX + 2, y + 21, 1, 1);
       }
     }
 
     rect('#293b35', 1, y + 2, left - 4, laneHeight - 4);
     rect('#596f61', 3, y + 4, left - 8, laneHeight - 8);
     rect('#344f47', 5, y + 6, left - 12, laneHeight - 12);
-    rect('#b08c47', right + 6, y + 10, 9, 5);
-    rect('#d1ab65', right + 8, y + 11, 6, 2);
+    rect('#311f2c', right + 5, y + 9, 12, 7);
+    rect('#b75853', right + 6, y + 10, 10, 5);
+    rect('#ffb294', right + 8, y + 11, 6, 2);
   }
   if (mission.theme !== 'bridge') {
     for (const { lane, col } of blockedCells ?? []) {

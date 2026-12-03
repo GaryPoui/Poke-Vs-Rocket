@@ -13,10 +13,17 @@ import type { RewardsProps } from './KantoRewards.tsx';
 import { canUseCloud } from '../cloud/capability.ts';
 
 const PlayerAccount = lazy(() => import('./PlayerAccount.tsx'));
+const dexEntries = Object.values(roster).sort((first, second) => Number(first.dex) - Number(second.dex));
 
 export function Portrait({ sprite }: { sprite: Sprite }) {
   const source = useMemo(() => spriteCanvas(sprite).toDataURL(), [sprite]);
   return <img className="portrait" src={source} alt="" draggable={false} width={42} height={39} />;
+}
+
+function TypeBadges({ types }: { types: string }) {
+  return <span className="type-badges">
+    {types.split(' · ').map((type) => <span key={type} data-type={type}>{type}</span>)}
+  </span>;
 }
 
 interface BriefingProps {
@@ -41,10 +48,9 @@ export function FieldBriefing({
   portrait, start, last, shop, rewards, equipping, equippedBattery, onEquip, onRestore, startError,
   mission, wins, squad, onStriker, select,
 }: BriefingProps) {
-  const [first, ...rest] = mission.level.title.split(' ');
   const pokedex = useRef<HTMLDialogElement>(null);
   const route = useRef<HTMLElement>(null);
-  const collected = Object.values(roster).filter((pokemon) => canField(pokemon.id, wins, rewards.eevee)).length;
+  const collected = dexEntries.filter((pokemon) => canField(pokemon.id, wins, rewards.eevee)).length;
   const completed = missions.filter(({ level }) => wins.includes(level.id)).length;
   const [offline, setOffline] = useState(() => !navigator.onLine);
   const [account, setAccount] = useState(false);
@@ -70,75 +76,95 @@ export function FieldBriefing({
   return <main className={`landing ${mission.theme}`}>
     <div className="landing-inner">
       <header className="masthead">
-        <span className="wordmark"><i aria-hidden="true" /> POKE<span> VS </span>ROCKET</span>
+        <span className="wordmark"><i aria-hidden="true" /> <b>POKE</b><span>VS</span><b>ROCKET</b></span>
         <div className="masthead-actions">
-          <span className="region"><span aria-hidden="true">◆</span> Región de Kanto</span>
-          <button type="button" className="pokedex-button" onClick={() => pokedex.current?.showModal()}>Pokédex</button>
+          <button type="button" className="pokedex-button dex-button" onClick={() => pokedex.current?.showModal()}>Pokédex</button>
           <OakShop {...shop} />
           <KantoRewards {...rewards} />
           {canUseCloud && <button className="pokedex-button" type="button" disabled={offline}
             onClick={() => setAccount(true)}>Cuenta</button>}
         </div>
       </header>
-      <section className="hero-copy">
-        <p className="eyebrow"><span aria-hidden="true" /> KANTO · MISIÓN {mission.order}</p>
-        <h1>{first}<br />{rest.join(' ')}<span>.</span></h1>
-        <p className="brief">{mission.briefing}</p>
-        <div className="hero-actions">
-          <button className="primary" type="button" disabled={portrait || equipping} onClick={start}>
-            <span aria-hidden="true">▶</span> Jugar como invitado
-          </button>
-          <span className="mission-detail">{mission.level.waves.length} oleadas <span aria-hidden="true">·</span> {mission.duration}</span>
+      <section className="mission-hero" aria-labelledby="mission-title">
+        <div className="hero-copy">
+          <p className="eyebrow"><span aria-hidden="true" /> Kanto · Misión {mission.order}</p>
+          <h1 id="mission-title">{mission.level.title}</h1>
+          <p className="brief">{mission.briefing}</p>
+          <div className="hero-actions">
+            <button className="primary" type="button" disabled={portrait || equipping} onClick={start}>
+              <span aria-hidden="true">▶</span> Jugar como invitado
+            </button>
+            <span className="mission-detail">{mission.level.waves.length} oleadas <span aria-hidden="true">·</span> {mission.duration}</span>
+          </div>
+          {portrait && <p className="rotate-hint" role="status">Girá el dispositivo para empezar.</p>}
+          {shop.fieldBatteries > 0 && !mission.level.supplyEnergy && <label className="equipment-choice">
+            <input type="checkbox" checked={equippedBattery} disabled={equipping}
+              onChange={(event) => onEquip(event.target.checked)} />
+            Equipar batería · 1 se consume al iniciar
+          </label>}
+          {startError && <p role="alert">{startError}</p>}
+          {last && <p className="last-attempt">Último intento · {last.outcome === 'victory' ? 'Victoria' : 'Derrota'} · {shop.coins} monedas</p>}
         </div>
-        {portrait && <p className="rotate-hint" role="status">Girá el dispositivo para empezar.</p>}
-        {shop.fieldBatteries > 0 && !mission.level.supplyEnergy && <label className="equipment-choice">
-          <input type="checkbox" checked={equippedBattery} disabled={equipping}
-            onChange={(event) => onEquip(event.target.checked)} />
-          Equipar batería · 1 se consume al iniciar
-        </label>}
-        {startError && <p role="alert">{startError}</p>}
-        {last && <p className="last-attempt">Último intento · {last.outcome === 'victory' ? 'Victoria' : 'Derrota'} · {shop.coins} monedas</p>}
       </section>
       <div className="briefing-footer">
-      <p className="campaign-progress">{completed}/{missions.length} misiones completadas</p>
-      {offlineReady && <small>{offline ? 'Sin conexión · Kanto disponible' : 'Kanto disponible sin conexión'}</small>}
-      <nav ref={route} className="mission-route" aria-label="Misiones de Kanto">
-        {missions.map((item: Mission) => {
-          const available = canPlay(item, wins);
-          const won = wins.includes(item.level.id);
-          return <button type="button" key={item.level.id} disabled={!available}
-            aria-current={mission.level.id === item.level.id ? 'step' : undefined} onClick={() => select(item)}>
-            <span className="route-number">{item.order}</span>
-            <span><strong>{item.level.title}</strong>
-              <small>{available ? (won ? 'Completada' : 'Disponible')
-                : `Requiere ganar la misión ${missions.find((prior) => prior.level.id === item.requires)?.order}`}</small></span>
-          </button>;
-        })}
-      </nav>
-      <section className="roster" aria-label="Equipo de campo">
-        {squad.map((role) => <div className="roster-unit" key={role.id} data-unit={role.id}>
-          <Portrait sprite={role.id} />
-          <div><strong>{role.name}</strong><small>{role.types} · {role.role}</small></div>
-        </div>)}
-        {collected > squad.length && <button type="button" onClick={() => pokedex.current?.showModal()}>Cambiar atacante</button>}
-      </section>
+        <section className="campaign-map" aria-labelledby="route-title">
+          <div className="section-bar">
+            <h2 id="route-title">Ruta de Kanto</h2>
+            <div className="route-progress">
+              <p className="campaign-progress">{completed}/{missions.length} misiones completadas</p>
+              <progress aria-label="Progreso de Kanto" value={completed} max={missions.length} />
+            </div>
+          </div>
+          <nav ref={route} className="mission-route" aria-label="Misiones de Kanto">
+            {missions.map((item: Mission) => {
+              const available = canPlay(item, wins);
+              const won = wins.includes(item.level.id);
+              return <button type="button" key={item.level.id} disabled={!available}
+                data-cleared={won} data-terrain={item.theme}
+                aria-current={mission.level.id === item.level.id ? 'step' : undefined} onClick={() => select(item)}>
+                <span className="route-number">{item.order}</span>
+                <span><strong>{item.level.title}</strong>
+                  <small>{available ? (won ? 'Completada' : 'Disponible')
+                    : `Requiere ganar la misión ${missions.find((prior) => prior.level.id === item.requires)?.order}`}</small></span>
+              </button>;
+            })}
+          </nav>
+        </section>
+        <section className="field-team" aria-labelledby="team-title">
+          <div className="section-bar">
+            <h2 id="team-title">Equipo de campo</h2>
+            {offlineReady && <small>{offline ? 'Sin conexión · Kanto disponible' : 'Kanto disponible sin conexión'}</small>}
+          </div>
+          <div className="roster">
+            {squad.map((role) => <div className="roster-unit" key={role.id} data-unit={role.id}>
+              <Portrait sprite={role.id} />
+              <div><strong>{role.name}</strong><small>{role.role}</small><TypeBadges types={role.types} /></div>
+            </div>)}
+            {collected > squad.length && <button type="button" onClick={() => pokedex.current?.showModal()}>Cambiar atacante</button>}
+          </div>
+        </section>
       </div>
     </div>
-    <dialog className="pokedex" ref={pokedex} aria-labelledby="pokedex-title">
+    <dialog className="pokedex species-dex" ref={pokedex} aria-labelledby="pokedex-title">
       <header>
-        <h2 id="pokedex-title">Pokédex de Kanto</h2>
+        <h2 id="pokedex-title"><i className="dex-light" aria-hidden="true" /> Pokédex de Kanto</h2>
         <form method="dialog"><button type="submit">Cerrar</button></form>
       </header>
-      <p>{collected} de {Object.keys(roster).length} Pokémon disponibles</p>
+      <div className="dex-progress">
+        <p>{collected} de {dexEntries.length} Pokémon disponibles</p>
+        <progress aria-label="Progreso de la Pokédex" value={collected} max={dexEntries.length} />
+      </div>
       <ul>
-        {Object.values(roster).map((pokemon) => {
+        {dexEntries.map((pokemon) => {
           const available = canField(pokemon.id, wins, rewards.eevee);
           const active = squad.some(({ id }) => id === pokemon.id);
-          return <li key={pokemon.id}>
-            {available ? <Portrait sprite={pokemon.id} /> : <span className="portrait" aria-hidden="true">?</span>}
+          return <li key={pokemon.id} data-unlocked={available} data-unit={pokemon.id}>
+            <div className="dex-portrait">
+              {available ? <Portrait sprite={pokemon.id} /> : <span aria-hidden="true">?</span>}
+            </div>
             <div>
               <strong>N.º {pokemon.dex} · {pokemon.name}</strong>
-              <small>{pokemon.types} · {pokemon.role}</small>
+              <TypeBadges types={pokemon.types} />
               <p>{available || !('unlock' in pokemon) ? pokemon.description : pokemon.unlock}</p>
               {pokemon.id === 'attacker' && <small>Evolución en batalla: Ivysaur</small>}
             </div>
