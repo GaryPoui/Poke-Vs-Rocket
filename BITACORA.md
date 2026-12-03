@@ -76,3 +76,10 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Se verificaron alta e ingreso por correo, respaldo y restauración entre dos perfiles de Chromium, cancelación, rechazo de una revisión obsoleta y persistencia tras recarga. Las reglas rechazaron lecturas y escrituras entre usuarios, campos extra y datos fuera de rango.
 - Pasaron 20 pruebas de diseño y simulación, 12 de navegador invitado, una offline y dos de cuenta y reglas con emuladores. La vista previa anónima de Vercel es temporal y se compiló en modo invitado. Quedan pendientes la cuenta en producción, Google real, publicación estable y pruebas en equipos físicos.
 - [Especificación](specs/010-cloud-backup/spec.md) · [Memoria](memories/007-kanto-jugable-y-respaldo.md) · [Guía de despliegue](docs/DEPLOYMENT.md).
+
+## 2026-12-03 · Infraestructura de lanzamiento
+
+- Se creó el proyecto Vercel `poke-vs-rocket` y se fijaron Vite, los comandos de instalación y build, la carpeta `dist` y la revalidación del service worker. Chromium confirmó que la vista previa temporal abre el combate a 640 × 320.
+- Se registró la aplicación web del proyecto Firebase `poke-vs-rocket-garypoui` y se habilitó la autenticación por correo. El primer despliegue creó la base en `nam5` al activar la API. Se borró esa base vacía con autorización y el archivo de Firebase ahora exige `southamerica-east1` al aprovisionar.
+- El envío a Vercel por CLI usa la cuenta Hobby autenticada. Queda pendiente autorizar el vínculo automático entre Vercel y GitHub. La pantalla de acceso muestra Google cuando el proveedor y la variable correspondiente estén configurados.
+- [Guía de despliegue](docs/DEPLOYMENT.md) · [Configuración de Firebase](docs/FIREBASE_SETUP.md).

@@ -6,7 +6,7 @@ Con Java 21, Node 24.12 o superior y las dependencias del repositorio instaladas
 
 ## Entorno público
 
-Usá un proyecto separado en Spark con Firestore Standard. Al crear la base de datos se fija de forma permanente su región. São Paulo (`southamerica-east1`) es la propuesta para este proyecto. Habilitá correo y contraseña y Google en Authentication, agregá el dominio HTTPS de producción a dominios autorizados y registrá la aplicación web. Configurá sus valores de cliente a través de las variables `VITE_FIREBASE_*` de [.env.example](../.env.example). Su función es identificar la aplicación web, con acceso restringido por las reglas y la sesión del jugador.
+El proyecto dedicado `poke-vs-rocket-garypoui` usa Firestore Standard en Spark y requiere São Paulo (`southamerica-east1`). La ubicación se elige al crear la base. Antes de habilitar Google, registrá el correo público de soporte y el dominio HTTPS de producción en Authentication. Luego activá `VITE_FIREBASE_GOOGLE_SIGN_IN`. Configurá la aplicación web mediante las variables `VITE_FIREBASE_*` de [.env.example](../.env.example). Su función es identificar la aplicación web, con acceso restringido por las reglas y la sesión del jugador.
 
 Desplegá las reglas revisadas en el proyecto aislado con `firebase deploy --only firestore:rules --project <id-confirmado>`. Dejá `VITE_FIREBASE_EMULATORS` desactivada. Verificá con una cuenta de prueba la creación, subida y restauración de un respaldo. Comprobá en la consola que la cuota corresponde a Spark. El respaldo requiere una lectura al comparar, una lectura adicional para confirmar una restauración y una transacción al subir. Las batallas guardan en IndexedDB.
 

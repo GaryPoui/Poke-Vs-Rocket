@@ -5,6 +5,7 @@ import {
   signInWithEmailAndPassword, signInWithPopup, signOut,
 } from 'firebase/auth';
 import type { User } from 'firebase/auth';
+import { canUseGoogleSignIn } from '../cloud/capability.ts';
 import { auth, readRemote, writeRemote } from '../cloud/firebase.ts';
 import type { RemoteBackup } from '../cloud/firebase.ts';
 import { decodeWins, sameBackup } from '../persistence/progress-backup.ts';
@@ -145,9 +146,9 @@ export default function PlayerAccount({ close, onRestore }: { close: () => void;
           <button type="button" disabled={busy} onClick={() => setCreation((value) => !value)}>
             {creation ? 'Ya tengo cuenta' : 'Registrarme'}
           </button>
-          <button type="button" disabled={busy} onClick={() => void run(async () => {
+          {canUseGoogleSignIn && <button type="button" disabled={busy} onClick={() => void run(async () => {
             await signInWithPopup(auth, new GoogleAuthProvider());
-          })}>Entrar con Google</button>
+          })}>Entrar con Google</button>}
         </div>
         <button type="button" disabled={busy || !email.trim()} onClick={() => void run(async () => {
           await sendPasswordResetEmail(auth, email);

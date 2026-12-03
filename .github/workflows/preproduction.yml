@@ -4,7 +4,7 @@ on:
   pull_request:
   workflow_dispatch:
   push:
-    branches: [main, development, 'feature/**']
+    branches: [main, development, 'feature/**', 'release/**']
 
 permissions:
   contents: read

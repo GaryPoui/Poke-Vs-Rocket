@@ -5,7 +5,7 @@ export default defineConfig({
   timeout: 45_000,
   use: { baseURL: 'http://127.0.0.1:4175' },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4175 --strictPort',
+    command: 'npm run dev -- --host 127.0.0.1 --port 4175 --strictPort --bypass-lock',
     url: 'http://127.0.0.1:4175',
     env: {
       VITE_FIREBASE_API_KEY: 'demo-key',
