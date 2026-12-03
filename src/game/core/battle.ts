@@ -207,7 +207,7 @@ export class Battle {
       }
       if (!target) continue;
 
-      this.#hit(target, strike.damage);
+      this.#hit(unit.id, target, strike.damage);
       unit.nextStrike = this.#tick + strike.every;
     }
     this.#enemies = this.#enemies.filter(({ hp }) => hp > 0);
@@ -227,7 +227,7 @@ export class Battle {
       if (blocker) {
         enemy.x = Math.min(enemy.x, (blocker.col + 1) * CELL_WIDTH);
         if (this.#tick >= enemy.nextStrike) {
-          this.#hit(blocker, spec.attack.damage);
+          this.#hit(enemy.id, blocker, spec.attack.damage);
           enemy.nextStrike = this.#tick + spec.attack.every;
         }
       } else {
@@ -237,9 +237,9 @@ export class Battle {
     this.#units = this.#units.filter(({ hp }) => hp > 0);
   }
 
-  #hit(target: Unit | Enemy, damage: number): void {
+  #hit(sourceId: number, target: Unit | Enemy, damage: number): void {
     target.hp = Math.max(0, target.hp - damage);
-    this.#emit({ type: 'hit', targetId: target.id, damage });
+    this.#emit({ type: 'hit', sourceId, targetId: target.id, damage });
   }
 
   #resolveGates(): void {

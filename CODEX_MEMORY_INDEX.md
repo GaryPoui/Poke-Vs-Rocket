@@ -6,3 +6,4 @@
 | 2026-12-03 | Preproducción del combate y de Kanto | [001-preproduccion](memories/001-preproduccion.md) |
 | 2026-12-03 | Motor de la primera partida | [002-motor-primera-partida](memories/002-motor-primera-partida.md) |
 | 2026-12-03 | Publicación de GitHub y prototipo web | [003-prototipo-web](memories/003-prototipo-web.md) |
+| 2026-12-03 | Arte y claridad de la primera misión | [004-arte-de-kanto](memories/004-arte-de-kanto.md) |

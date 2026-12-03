@@ -1,84 +1,92 @@
 import Phaser from 'phaser';
 import catalog from '../../../content/first-battle.json' with { type: 'json' };
 import level from '../../../content/levels/kanto-01.json' with { type: 'json' };
-import { CELL_WIDTH } from '../core/types.ts';
 import type { BattleSnapshot } from '../core/types.ts';
+import { FIELD_WIDTH, FIELD_HEIGHT, GRID_LEFT, GRID_WIDTH, fieldCanvas } from './field-art.ts';
+import { point } from './field-feedback.ts';
+import type { Feedback } from './field-feedback.ts';
+import { sprites, spriteCanvas } from './sprites.ts';
+import type { Sprite } from './sprites.ts';
 
-const width = 800;
-const height = 250;
-const left = 52;
-const field = 704;
-const laneHeight = height / level.lanes;
-const cellWidth = field / level.columns;
-const colors: Readonly<Record<string, number>> = { generator: 0xf6c769, attacker: 0x9fe27a, tank: 0x9bbfd9 };
+const health = new Map(Object.entries({ ...catalog.defenders, ...catalog.evolutions, ...catalog.enemies })
+  .map(([id, entry]) => [id, entry.hp]));
 
 export function mountBattleView(
   parent: HTMLElement,
   read: () => BattleSnapshot | null,
+  readFeedback: () => readonly Feedback[],
   ready: () => void,
 ): Phaser.Game {
   class Field extends Phaser.Scene {
-    #units?: Phaser.GameObjects.Graphics;
+    #actors = new Map<number, Phaser.GameObjects.Image>();
+    #effects?: Phaser.GameObjects.Graphics;
     #last?: BattleSnapshot | null;
 
     create() {
-      const ground = this.add.graphics();
-      ground.fillStyle(0x172c29);
-      ground.fillRect(0, 0, width, height);
-      for (let row = 0; row < level.lanes; row += 1) {
-        const top = row * laneHeight;
-        ground.fillStyle(row % 2 ? 0x355748 : 0x3e6651);
-        ground.fillRect(left, top + 2, field, laneHeight - 4);
-        ground.fillStyle(0x643e38);
-        ground.fillRect(left + field, top + 2, 8, laneHeight - 4);
-        for (let col = 0; col < level.columns; col += 1) {
-          const x = left + col * cellWidth;
-          const texture = (row * 13 + col * 7) % 16;
-          ground.fillStyle(0x152f2b, 0.24);
-          ground.fillRect(x, top + 2, 1, laneHeight - 4);
-          ground.fillRect(x + 14 + texture, top + 9, 7, 2);
-          ground.fillRect(x + 54 - texture, top + 34, 4, 2);
-        }
+      this.textures.addCanvas('field', fieldCanvas(level.lanes, level.columns));
+      this.add.image(0, 0, 'field').setOrigin(0).setScale(2);
+      for (const sprite of Object.keys(sprites) as Sprite[]) {
+        this.textures.addCanvas(sprite, spriteCanvas(sprite));
       }
-      this.#units = this.add.graphics();
+      this.#effects = this.add.graphics().setDepth(2);
       ready();
     }
 
     update() {
       const state = read();
-      const graphics = this.#units;
-      if (!graphics || state === this.#last) return;
+      const g = this.#effects;
+      if (!g || state === this.#last) return;
+      if (this.#last && state?.attemptId !== this.#last.attemptId) {
+        for (const image of this.#actors.values()) image.destroy();
+        this.#actors.clear();
+      }
       this.#last = state;
-      graphics.clear();
+      g.clear();
       if (!state) return;
 
-      for (const unit of state.units) {
-        const x = left + (unit.col + 0.5) * cellWidth;
-        const y = (unit.lane + 0.5) * laneHeight;
-        const stages = unit.stageId === unit.archetypeId ? catalog.defenders : catalog.evolutions;
-        const stage = Object.entries(stages).find(([id]) => id === unit.stageId)?.[1];
-        const color = colors[unit.archetypeId] ?? 0xd9d6a7;
-        const size = unit.stageId === unit.archetypeId ? 12 : 15;
-        graphics.fillStyle(0x162727).fillRect(x - size, y - size + 6, size * 2 + 4, size * 2);
-        graphics.fillStyle(color).fillRect(x - size, y - size, size * 2, size * 2);
-        graphics.fillStyle(0x1b453a).fillRect(x - 5, y - 5, 10, 10);
-        graphics.fillStyle(0xdfebe0).fillRect(x - size, y + size + 4, size * 2 * unit.hp / (stage?.hp ?? unit.hp), 3);
+      const visible = new Set<number>();
+      for (const entity of [...state.units, ...state.enemies]) {
+        const defender = 'stageId' in entity;
+        const sprite = defender ? entity.stageId : entity.archetypeId;
+        const { x, y } = point(entity);
+        visible.add(entity.id);
+        let image = this.#actors.get(entity.id);
+        if (!image) {
+          image = this.add.image(x, y, sprite).setDepth(1);
+          this.#actors.set(entity.id, image);
+        }
+        if (image.texture.key !== sprite) image.setTexture(sprite);
+        image.setPosition(x, y - 2).setScale(sprite === 'attacker-2' ? 3 : 2.6);
+        g.fillStyle(0x1c2824).fillRect(x - 14, y + 18, 28, 3);
+        g.fillStyle(defender ? 0xb5ed94 : 0xffaa83).fillRect(
+          x - 13, y + 19, 26 * entity.hp / (health.get(sprite) ?? entity.hp), 1,
+        );
       }
-
-      for (const enemy of state.enemies) {
-        const x = left + enemy.x / CELL_WIDTH * cellWidth;
-        const y = (enemy.lane + 0.5) * laneHeight;
-        const max = enemy.archetypeId === 'runner' ? catalog.enemies.runner.hp : catalog.enemies.scout.hp;
-        graphics.fillStyle(0x2e2026).fillRect(x - 10, y - 6, 24, 17);
-        graphics.fillStyle(enemy.archetypeId === 'runner' ? 0xe4a56f : 0xe68175)
-          .fillTriangle(x - 13, y, x + 10, y - 10, x + 10, y + 10);
-        graphics.fillStyle(0xfcd0ad).fillRect(x - 10, y + 13, 20 * enemy.hp / max, 3);
+      for (const [id, image] of this.#actors) {
+        if (!visible.has(id)) {
+          image.destroy();
+          this.#actors.delete(id);
+        }
+      }
+      for (const effect of readFeedback()) {
+        const age = state.tick - effect.tick;
+        if (effect.type === 'impact' && age < 6) {
+          const color = effect.friendly ? 0xe7fbb6 : 0xffbc7c;
+          g.lineStyle(2, color, (6 - age) / 6).lineBetween(effect.originX, effect.y - 3, effect.x, effect.y - 3);
+          g.fillStyle(color, (6 - age) / 6).fillRect(effect.x - 2, effect.y - 8 - age, 4, 8);
+        }
+        if (effect.type === 'evolution' && age < 15) {
+          g.lineStyle(3, 0xd6ffc0, (15 - age) / 15).strokeCircle(effect.x, effect.y, 17 + age);
+        }
+        if (effect.type === 'pulse' && age < 15) {
+          g.fillStyle(0x8be3d5, (15 - age) / 22).fillRect(GRID_LEFT, effect.y - 14, GRID_WIDTH, 28);
+        }
       }
     }
   }
 
   return new Phaser.Game({
-    type: Phaser.CANVAS, parent, width, height, scene: Field,
+    type: Phaser.CANVAS, parent, width: FIELD_WIDTH, height: FIELD_HEIGHT, scene: Field,
     pixelArt: true, banner: false, autoFocus: false,
     input: { mouse: false, touch: false, keyboard: false },
   });

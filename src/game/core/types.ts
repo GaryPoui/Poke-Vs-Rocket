@@ -115,7 +115,7 @@ export type BattleEvent = { id: string } & (
   | { type: 'rejected'; seq: number; reason: RejectReason }
   | { type: 'deployed' | 'removed' | 'evolved'; unitId: number }
   | { type: 'wave'; index: number; lanes: readonly number[] }
-  | { type: 'hit'; targetId: number; damage: number }
+  | { type: 'hit'; sourceId: number; targetId: number; damage: number }
   | { type: 'gate'; lane: number; blocked: number }
   | { type: 'ended'; result: BattleResult }
 );

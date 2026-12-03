@@ -14,4 +14,6 @@ El juego se ve como un puesto de investigación al borde de caminos naturales. E
 | Movimiento | Anticipación breve en ataques, mayor pausa al impactar y destello localizado en evolución. Alternativa con movimiento reducido |
 | Audio | Señal corta por incursión, campana por oleada y compás ambiental propio. Control de volumen y señales equivalentes en pantalla |
 
-Animaciones mínimas a registrar por activo: espera, ataque, impacto, derrota y evolución cuando corresponda. Los atlas se agrupan por región y se validan por dimensión, transparencia, celdas, nombres, peso, licencia y referencias. Usar un identificador estable para cambiar arte sin tocar contenido. El prototipo usa fichas temporales geométricas con letra o icono de rol.
+La portada muestra el puesto de investigación entre pinos al atardecer y reserva espacio oscuro para el título. En combate, la vegetación delimita cinco senderos de grava, con compuertas numeradas y acceso enemigo señalizado. Baliza, Vigía y Bastión son aparatos de campo temporales con siluetas propias. Los impactos, evolución y pulso de compuerta usan efectos breves dibujados a partir de los eventos del motor.
+
+Animaciones a completar por activo según corresponda: espera, ataque, impacto, derrota y evolución. Los atlas se agrupan por región y se validan por dimensión, transparencia, celdas, nombres, peso, licencia y referencias. Usar un identificador estable para cambiar arte sin tocar contenido.

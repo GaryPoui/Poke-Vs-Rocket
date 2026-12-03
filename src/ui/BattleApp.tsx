@@ -5,13 +5,11 @@ import level from '../../content/levels/kanto-01.json' with { type: 'json' };
 import { createFirstBattle } from '../game/core/first-battle.ts';
 import { TICKS_PER_SECOND } from '../game/core/types.ts';
 import type { Action, BattleEvent, BattleResult, BattleSnapshot, Command, RejectReason } from '../game/core/types.ts';
+import { collectFeedback } from '../game/rendering/field-feedback.ts';
+import type { Feedback } from '../game/rendering/field-feedback.ts';
 import { openResultStore } from '../persistence/result-store.ts';
+import { FieldBriefing, Portrait, roles } from './FieldBriefing.tsx';
 
-const roles = [
-  { id: 'generator', name: 'Generador', icon: 'ϟ' },
-  { id: 'attacker', name: 'Atacante', icon: '◈' },
-  { id: 'tank', name: 'Tanque', icon: '⬒' },
-] as const;
 type Role = typeof roles[number]['id'];
 const rejection: Record<RejectReason, string> = {
   'invalid-order': 'Acción vencida.',
@@ -42,6 +40,7 @@ export function BattleApp() {
   const canvas = useRef<HTMLDivElement>(null);
   const battle = useRef<ReturnType<typeof createFirstBattle> | null>(null);
   const live = useRef<BattleSnapshot | null>(null);
+  const feedback = useRef<Feedback[]>([]);
   const commands = useRef<Command[]>([]);
   const seq = useRef(0);
   const savePending = useRef(false);
@@ -90,7 +89,7 @@ export function BattleApp() {
     let dispose: (() => void) | undefined;
     void import('../game/rendering/battle-view.ts').then(({ mountBattleView }) => {
       if (!active) return;
-      const game = mountBattleView(parent, () => live.current, () => {
+      const game = mountBattleView(parent, () => live.current, () => feedback.current, () => {
         if (active) setSceneStatus('ready');
       });
       dispose = () => game.destroy(true);
@@ -132,6 +131,9 @@ export function BattleApp() {
         elapsed -= tickLength;
         const events = battle.current.step(commands.current.splice(0));
         const snapshot = battle.current.snapshot();
+        feedback.current = feedback.current
+          .filter((effect) => snapshot.tick - effect.tick < 15)
+          .concat(collectFeedback(events, snapshot, live.current));
         live.current = snapshot;
         setState(snapshot);
         const update = message(events);
@@ -150,6 +152,7 @@ export function BattleApp() {
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
     battle.current = createFirstBattle(crypto.randomUUID(), seed);
     live.current = battle.current.snapshot();
+    feedback.current = [];
     commands.current = [];
     seq.current = 0;
     setState(live.current);
@@ -159,7 +162,7 @@ export function BattleApp() {
     setSaveState(null);
     setPaused(false);
     setFocus(0);
-    setNotice('Equipá una casilla antes de la primera incursión.');
+    setNotice('Elegí un defensor y tocá una casilla. El carril 3 recibe la primera incursión.');
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[data-role="attacker"]')?.focus());
   }
 
@@ -167,6 +170,9 @@ export function BattleApp() {
   const unit = state?.units.find(({ id }) => id === unitId);
   const evolution = unit?.archetypeId === 'attacker' && unit.stageId === 'attacker'
     ? catalog.defenders.attacker.evolution : null;
+  const wave = state ? level.waves[state.wave] : undefined;
+  const seconds = wave && state ? Math.ceil((wave.announceAt - state.tick) / TICKS_PER_SECOND) : null;
+  const openGates = state?.gates.filter(Boolean).length ?? 0;
 
   function queue(action: Action) {
     if (!running || !live.current) return;
@@ -209,13 +215,18 @@ export function BattleApp() {
     }
   }
 
+  if (!state) return <FieldBriefing portrait={portrait} start={start} last={last} coins={coins} />;
+
   return <main className="field-terminal">
+    <div className="mission-desk">
     <header className="hud">
-      <div className="title"><span>Kanto / Puesto 01</span><h1>Señal de auxilio</h1></div>
+      <div className="title"><span>KANTO · MISIÓN 01</span><h1>Señal de auxilio</h1></div>
       <div className="stats">
-        <span className="charge"><small>Energía</small><strong>{state?.energy ?? level.initialEnergy}</strong></span>
-        <span><small>Oleada</small><strong>{state?.wave ?? 0} / {level.waves.length}</strong>
-          <progress aria-label="Avance de oleadas" value={state?.wave ?? 0} max={level.waves.length} /></span>
+        <span className="charge"><small>Energía</small><strong><i aria-hidden="true">ϟ</i> {state.energy}</strong></span>
+        <span className="gate-count"><small>Compuertas</small><strong>{openGates}/{level.lanes}</strong></span>
+        <span className="round"><small>Oleada {state.wave}/{level.waves.length}</small>
+          <progress aria-label="Avance de oleadas" value={state.wave} max={level.waves.length} />
+          <span>{seconds !== null ? `Próxima en ${seconds} s` : 'Última defensa'}</span></span>
         {state && !state.result && <button type="button" onClick={() => setPaused((value) => !value)}>{paused ? 'Continuar' : 'Pausa'}</button>}
       </div>
     </header>
@@ -226,8 +237,15 @@ export function BattleApp() {
         {Array.from({ length: level.lanes }, (_, lane) => <span key={lane}
           className={state?.gates[lane] === false ? 'spent' : ''}
           aria-label={`Compuerta ${lane + 1} ${state?.gates[lane] === false ? 'agotada' : 'cargada'}`}>
-          {state?.gates[lane] === false ? '×' : '◆'}
+          <b aria-hidden="true">{state.gates[lane] === false ? '×' : lane + 1}</b>
         </span>)}
+      </div>
+      <div className="approaches" aria-hidden="true">
+        {state.gates.map((_, lane) => {
+          const incoming = level.waves.some(({ announceAt, spawns }) => announceAt <= state.tick
+            && spawns.some((spawn) => spawn.lane === lane && spawn.at > state.tick && spawn.at <= state.tick + 60));
+          return <span className={incoming ? 'incoming' : ''} key={lane}>{incoming ? '!' : '‹'}</span>;
+        })}
       </div>
       <div className="cells" aria-label="Casillas del tablero">
         {Array.from({ length: level.lanes * level.columns }, (_, index) => {
@@ -237,26 +255,22 @@ export function BattleApp() {
           return <button key={index} type="button" data-lane={lane} data-column={col}
             aria-label={`Carril ${lane + 1}, casilla ${col + 1}${occupant ? ' ocupada' : ''}`}
             aria-pressed={Boolean(occupant && occupant.id === unitId)}
+            data-available={Boolean(selection && !occupant)}
             tabIndex={index === focus ? 0 : -1}
             onClick={() => cell(lane, col)} onKeyDown={(event) => arrows(event, lane, col)} />;
         })}
       </div>
     </div>
 
-    {!state && <section className="intro">
-      <p className="brand">Poke Vs Rocket</p>
-      <h2>Defendé el puesto</h2>
-      <p>Desplegá un equipo y contené tres oleadas. Cada carril tiene una compuerta de pulso de un solo uso.</p>
-      <button type="button" disabled={portrait} onClick={start}>Jugar como invitado</button>
-      {portrait && <p role="status">Girá el dispositivo para empezar.</p>}
-      {last && <p>Último intento · {last.outcome === 'victory' ? 'Victoria' : 'Derrota'} · {coins} monedas</p>}
-    </section>}
-
-    {state && !state.result && <footer className="controls">
+    {!state.result && <footer className="controls">
+      <div className="controls-line">
       <div className="roles" aria-label="Defensores">
         {roles.map((role) => {
           const remaining = Math.max(0, (state.cooldowns[role.id] ?? 0) - state.tick);
+          const price = catalog.defenders[role.id].cost;
           return <button key={role.id} type="button" data-role={role.id}
+            data-cooling={remaining > 0}
+            aria-label={`${role.callSign} · ${role.name} · ${remaining ? `${Math.ceil(remaining / TICKS_PER_SECOND)} segundos de recarga` : `${price} de energía`}`}
             aria-pressed={selection === role.id} disabled={!running}
             onClick={() => { setSelection(role.id); setUnitId(null); setRemoval(false); }}
             onPointerDown={(event) => {
@@ -266,18 +280,20 @@ export function BattleApp() {
             }}
             onPointerCancel={() => { drag.current = null; }}
             onPointerUp={release}>
-            <b aria-hidden="true">{role.icon}</b>
-            <span>{role.name}<small>{remaining ? `${Math.ceil(remaining / TICKS_PER_SECOND)} s` : `${catalog.defenders[role.id].cost} energía`}</small></span>
+            <Portrait sprite={role.id} />
+            <span><strong>{role.callSign}</strong><small>{role.name}</small></span>
+            <em>{remaining ? `${Math.ceil(remaining / TICKS_PER_SECOND)}s` : `ϟ${price}`}</em>
           </button>;
         })}
       </div>
       {unit && running && <div className="unit-actions">
-        {evolution && <button type="button" onClick={() => queue({ type: 'evolve', unitId: unit.id, routeId: evolution.id })}>
+        {evolution && !removal && <button type="button" onClick={() => queue({ type: 'evolve', unitId: unit.id, routeId: evolution.id })}>
           Evolucionar · {evolution.cost}
         </button>}
         <button type="button" onClick={() => setRemoval(!removal)}>{removal ? 'Cancelar' : 'Retirar'}</button>
         {removal && <button type="button" onClick={() => { queue({ type: 'remove', unitId: unit.id }); setUnitId(null); setRemoval(false); }}>Confirmar retirada</button>}
       </div>}
+      </div>
       <p role="status">{portrait ? 'Girá el dispositivo para continuar.'
         : paused ? 'Partida en pausa.'
         : sceneStatus === 'loading' ? 'Cargando campo de batalla…'
@@ -288,13 +304,18 @@ export function BattleApp() {
       }}>Reintentar carga</button>}
     </footer>}
 
-    {state?.result && <section className="intro result">
+    {state.result && <section className={`result ${state.result.outcome}`}>
+      <div className="result-panel">
+      <span className="result-icon" aria-hidden="true">{state.result.outcome === 'victory' ? '◆' : '×'}</span>
       <h2>{state.result.outcome === 'victory' ? 'Puesto asegurado' : 'Puesto perdido'}</h2>
+      <p>{state.result.outcome === 'victory' ? 'Las cinco rutas volvieron a quedar bajo control.' : 'El Equipo Rocket atravesó una compuerta agotada.'}</p>
       {saveState === 'saving' && <p role="status">Guardando resultado…</p>}
       {saveState === 'saved' && <p role="status">Resultado guardado · {coins} monedas</p>}
       {saveState === 'error' && <><p role="alert">El resultado sigue disponible. Reintentá el guardado.</p>
         <button type="button" onClick={() => { if (state.result) void save(state.result); }}>Reintentar guardado</button></>}
-      <button type="button" disabled={portrait || saveState !== 'saved'} onClick={start}>Volver a jugar</button>
+      <button className="primary" type="button" disabled={portrait || saveState !== 'saved'} onClick={start}>Volver a jugar</button>
+      </div>
     </section>}
+    </div>
   </main>;
 }

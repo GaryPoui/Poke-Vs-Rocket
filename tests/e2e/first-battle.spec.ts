@@ -1,5 +1,28 @@
 import { expect, test } from '@playwright/test';
 
+test('mission art and team briefing fit mobile and desktop layouts', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /Señal.*de auxilio/ })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Equipo de campo' })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Girá el dispositivo para empezar.');
+  await expect(page.getByRole('button', { name: 'Jugar como invitado' })).toBeDisabled();
+  await page.screenshot({ path: testInfo.outputPath('briefing-portrait.png') });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByRole('button', { name: 'Jugar como invitado' })).toBeEnabled();
+  const image = await page.locator('main').evaluate(async (main) => {
+    const image = new Image();
+    const url = getComputedStyle(main).getPropertyValue('--outpost').match(/url\(["']?(.*?)["']?\)/)?.[1];
+    if (!url) throw new Error('Missing outpost artwork');
+    image.src = url;
+    await image.decode();
+    return image.naturalWidth;
+  });
+  expect(image).toBeGreaterThanOrEqual(1000);
+  await page.screenshot({ path: testInfo.outputPath('briefing-desktop.png') });
+});
+
 test('touch, evolution, removal, pause, and rotation at mobile dimensions', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');
@@ -10,6 +33,9 @@ test('touch, evolution, removal, pause, and rotation at mobile dimensions', asyn
   const cell = page.getByRole('button', { name: 'Carril 3, casilla 5' });
   await cell.tap();
   await page.clock.runFor(100);
+  const statusBox = await page.getByRole('status').boundingBox();
+  expect(statusBox).not.toBeNull();
+  expect(statusBox!.y + statusBox!.height).toBeLessThanOrEqual(320);
   const occupied = page.getByRole('button', { name: 'Carril 3, casilla 5 ocupada' });
   await expect(occupied).toBeVisible();
   await occupied.tap();
@@ -18,6 +44,9 @@ test('touch, evolution, removal, pause, and rotation at mobile dimensions', asyn
   await expect(page.getByRole('status')).toHaveText('La unidad todavía no puede evolucionar.');
 
   await page.clock.runFor(21_000);
+  const actionBox = await page.getByRole('button', { name: /Evolucionar/ }).boundingBox();
+  expect(actionBox).not.toBeNull();
+  expect(actionBox!.y + actionBox!.height).toBeLessThanOrEqual(320);
   await page.getByRole('button', { name: /Evolucionar/ }).tap();
   await page.clock.runFor(100);
   await expect(page.getByRole('status')).toHaveText('Evolución completada.');
