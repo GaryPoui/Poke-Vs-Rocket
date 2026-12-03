@@ -2,9 +2,9 @@
 
 | Fase | Entrega | Puerta de calidad |
 | --- | --- | --- |
-| 0 · Preparación | Repositorio, Spec Kit, herramientas, skills y constitución | CLI comprobada y ramas locales. Creación remota pendiente de autenticación y red |
+| 0 · Preparación | Repositorio, Spec Kit, herramientas, skills y constitución | CLI, skill de Phaser y repositorio público comprobados |
 | 1 · Preproducción | Investigación, diseño, arquitectura, wireframes y specs iniciales | Trazabilidad del prototipo, hipótesis medibles y balance de campaña planificado |
-| 2 · Prototipo | Una batalla de cinco carriles con resultado guardado | Flujo completo con toque, evolución, retirada y defensa de emergencia. Prueba de claridad, dificultad y diversión |
+| 2 · Prototipo | Una batalla de cinco carriles con resultado guardado | Flujo, entrada y guardado verificados en Chromium. Medición en dispositivos y playtesting humano pendientes |
 | 3 · Vertical slice | Cuatro niveles de Kanto, jefe inicial, equipo, evolución, objetos y monedas | Progreso sin azar, recursos autorizados o propios, playtesting en pantallas objetivo |
 | 4 · Economía | Oak, inventario, encuentros, gacha, Pokédex y obtención de legendarios | Simulaciones de probabilidad, transacciones idempotentes y campaña viable con cero fichas |
 | 5 · Identidad | Firebase, migración, sincronización y PWA | Pruebas de seguridad con emulador y conflictos entre dispositivos |

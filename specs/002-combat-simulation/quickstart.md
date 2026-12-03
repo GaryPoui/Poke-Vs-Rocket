@@ -1,6 +1,6 @@
 # Verificación de la primera partida
 
-Desde el repositorio, ejecutar `npm ci`, `npm run typecheck`, `npm test` y `npm run simulate`. Los replays de Kanto 01 se ejecutan sin renderizador. Los siguientes pasos son la comprobación manual de la app tras integrar las tareas de interfaz y guardado.
+Desde el repositorio, ejecutar `npm ci` y `npm run dev`. Abrir la dirección local indicada por Vite. Para revisar los replays, ejecutar `npm run simulate`. Para comprobar las rutas automatizadas, ejecutar `npm test` y `npm run test:e2e` con Chromium instalado.
 
 1. Abrir Señal de auxilio en invitado con viewport horizontal 640 × 320 CSS.
 2. Desplegar generador, atacante y tanque. Verificar costos, recarga y aviso de error al tocar una casilla ocupada.

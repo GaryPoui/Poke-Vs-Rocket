@@ -9,6 +9,7 @@ interface Progress {
   id: 'local';
   coins: number;
   wonLevels: string[];
+  latestAttemptId?: string;
 }
 
 interface SaveStatus {
@@ -33,7 +34,12 @@ function committed(transaction: IDBTransaction): Promise<void> {
 export async function openResultStore(
   databaseName = 'pvr-guest',
   factory = globalThis.indexedDB,
-): Promise<{ save: (result: BattleResult) => Promise<SaveStatus>; get: (attemptId: string) => Promise<ResultReceipt | undefined>; close: () => void }> {
+): Promise<{
+  save: (result: BattleResult) => Promise<SaveStatus>;
+  get: (attemptId: string) => Promise<ResultReceipt | undefined>;
+  latest: () => Promise<SaveStatus | undefined>;
+  close: () => void;
+}> {
   const request = factory.open(databaseName, 1);
   request.onupgradeneeded = () => {
     request.result.createObjectStore('results', { keyPath: 'result.attemptId' });
@@ -46,6 +52,13 @@ export async function openResultStore(
   return {
     close: () => db.close(),
     get: (attemptId) => requestValue(db.transaction('results').objectStore('results').get(attemptId)),
+    async latest() {
+      const transaction = db.transaction(['results', 'progress']);
+      const progress = await requestValue<Progress | undefined>(transaction.objectStore('progress').get('local'));
+      if (!progress?.latestAttemptId) return;
+      const receipt = await requestValue<ResultReceipt | undefined>(transaction.objectStore('results').get(progress.latestAttemptId));
+      return receipt && { receipt, coins: progress.coins };
+    },
     async save(result) {
       const transaction = db.transaction(['results', 'progress'], 'readwrite');
       const completion = committed(transaction);
@@ -69,12 +82,11 @@ export async function openResultStore(
           progress.wonLevels.push(result.levelId);
           progress.coins += receipt.awardedCoins;
         }
+        progress.latestAttemptId = result.attemptId;
 
-        await Promise.all([
-          requestValue(results.add(receipt)),
-          requestValue(progressStore.put(progress)),
-          completion,
-        ]);
+        const writeReceipt = results.add(receipt);
+        const writeProgress = progressStore.put(progress);
+        await Promise.all([requestValue(writeReceipt), requestValue(writeProgress), completion]);
         return { receipt, coins: progress.coins };
       } catch (error) {
         try {

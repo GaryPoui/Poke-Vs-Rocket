@@ -1,0 +1,140 @@
+import { expect, test } from '@playwright/test';
+
+test('touch, evolution, removal, pause, and rotation at mobile dimensions', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
+  await expect(page.locator('canvas')).toBeVisible();
+
+  await page.getByRole('button', { name: /Atacante/ }).tap();
+  const cell = page.getByRole('button', { name: 'Carril 3, casilla 5' });
+  await cell.tap();
+  await page.clock.runFor(100);
+  const occupied = page.getByRole('button', { name: 'Carril 3, casilla 5 ocupada' });
+  await expect(occupied).toBeVisible();
+  await occupied.tap();
+  await page.getByRole('button', { name: /Evolucionar/ }).tap();
+  await page.clock.runFor(100);
+  await expect(page.getByRole('status')).toHaveText('La unidad todavía no puede evolucionar.');
+
+  await page.clock.runFor(21_000);
+  await page.getByRole('button', { name: /Evolucionar/ }).tap();
+  await page.clock.runFor(100);
+  await expect(page.getByRole('status')).toHaveText('Evolución completada.');
+  await occupied.tap();
+  await page.getByRole('button', { name: 'Retirar' }).tap();
+  await page.getByRole('button', { name: 'Cancelar' }).tap();
+  await expect(occupied).toBeVisible();
+  await page.getByRole('button', { name: 'Retirar' }).tap();
+  await page.getByRole('button', { name: 'Confirmar retirada' }).tap();
+  await page.clock.runFor(100);
+  await expect(cell).toBeVisible();
+
+  await page.getByRole('button', { name: 'Pausa' }).tap();
+  await page.clock.runFor(30_000);
+  await expect(page.getByRole('status')).toHaveText('Partida en pausa.');
+  await page.getByRole('button', { name: 'Continuar' }).tap();
+  await page.setViewportSize({ width: 360, height: 640 });
+  await expect(page.getByRole('status')).toHaveText('Girá el dispositivo para continuar.');
+  await page.setViewportSize({ width: 640, height: 320 });
+  await expect(page.getByRole('button', { name: 'Pausa' })).toBeVisible();
+});
+
+test('a spent gate and defeat are shown, then the guest result survives reload', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
+  await expect(page.getByRole('button', { name: /Atacante/ })).toBeEnabled();
+  await page.clock.runFor(46_000);
+  await expect(page.getByLabel('Compuerta 3 agotada')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Puesto perdido' })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Resultado guardado');
+  await page.reload();
+  await expect(page.getByText(/Último intento.*Derrota/)).toBeVisible();
+});
+
+test('the keyboard and pointer drag can deploy defenders', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Jugar como invitado' }).press('Enter');
+  await expect(page.getByRole('button', { name: /Atacante/ })).toBeEnabled();
+  await page.getByRole('button', { name: /Atacante/ }).press('Enter');
+  const first = page.getByRole('button', { name: 'Carril 1, casilla 1' });
+  await first.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Carril 1, casilla 2 ocupada' })).toBeVisible();
+
+  const role = await page.getByRole('button', { name: /Generador/ }).boundingBox();
+  const target = await page.getByRole('button', { name: 'Carril 5, casilla 2' }).boundingBox();
+  if (!role || !target) throw new Error('The role and destination must be visible');
+  await page.mouse.move(role.x + role.width / 2, role.y + role.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByRole('button', { name: 'Carril 5, casilla 2 ocupada' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/first-battle-640x320.png' });
+});
+
+test('guest victory can retry an interrupted save and retains its first-win reward', async ({ page }) => {
+  const errors: Error[] = [];
+  page.on('pageerror', (error) => errors.push(error));
+  await page.clock.install();
+  await page.goto('/');
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name === 'progress') {
+        IDBObjectStore.prototype.put = put;
+        this.transaction.abort();
+      }
+      return put.apply(this, args);
+    };
+  });
+  await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
+  await expect(page.getByRole('button', { name: /Atacante/ })).toBeEnabled();
+  await page.getByRole('button', { name: /Atacante/ }).tap();
+  await page.getByRole('button', { name: 'Carril 3, casilla 5' }).tap();
+  await page.getByRole('button', { name: /Generador/ }).tap();
+  await page.getByRole('button', { name: 'Carril 5, casilla 1' }).tap();
+  await page.clock.runFor(22_000);
+  await page.getByRole('button', { name: 'Carril 3, casilla 5 ocupada' }).tap();
+  await page.getByRole('button', { name: /Evolucionar/ }).tap();
+  await page.clock.runFor(12_000);
+  await page.getByRole('button', { name: /Atacante/ }).tap();
+  await page.getByRole('button', { name: 'Carril 2, casilla 5' }).tap();
+  await page.clock.runFor(7_000);
+  await page.getByRole('button', { name: /Atacante/ }).tap();
+  await page.getByRole('button', { name: 'Carril 4, casilla 5' }).tap();
+  await page.clock.runFor(65_000);
+  await expect(page.getByRole('heading', { name: 'Puesto asegurado' })).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('Reintentá el guardado');
+  await page.getByRole('button', { name: 'Reintentar guardado' }).tap();
+  await expect(page.getByRole('status')).toHaveText('Resultado guardado · 60 monedas');
+  await page.reload();
+  await expect(page.getByText(/Último intento.*Victoria.*60 monedas/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('IndexedDB serializes writes from two tabs and pays a first victory once', async ({ page, context }) => {
+  const other = await context.newPage();
+  await Promise.all([page.goto('/'), other.goto('/')]);
+  const save = (attemptId: string) => async (tab: typeof page) => tab.evaluate(async (id) => {
+    const modulePath = '/src/persistence/result-store.ts';
+    const { openResultStore } = await import(modulePath);
+    const store = await openResultStore('two-tabs');
+    try {
+      return await store.save({
+        attemptId: id, levelId: 'kanto-01', contentVersion: 1, outcome: 'victory',
+        tick: 2058, firstWinCoins: 60,
+      });
+    } finally {
+      store.close();
+    }
+  }, attemptId);
+
+  const [first, second] = await Promise.all([save('a')(page), save('b')(other)]);
+  expect(first.receipt.awardedCoins + second.receipt.awardedCoins).toBe(60);
+  const repeat = await save(first.receipt.awardedCoins ? 'a' : 'b')(other);
+  expect(repeat.coins).toBe(60);
+  expect(repeat.receipt.awardedCoins).toBe(60);
+});

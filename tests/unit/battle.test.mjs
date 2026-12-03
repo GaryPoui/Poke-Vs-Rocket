@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import { Battle } from '../../src/game/core/battle.ts';
 import { createFirstBattle } from '../../src/game/core/first-battle.ts';
 
