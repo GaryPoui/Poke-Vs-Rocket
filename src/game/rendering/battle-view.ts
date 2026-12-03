@@ -20,6 +20,7 @@ export function mountBattleView(
   ready: () => void,
 ): Phaser.Game {
   const { level } = mission;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   class Field extends Phaser.Scene {
     #actors = new Map<number, Phaser.GameObjects.Image>();
     #effects?: Phaser.GameObjects.Graphics;
@@ -81,16 +82,19 @@ export function mountBattleView(
       }
       for (const effect of readFeedback()) {
         const age = state.tick - effect.tick;
-        if (effect.type === 'impact' && age < 6) {
+        if (effect.type === 'impact' && age < 6 && !motion.matches) {
           const color = effect.friendly ? 0xe7fbb6 : 0xffbc7c;
           g.lineStyle(2, color, (6 - age) / 6).lineBetween(effect.originX, effect.y - 3, effect.x, effect.y - 3);
           g.fillStyle(color, (6 - age) / 6).fillRect(effect.x - 2, effect.y - 8 - age, 4, 8);
         }
         if (effect.type === 'evolution' && age < 15) {
-          g.lineStyle(3, 0xd6ffc0, (15 - age) / 15).strokeCircle(effect.x, effect.y, 17 + age);
+          const radius = motion.matches ? 19 : 17 + age;
+          g.lineStyle(3, 0xd6ffc0, motion.matches ? 0.7 : (15 - age) / 15).strokeCircle(effect.x, effect.y, radius);
         }
         if (effect.type === 'pulse' && age < 15) {
-          g.fillStyle(0x8be3d5, (15 - age) / 22).fillRect(GRID_LEFT, effect.y - 14, GRID_WIDTH, 28);
+          const pulseHeight = motion.matches ? 4 : 28;
+          g.fillStyle(0x8be3d5, motion.matches ? 0.65 : (15 - age) / 22)
+            .fillRect(GRID_LEFT, effect.y - pulseHeight / 2, GRID_WIDTH, pulseHeight);
         }
       }
     }

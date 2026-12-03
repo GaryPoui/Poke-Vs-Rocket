@@ -110,3 +110,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 ### Verificación de la patrulla en GitHub Actions
 
 - La prueba del repetidor observó dos fases distintas de la patrulla entre el entorno local y CI. El caso de navegador verifica el aviso visible de cambio de carril. El caso determinista del motor verifica el carril esperado y el estado de blindaje. [Memoria](memories/011-escenarios-kanto.md).
+
+## 2026-12-03 · Señales de combate
+
+- Se añadió sonido opcional para oleadas, compuertas, operativos, reserva, evolución y resultado. El ajuste del briefing y la pausa persiste en el navegador. Los avisos visuales se mantienen disponibles.
+- El movimiento reducido usa efectos localizados. Chromium verificó el silencio inicial, la recarga de la preferencia y el silencio tras desactivar el audio en pausa. También pasaron compilación, motor, navegador y offline.
+- [Diseño de audio](docs/AUDIO_DESIGN.md) · [Memoria](memories/012-senales-de-combate.md).

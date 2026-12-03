@@ -16,5 +16,6 @@
 | kanto-relay-v2 | Repetidor de montaña, WebP de 1536 × 1024, 213 kB | Integrado | ImageGen para el proyecto, `src/assets/kanto-relay-v2.webp`. [Prompt](../memories/011-escenarios-kanto.md) |
 | field-equipment-v1 | Fichas pixeladas de 14 × 13 con fondo transparente y terreno de 400 × 125 | Integrado | Dibujados para el proyecto e incluidos como código en `src/game/rendering/sprites.ts` y `field-art.ts`. Zapdos usa una ficha provisional de pulso eléctrico propia. |
 | field-badge-v2 | Icono de navegador y PWA de 192 y 512 px | Integrado | Emblema geométrico propio rasterizado. `public/pvr-192.png` y `public/pvr-512.png`. |
+| battle-audio-v1 | Motivos de eventos de batalla sintetizados | Integrado | Secuencias propias en `src/game/rendering/battle-audio.ts` bajo la licencia del repositorio. |
 
 Para incorporar un archivo, registrar ID, versión, autor, procedencia, tamaño, transparencia, formato, animaciones, ruta y permisos. Los archivos sin permiso público se mantienen en la ubicación local prevista. [Política de licencias](../ASSET_LICENSES.md)

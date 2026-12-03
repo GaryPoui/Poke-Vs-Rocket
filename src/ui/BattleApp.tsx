@@ -15,6 +15,7 @@ import { collectFeedback } from '../game/rendering/field-feedback.ts';
 import type { Feedback } from '../game/rendering/field-feedback.ts';
 import { openResultStore } from '../persistence/result-store.ts';
 import { FieldBriefing, Portrait } from './FieldBriefing.tsx';
+import { useBattleAudio } from './useBattleAudio.ts';
 
 const rejection: Record<RejectReason, string> = {
   'invalid-order': 'Acción vencida.',
@@ -55,6 +56,7 @@ function message(events: readonly BattleEvent[]): string | undefined {
 const orientation = '(orientation: portrait)';
 
 export function BattleApp() {
+  const { audio, sound, toggleSound, unlock } = useBattleAudio();
   const canvas = useRef<HTMLDivElement>(null);
   const battle = useRef<ReturnType<typeof createMissionBattle> | null>(null);
   const live = useRef<BattleSnapshot | null>(null);
@@ -163,6 +165,10 @@ export function BattleApp() {
   }
 
   useEffect(() => {
+    audio.current?.setAudible(sound && hasBattle && !paused && !portrait);
+  }, [audio, sound, hasBattle, paused, portrait]);
+
+  useEffect(() => {
     if (paused || portrait || sceneStatus !== 'ready') return;
     let animation = 0;
     let previous = performance.now();
@@ -174,6 +180,7 @@ export function BattleApp() {
       while (elapsed >= tickLength && battle.current && !live.current?.result && !document.hidden) {
         elapsed -= tickLength;
         const events = battle.current.step(commands.current.splice(0));
+        if (sound) audio.current?.play(events);
         const snapshot = battle.current.snapshot();
         feedback.current = feedback.current
           .filter((effect) => snapshot.tick - effect.tick < 15)
@@ -189,7 +196,7 @@ export function BattleApp() {
     }
     animation = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(animation);
-  }, [level, paused, portrait, sceneStatus]);
+  }, [audio, level, paused, portrait, sceneStatus, sound]);
 
   async function buyBattery() {
     if (gearPending.current) return;
@@ -248,6 +255,7 @@ export function BattleApp() {
 
   async function start() {
     if (savePending.current || gearPending.current || portrait || !canPlay(mission, wins)) return;
+    if (sound) unlock();
     setStartError('');
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
     const attemptId = crypto.randomUUID();
@@ -360,6 +368,7 @@ export function BattleApp() {
     rewards={{ ...rewards, drawing, notice: rewardNotice, onDraw: () => void drawPrize() }}
     equipping={equipping} equippedBattery={equippedBattery} onEquip={setEquippedBattery} startError={startError}
     onRestore={refreshProfile}
+    sound={sound} onSound={toggleSound}
     mission={mission} wins={wins} squad={squad}
     onStriker={(value) => { if (!gearPending.current) setStriker(value); }}
     select={(value) => { if (!gearPending.current) setMission(value); }} />;
@@ -383,7 +392,10 @@ export function BattleApp() {
         <span className="round"><small>Oleada {state.wave}/{level.waves.length}</small>
           <progress aria-label="Avance de oleadas" value={state.wave} max={level.waves.length} />
           <span>{seconds !== null ? `Próxima en ${seconds} s` : 'Última defensa'}</span></span>
-        {state && !state.result && <button type="button" onClick={() => setPaused((value) => !value)}>{paused ? 'Continuar' : 'Pausa'}</button>}
+        {!state.result && <button type="button" onClick={() => {
+          if (paused && sound) unlock();
+          setPaused(!paused);
+        }}>{paused ? 'Continuar' : 'Pausa'}</button>}
       </div>
     </header>
 
@@ -423,6 +435,7 @@ export function BattleApp() {
     </div>
 
     {!state.result && <footer className="controls">
+      {paused && <button className="sound-toggle pause-sound" type="button" aria-pressed={sound} onClick={toggleSound}>Sonido</button>}
       <div className="controls-line">
       <div className="roles" aria-label="Defensores">
         {squad.map((role) => {

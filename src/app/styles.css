@@ -107,6 +107,10 @@ h1, h2, p { margin: 0; }
 .brief { max-width: 26rem; color: #fffae7; margin-top: .8rem; font-size: clamp(.88rem, 1.5vw, 1.04rem); }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: .9rem; }
 .hero-actions .primary { padding: .65rem .95rem; }
+.sound-toggle { color: #fff4d8; background: #203d38; font-size: .82rem; }
+.sound-toggle::before { content: ''; display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem; background: #8d9c8a; border: 1px solid #182e2b; border-radius: 50%; }
+.sound-toggle[aria-pressed="true"]::before { background: #a8df88; }
+.pause-sound { float: right; margin-left: .35rem; }
 .mission-detail, .last-attempt, .rotate-hint { color: #d8e0c7; font-size: .82rem; }
 .last-attempt, .rotate-hint { margin-top: .85rem; }
 .briefing-footer { display: grid; min-width: 0; gap: .7rem; }
