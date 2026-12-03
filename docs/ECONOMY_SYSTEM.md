@@ -2,6 +2,8 @@
 
 La energía se genera y consume en batalla. Las monedas persisten y se gastan en la tienda de Oak. Las fichas persisten y sirven para recompensas opcionales. Las victorias, desafíos y jefes dan los desbloqueos requeridos sin depender de fichas.
 
+La primera versión de la tienda ofrece una Batería de campo por 40 monedas. El jugador puede equiparla antes de entrar para recibir 60 de energía en reserva. El objeto se consume al iniciar y la reserva se activa una vez. Las misiones con reserva incorporada usan su propio recurso.
+
 ## Valores de ensayo
 
 | Operación | Hipótesis |

@@ -6,6 +6,8 @@ import { isPikachuUnlocked, roster } from '../game/core/kanto-roster.ts';
 import type { FieldPokemon, Striker } from '../game/core/kanto-roster.ts';
 import { spriteCanvas } from '../game/rendering/sprites.ts';
 import type { Sprite } from '../game/rendering/sprites.ts';
+import { OakShop } from './OakShop.tsx';
+import type { ShopProps } from './OakShop.tsx';
 
 export function Portrait({ sprite }: { sprite: Sprite }) {
   const source = useMemo(() => spriteCanvas(sprite).toDataURL(), [sprite]);
@@ -16,7 +18,11 @@ interface BriefingProps {
   portrait: boolean;
   start: () => void;
   last: BattleResult | null;
-  coins: number;
+  shop: ShopProps;
+  equipping: boolean;
+  equippedBattery: boolean;
+  onEquip: (equipped: boolean) => void;
+  startError: string;
   mission: Mission;
   wins: readonly string[];
   squad: readonly FieldPokemon[];
@@ -24,7 +30,10 @@ interface BriefingProps {
   select: (mission: Mission) => void;
 }
 
-export function FieldBriefing({ portrait, start, last, coins, mission, wins, squad, onStriker, select }: BriefingProps) {
+export function FieldBriefing({
+  portrait, start, last, shop, equipping, equippedBattery, onEquip, startError,
+  mission, wins, squad, onStriker, select,
+}: BriefingProps) {
   const [first, ...rest] = mission.level.title.split(' ');
   const pokedex = useRef<HTMLDialogElement>(null);
   const hasPikachu = isPikachuUnlocked(wins);
@@ -35,6 +44,7 @@ export function FieldBriefing({ portrait, start, last, coins, mission, wins, squ
         <div className="masthead-actions">
           <span className="region"><span aria-hidden="true">◆</span> Región de Kanto</span>
           <button type="button" className="pokedex-button" onClick={() => pokedex.current?.showModal()}>Pokédex</button>
+          <OakShop {...shop} />
         </div>
       </header>
       <section className="hero-copy">
@@ -42,13 +52,19 @@ export function FieldBriefing({ portrait, start, last, coins, mission, wins, squ
         <h1>{first}<br />{rest.join(' ')}<span>.</span></h1>
         <p className="brief">{mission.briefing}</p>
         <div className="hero-actions">
-          <button className="primary" type="button" disabled={portrait} onClick={start}>
+          <button className="primary" type="button" disabled={portrait || equipping} onClick={start}>
             <span aria-hidden="true">▶</span> Jugar como invitado
           </button>
           <span className="mission-detail">{mission.level.waves.length} oleadas <span aria-hidden="true">·</span> {mission.duration}</span>
         </div>
         {portrait && <p className="rotate-hint" role="status">Girá el dispositivo para empezar.</p>}
-        {last && <p className="last-attempt">Último intento · {last.outcome === 'victory' ? 'Victoria' : 'Derrota'} · {coins} monedas</p>}
+        {shop.fieldBatteries > 0 && !mission.level.supplyEnergy && <label className="equipment-choice">
+          <input type="checkbox" checked={equippedBattery} disabled={equipping}
+            onChange={(event) => onEquip(event.target.checked)} />
+          Equipar batería · 1 se consume al iniciar
+        </label>}
+        {startError && <p role="alert">{startError}</p>}
+        {last && <p className="last-attempt">Último intento · {last.outcome === 'victory' ? 'Victoria' : 'Derrota'} · {shop.coins} monedas</p>}
       </section>
       <div className="briefing-footer">
       <nav className="mission-route" aria-label="Misiones de Kanto">

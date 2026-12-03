@@ -137,6 +137,9 @@ h1, h2, p { margin: 0; }
   border: 1px solid #617759;
 }
 .dex-active { color: #bce6a6; font-size: .74rem; }
+.shop .shop-coins { color: var(--gold); font: 800 .95rem var(--mono); }
+.field-battery { color: var(--gold); font-size: 1.7rem; text-align: center; }
+.equipment-choice { display: flex; align-items: center; gap: .4rem; margin-top: .55rem; color: #f5dda0; font-size: .84rem; }
 
 .field-terminal {
   min-height: 100dvh;
@@ -266,6 +269,7 @@ h1, h2, p { margin: 0; }
   .wordmark, .region { font-size: .64rem; }
   .region { padding: .35rem; }
   .masthead-actions .region { display: none; }
+  .masthead-actions button { font-size: .76rem; padding-inline: .42rem; }
   .hero-copy { padding-block: 2rem .95rem; align-self: end; }
   .hero-copy h1 { font-size: clamp(3.2rem, 13vw, 6.2rem); }
   .roster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

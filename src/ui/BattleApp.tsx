@@ -6,6 +6,7 @@ import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
 import { activeSquad, roster } from '../game/core/kanto-roster.ts';
 import type { FieldRole, Striker } from '../game/core/kanto-roster.ts';
+import { fieldBattery } from '../game/core/oak-shop.ts';
 import { TICKS_PER_SECOND } from '../game/core/types.ts';
 import type { Action, BattleEvent, BattleResult, BattleSnapshot, Command, RejectReason } from '../game/core/types.ts';
 import { collectFeedback } from '../game/rendering/field-feedback.ts';
@@ -55,6 +56,8 @@ export function BattleApp() {
   const commands = useRef<Command[]>([]);
   const seq = useRef(0);
   const savePending = useRef(false);
+  const gearPending = useRef(false);
+  const purchaseId = useRef<string | null>(null);
   const drag = useRef<{ role: FieldRole; x: number; y: number } | null>(null);
 
   const [state, setState] = useState<BattleSnapshot | null>(null);
@@ -70,6 +73,12 @@ export function BattleApp() {
   const [saveState, setSaveState] = useState<'saving' | 'saved' | 'error' | null>(null);
   const [last, setLast] = useState<BattleResult | null>(null);
   const [coins, setCoins] = useState(0);
+  const [fieldBatteries, setFieldBatteries] = useState(0);
+  const [buying, setBuying] = useState(false);
+  const [shopNotice, setShopNotice] = useState('');
+  const [equipping, setEquipping] = useState(false);
+  const [equippedBattery, setEquippedBattery] = useState(false);
+  const [startError, setStartError] = useState('');
   const [focus, setFocus] = useState(0);
   const [sceneStatus, setSceneStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [sceneRetry, setSceneRetry] = useState(0);
@@ -88,6 +97,7 @@ export function BattleApp() {
         const latest = await store.latest();
         setLast(latest?.receipt.result ?? null);
         setCoins(latest?.coins ?? 0);
+        setFieldBatteries(latest?.fieldBatteries ?? 0);
         setWins(latest?.wonLevels ?? []);
       } finally {
         store.close();
@@ -124,6 +134,7 @@ export function BattleApp() {
         const status = await store.save(result);
         setLast(status.receipt.result);
         setCoins(status.coins);
+        setFieldBatteries(status.fieldBatteries);
         setWins(status.wonLevels);
         setSaveState('saved');
       } finally {
@@ -165,10 +176,65 @@ export function BattleApp() {
     return () => cancelAnimationFrame(animation);
   }, [level, paused, portrait, sceneStatus]);
 
-  function start() {
-    if (savePending.current || portrait || !canPlay(mission, wins)) return;
+  async function buyBattery() {
+    if (gearPending.current) return;
+    gearPending.current = true;
+    setBuying(true);
+    purchaseId.current ??= crypto.randomUUID();
+    try {
+      const store = await openResultStore();
+      try {
+        const status = await store.battery('purchase', purchaseId.current);
+        setCoins(status.summary.coins);
+        setFieldBatteries(status.summary.fieldBatteries);
+        setShopNotice(status.outcome === 'completed' ? 'Batería comprada.' : 'No alcanzan las monedas.');
+        purchaseId.current = null;
+      } finally {
+        store.close();
+      }
+    } catch {
+      setShopNotice('No se pudo confirmar la compra. Podés reintentar.');
+    } finally {
+      gearPending.current = false;
+      setBuying(false);
+    }
+  }
+
+  async function start() {
+    if (savePending.current || gearPending.current || portrait || !canPlay(mission, wins)) return;
+    setStartError('');
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
-    battle.current = createMissionBattle(level, crypto.randomUUID(), seed, wins, striker);
+    const attemptId = crypto.randomUUID();
+    const useBattery = !state && equippedBattery && !level.supplyEnergy;
+    const attemptLevel = useBattery ? { ...level, supplyEnergy: fieldBattery.energy } : level;
+    const next = createMissionBattle(attemptLevel, attemptId, seed, wins, striker);
+    if (useBattery) {
+      gearPending.current = true;
+      setEquipping(true);
+      try {
+        const store = await openResultStore();
+        try {
+          const status = await store.battery('equip', attemptId);
+          setCoins(status.summary.coins);
+          setFieldBatteries(status.summary.fieldBatteries);
+          if (status.outcome !== 'completed') {
+            setEquippedBattery(false);
+            setStartError('Ya no hay baterías en el inventario.');
+            return;
+          }
+        } finally {
+          store.close();
+        }
+      } catch {
+        setStartError('No se pudo equipar la batería. Reintentá para empezar.');
+        return;
+      } finally {
+        gearPending.current = false;
+        setEquipping(false);
+      }
+    }
+    setEquippedBattery(false);
+    battle.current = next;
     live.current = battle.current.snapshot();
     feedback.current = [];
     commands.current = [];
@@ -243,8 +309,12 @@ export function BattleApp() {
     }
   }
 
-  if (!state) return <FieldBriefing portrait={portrait} start={start} last={last} coins={coins}
-    mission={mission} wins={wins} squad={squad} onStriker={setStriker} select={setMission} />;
+  if (!state) return <FieldBriefing portrait={portrait} start={() => void start()} last={last}
+    shop={{ coins, fieldBatteries, buying, notice: shopNotice, onPurchase: () => void buyBattery() }}
+    equipping={equipping} equippedBattery={equippedBattery} onEquip={setEquippedBattery} startError={startError}
+    mission={mission} wins={wins} squad={squad}
+    onStriker={(value) => { if (!gearPending.current) setStriker(value); }}
+    select={(value) => { if (!gearPending.current) setMission(value); }} />;
 
   const boss = state.enemies.find((enemy) => enemy.movesAt !== undefined);
   const warningLane = boss?.movesAt !== undefined && boss.movesAt - state.tick <= 35 ? boss.nextLane : undefined;
@@ -356,7 +426,7 @@ export function BattleApp() {
       {saveState === 'saved' && <p role="status">Resultado guardado · {coins} monedas</p>}
       {saveState === 'error' && <><p role="alert">El resultado sigue disponible. Reintentá el guardado.</p>
         <button type="button" onClick={() => { if (state.result) void save(state.result); }}>Reintentar guardado</button></>}
-      <button className="primary" type="button" disabled={portrait || saveState !== 'saved'} onClick={start}>Volver a jugar</button>
+      <button className="primary" type="button" disabled={portrait || saveState !== 'saved'} onClick={() => void start()}>Volver a jugar</button>
       <button type="button" disabled={saveState !== 'saved'} onClick={returnToCampaign}>Volver a Kanto</button>
       </div>
     </section>}

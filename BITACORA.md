@@ -42,3 +42,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - El jugador empieza con Caterpie, Bulbasaur y Squirtle. El guardado de la victoria de «Puente a contraluz» desbloquea a Pikachu, un atacante que se puede elegir en lugar de Bulbasaur.
 - La Pokédex muestra números y tipos, especies bloqueadas y el equipo activo. Bulbasaur evoluciona a Ivysaur en su casilla. La selección del atacante se mantiene durante la sesión.
 - Se verificó desde el navegador el desbloqueo, la selección de Pikachu y su despliegue. Las fichas de campo propias siguen como representación visual provisional. [Especificación](specs/005-kanto-team/spec.md).
+
+## 2026-12-03 · Tienda de Oak e inventario
+
+- Se agregaron la tienda, el contador de monedas y la Batería de campo. Cuesta 40 monedas y se consume al iniciar una misión si el jugador marca que quiere equiparla. Da una reserva de 60 de energía de un solo uso.
+- Se amplió IndexedDB a la versión 2. La actualización conserva los resultados y victorias anteriores. Compras y equipamientos usan transacciones y recibos para evitar gastos duplicados incluso entre pestañas.
+- Chromium verificó compra, fondos insuficientes, recarga, equipamiento, consumo y migración de un guardado previo. [Especificación y tareas](specs/006-oak-inventory/spec.md).
