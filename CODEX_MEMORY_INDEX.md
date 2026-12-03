@@ -13,3 +13,4 @@
 | 2026-12-03 | Preparación de Firebase y Vercel | [008-infraestructura-kanto](memories/008-infraestructura-kanto.md) |
 | 2026-12-03 | Publicación estable y recompensa del jefe final | [009-lanzamiento-kanto](memories/009-lanzamiento-kanto.md) |
 | 2026-12-03 | Identidad visual de Kanto | [010-identidad-visual-kanto](memories/010-identidad-visual-kanto.md) |
+| 2026-12-03 | Puente, vivero y repetidor de Kanto | [011-escenarios-kanto](memories/011-escenarios-kanto.md) |

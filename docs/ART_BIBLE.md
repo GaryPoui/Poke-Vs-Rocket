@@ -18,4 +18,6 @@ La portada de Señal de auxilio muestra una estación de investigación rural co
 
 En combate, los senderos de arena contrastan con la vegetación y los corredores Rocket usan acero azulado. Las compuertas numeradas y los accesos rojos separan defensa y amenaza. Las unidades usan fichas de campo provisionales. Los impactos, evolución y pulso de compuerta usan efectos breves dibujados a partir de los eventos del motor. [Memoria y prompt del panorama](../memories/010-identidad-visual-kanto.md).
 
+El puente combina agua azul con una pasarela de madera iluminada. El vivero usa bordes de terracota y follaje claro. El repetidor tiene chapa gris azulada, balizas y acentos violetas. La portada, el tablero y el HUD comparten estas paletas. Ondas, plantas en hileras y franjas de barrera distinguen las casillas que impiden desplegar. [Prompts y verificación](../memories/011-escenarios-kanto.md).
+
 Animaciones a completar por activo según corresponda: espera, ataque, impacto, derrota y evolución. Los atlas se agrupan por región y se validan por dimensión, transparencia, celdas, nombres, peso, licencia y referencias. Usar un identificador estable para cambiar arte sin tocar contenido.

@@ -12,3 +12,4 @@
 - PWA con campaña y guardado sin conexión. Cuenta y respaldo privado disponibles al configurar Firebase.
 - Primera publicación persistente en Vercel, Firestore Standard en São Paulo y Zapdos como recompensa garantizada del jefe final.
 - Estación de campo ilustrada, ruta por terreno, Pokédex por número y tipo, HUD renovado y nuevo emblema instalable.
+- Portadas WebP, paletas de combate y obstáculos propios para el puente, el vivero y el repetidor. Elegir una misión vuelve a su briefing.

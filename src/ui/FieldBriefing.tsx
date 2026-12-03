@@ -50,6 +50,8 @@ export function FieldBriefing({
 }: BriefingProps) {
   const pokedex = useRef<HTMLDialogElement>(null);
   const route = useRef<HTMLElement>(null);
+  const missionHeading = useRef<HTMLHeadingElement>(null);
+  const focusBriefing = useRef(false);
   const collected = dexEntries.filter((pokemon) => canField(pokemon.id, wins, rewards.eevee)).length;
   const completed = missions.filter(({ level }) => wins.includes(level.id)).length;
   const [offline, setOffline] = useState(() => !navigator.onLine);
@@ -72,7 +74,16 @@ export function FieldBriefing({
     const nav = route.current;
     const selected = nav?.querySelector<HTMLButtonElement>('[aria-current="step"]');
     if (nav && selected) nav.scrollLeft += selected.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+    if (focusBriefing.current) {
+      focusBriefing.current = false;
+      revealBriefing();
+    }
   }, [mission.level.id]);
+
+  function revealBriefing() {
+    missionHeading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
   return <main className={`landing ${mission.theme}`}>
     <div className="landing-inner">
       <header className="masthead">
@@ -88,7 +99,7 @@ export function FieldBriefing({
       <section className="mission-hero" aria-labelledby="mission-title">
         <div className="hero-copy">
           <p className="eyebrow"><span aria-hidden="true" /> Kanto · Misión {mission.order}</p>
-          <h1 id="mission-title">{mission.level.title}</h1>
+          <h1 id="mission-title" ref={missionHeading} tabIndex={-1}>{mission.level.title}</h1>
           <p className="brief">{mission.briefing}</p>
           <div className="hero-actions">
             <button className="primary" type="button" disabled={portrait || equipping} onClick={start}>
@@ -121,7 +132,13 @@ export function FieldBriefing({
               const won = wins.includes(item.level.id);
               return <button type="button" key={item.level.id} disabled={!available}
                 data-cleared={won} data-terrain={item.theme}
-                aria-current={mission.level.id === item.level.id ? 'step' : undefined} onClick={() => select(item)}>
+                aria-current={mission.level.id === item.level.id ? 'step' : undefined} onClick={() => {
+                  if (mission.level.id === item.level.id) revealBriefing();
+                  else {
+                    focusBriefing.current = true;
+                    select(item);
+                  }
+                }}>
                 <span className="route-number">{item.order}</span>
                 <span><strong>{item.level.title}</strong>
                   <small>{available ? (won ? 'Completada' : 'Disponible')

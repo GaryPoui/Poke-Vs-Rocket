@@ -50,9 +50,9 @@ h1, h2, p { margin: 0; }
   --hero-focus: 58% 29%;
   background: linear-gradient(155deg, #294541, #0b2220 70%);
 }
-.landing.bridge { --outpost: url('../assets/kanto-bridge.jpg'); }
-.landing.nursery { --outpost: url('../assets/kanto-nursery.jpg'); }
-.landing.relay { --outpost: url('../assets/kanto-relay.jpg'); }
+.landing.bridge { --outpost: url('../assets/kanto-bridge-v2.webp'); --hero-focus: 62% 45%; }
+.landing.nursery { --outpost: url('../assets/kanto-nursery-v2.webp'); --hero-focus: 70% 45%; }
+.landing.relay { --outpost: url('../assets/kanto-relay-v2.webp'); --hero-focus: 68% 39%; }
 .landing-inner {
   width: min(100%, 86rem);
   min-height: 100dvh;
@@ -130,6 +130,7 @@ h1, h2, p { margin: 0; }
   padding: .35rem .65rem;
 }
 .campaign-map .mission-route button[data-terrain="bridge"] { border-bottom-color: #75a1ac; }
+.campaign-map .mission-route button[data-terrain="nursery"] { border-bottom-color: #bc8056; }
 .campaign-map .mission-route button[data-terrain="relay"] { border-bottom-color: #af7c88; }
 .campaign-map .mission-route button[aria-current="step"] { border-color: #a2353b; background: #fff1cc; }
 .campaign-map .mission-route button[data-cleared="true"] .route-number { background: #41653e; }
@@ -299,6 +300,18 @@ h1, h2, p { margin: 0; }
   padding: max(.45rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) max(.45rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left));
   background-image: radial-gradient(ellipse at center, #285348, #122b29 72%);
 }
+.field-terminal[data-terrain="bridge"] {
+  --scene-accent: #376e8a;
+  background-image: radial-gradient(ellipse at center, #285b78, #142737 72%);
+}
+.field-terminal[data-terrain="nursery"] {
+  --scene-accent: #a36640;
+  background-image: radial-gradient(ellipse at center, #42623d, #202e23 72%);
+}
+.field-terminal[data-terrain="relay"] {
+  --scene-accent: #804a70;
+  background-image: radial-gradient(ellipse at center, #4d475d, #212539 72%);
+}
 .mission-desk { position: relative; width: min(100%, 66rem); margin: auto; }
 .hud, .stats, .roles, .unit-actions, .controls-line { display: flex; align-items: center; gap: .55rem; }
 .hud {
@@ -307,7 +320,7 @@ h1, h2, p { margin: 0; }
   color: var(--ink);
   padding: .48rem .6rem;
   border: 1px solid #b4ba91;
-  border-left: 4px solid var(--coral);
+  border-left: 4px solid var(--scene-accent, var(--coral));
   border-bottom: 3px solid #c0b58e;
   border-radius: .3rem;
   margin-bottom: .35rem;

@@ -6,6 +6,49 @@ async function deploy(page: Page, role: string, lane: number, cell: number) {
   await page.getByRole('button', { name: `Carril ${lane}, casilla ${cell}`, exact: true }).tap();
 }
 
+test('the three Kanto environments load distinct artwork in the mobile briefing', async ({ page }, testInfo) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    const modulePath = '/src/persistence/result-store.ts';
+    const { openResultStore } = await import(modulePath);
+    const store = await openResultStore();
+    try {
+      for (const levelId of ['kanto-01', 'kanto-02', 'kanto-03']) {
+        await store.save({
+          attemptId: `art-${levelId}`, levelId, contentVersion: 1, outcome: 'victory', tick: 2000, firstWinCoins: 1,
+        });
+      }
+    } finally {
+      store.close();
+    }
+  });
+  await page.reload();
+  const missions = [
+    { name: 'Puente a contraluz', theme: 'bridge' },
+    { name: 'Vivero en alerta', theme: 'nursery' },
+    { name: 'El repetidor', theme: 'relay' },
+  ];
+  for (const { name, theme } of missions) {
+    await page.getByRole('button', { name: new RegExp(name) }).tap();
+    await expect(page.getByRole('heading', { name, exact: true })).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    const asset = await page.getByRole('region', { name, exact: true }).evaluate(async (hero) => {
+      const source = getComputedStyle(hero).getPropertyValue('--outpost').match(/url\(["']?(.*?)["']?\)/)?.[1];
+      if (!source) throw new Error('Missing terrain cover');
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      return { source, width: image.naturalWidth, height: image.naturalHeight };
+    });
+    expect(asset).toMatchObject({ source: expect.stringContaining(`kanto-${theme}-v2.webp`), width: 1536, height: 1024 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(640);
+    await page.screenshot({ path: testInfo.outputPath(`${theme}-briefing.png`) });
+  }
+  await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
+  await expect(page.locator('[data-terrain="relay"].field-terminal canvas')).toBeVisible();
+  await expect(page.getByRole('button', { name: /casilla .* bloqueada/ }).first()).toBeVisible();
+});
+
 test('clearing the nursery unlocks the relay and its boss can be defeated', async ({ page }, testInfo) => {
   await page.clock.install();
   await page.goto('/');

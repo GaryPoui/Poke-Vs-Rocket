@@ -370,7 +370,7 @@ export function BattleApp() {
   const warningLane = boss?.movesAt !== undefined && boss.movesAt - state.tick <= 35 ? boss.nextLane : undefined;
   const blockedLabel = mission.theme === 'bridge' ? 'agua' : mission.theme === 'nursery' ? 'bancal' : 'bloqueada';
 
-  return <main className="field-terminal">
+  return <main className="field-terminal" data-terrain={mission.theme}>
     <div className="mission-desk">
     <header className="hud">
       <div className="title"><span>KANTO · MISIÓN {mission.order}</span><h1>{level.title}</h1></div>

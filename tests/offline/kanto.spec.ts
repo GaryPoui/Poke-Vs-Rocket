@@ -7,6 +7,14 @@ test('Kanto can start, play and save a result after losing connectivity', async 
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByText('Sin conexión · Kanto disponible', { exact: true })).toBeVisible();
+  const covers = await page.evaluate(async () => {
+    const cacheNames = await caches.keys();
+    const resources = (await Promise.all(cacheNames.map(async (name) => (await caches.open(name)).keys()))).flat();
+    const images = resources.filter(({ url }) => /\/assets\/kanto-.+\.webp$/.test(url));
+    return Promise.all(images.map(async ({ url }) => ({ url, available: (await fetch(url)).ok })));
+  });
+  expect(covers).toHaveLength(4);
+  expect(covers.every(({ available }) => available)).toBe(true);
   await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
   await expect(page.getByRole('button', { name: /Bulbasaur/ })).toBeEnabled();
   await page.clock.runFor(46_000);

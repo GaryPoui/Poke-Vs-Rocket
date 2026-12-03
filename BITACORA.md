@@ -98,3 +98,11 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Se revisaron capturas a 1440 × 900, 390 × 844 y 640 × 320. El caso de navegador ahora verifica el orden de la Pokédex, las etiquetas de tipo, el progreso y el retorno de foco. Pendientes los archivos autorizados de las especies.
 - Pasaron 21 verificaciones de diseño y motor, 13 casos de navegador, la prueba offline y las dos de cuenta y reglas. También se verificó el despliegue táctil en Chromium y WebKit con perfil móvil simulado.
 - [Especificación](specs/012-kanto-visual-identity/spec.md) · [Memoria y prompt](memories/010-identidad-visual-kanto.md).
+
+## 2026-12-03 · Puente, vivero y repetidor de Kanto
+
+- Tres portadas originales de pixel art y paletas para carriles, obstáculos y HUD. El render del puente usa las casillas de terreno del nivel para dibujar agua y madera.
+- Al elegir una misión, el foco pasa a su título y vuelve a verse el briefing. Se revisaron los tres encuadres a 640 × 320 y se verificó que las cuatro portadas carguen sin conexión.
+- Las portadas empaquetadas bajaron de 1,60 MB a 1,11 MB. Los sprites Pokémon autorizados siguen pendientes de entrega.
+- Pasaron 21 verificaciones de diseño y motor, 14 pruebas de Chromium y una de caché offline. La auditoría de dependencias no reportó vulnerabilidades.
+- [Especificación](specs/013-kanto-terrain-art/spec.md) · [Memoria y prompts](memories/011-escenarios-kanto.md).
