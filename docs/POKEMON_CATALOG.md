@@ -1,6 +1,6 @@
 # Catálogo inicial de Kanto
 
-Caterpie, Bulbasaur y Squirtle son el equipo inicial. Pikachu se desbloquea con la victoria del puente y se puede elegir en lugar de Bulbasaur desde la Pokédex. Las otras entradas de esta tabla siguen planificadas. El número Pokédex se usa como metadato de referencia.
+Caterpie, Bulbasaur y Squirtle son el equipo inicial. Pikachu se desbloquea con la victoria del puente. Eevee se obtiene al completar Kanto o mediante fichas. Pikachu y Eevee pueden ocupar el puesto de Bulbasaur desde la Pokédex. Lapras y Mewtwo siguen planificados. El número Pokédex se usa como metadato de referencia.
 
 | Línea | Nº base | Referencia | Rol adaptado | Adquisición planificada |
 | --- | ---: | --- | --- | --- |
@@ -8,7 +8,7 @@ Caterpie, Bulbasaur y Squirtle son el equipo inicial. Pikachu se desbloquea con 
 | Squirtle | 007 | Agua | Tanque de bloqueo, con control corto en etapas avanzadas | Inicial |
 | Caterpie | 010 | Bicho | Apoyo de energía y evolución hacia control | Inicial |
 | Pikachu | 025 | Eléctrico | Impactos rápidos y respuesta contra armaduras específicas | Victoria en Kanto 02 |
-| Eevee | 133 | Normal | Base flexible con evoluciones ramificadas | Tienda tras Kanto 05 y desafío de campaña |
+| Eevee | 133 | Normal | Atacante de recarga corta. Evoluciones ramificadas planificadas | Victoria en Kanto 15 o sorteo por fichas |
 | Lapras | 131 | Agua/Hielo | Especialista acuático y control de avance | Victoria en Kanto 06 |
 | Mewtwo | 150 | Psíquico | Control costoso con límite de una unidad | Desafío desbloqueado luego de Kanto 15 |
 

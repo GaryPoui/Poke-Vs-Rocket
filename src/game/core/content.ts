@@ -35,6 +35,7 @@ export function validateLevel(level: Level, catalog: Catalog): void {
   integer(level.columns, 'column count', 1, 24);
   integer(level.initialEnergy, 'initial energy', 0);
   integer(level.rewardCoins, 'victory coins', 0);
+  integer(level.firstWinTokens ?? 0, 'first win tokens', 0, 1);
   integer(level.supplyEnergy ?? 0, 'supply energy', 0);
   validateRate(level.passiveEnergy, 'passive energy');
 
@@ -68,6 +69,15 @@ export function validateLevel(level: Level, catalog: Catalog): void {
   }
 
   if (!level.id || !level.waves.length) throw new Error('A level needs an ID and waves');
+  if (level.encounter) {
+    const { at, lane, enemy, chance, duration } = level.encounter;
+    integer(at, 'encounter tick');
+    integer(lane, 'encounter lane', 0, level.lanes - 1);
+    integer(chance, 'encounter chance', 1, 10_000);
+    integer(duration, 'encounter duration');
+    const spec = lookup(catalog.enemies, enemy);
+    if (!spec || spec.patrol) throw new Error('Invalid encounter enemy');
+  }
 
   let lastSpawn = 0;
   let patrolCount = 0;
@@ -87,5 +97,8 @@ export function validateLevel(level: Level, catalog: Catalog): void {
       }
       lastSpawn = spawn.at;
     }
+  }
+  if (level.encounter && level.encounter.at + level.encounter.duration > lastSpawn) {
+    throw new Error('Encounter must finish before the last campaign spawn');
   }
 }

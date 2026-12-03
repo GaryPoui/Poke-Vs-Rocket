@@ -1,5 +1,6 @@
 import { lookup, validateLevel } from './content.ts';
 import { evolveUnit } from './evolution.ts';
+import { encounterRoll } from './field-rewards.ts';
 import { CELL_WIDTH } from './types.ts';
 import type {
   BattleEvent, BattleResult, BattleSnapshot, Catalog, Command, DefenderStage,
@@ -31,6 +32,7 @@ export class Battle {
   #spawnIndex = 0;
   #energy: number;
   #supplyEnergy: number;
+  #encounterTokens = 0;
   #result: BattleResult | null = null;
 
   constructor(level: Level, catalog: Catalog, attemptId: string, seed: number) {
@@ -77,6 +79,7 @@ export class Battle {
 
     this.#earnEnergy();
     this.#spawn();
+    this.#updateEncounter();
     this.#updatePatrol();
     this.#attack();
     this.#advanceEnemies();
@@ -220,6 +223,25 @@ export class Battle {
     }
   }
 
+  #updateEncounter(): void {
+    const plan = this.#level.encounter;
+    if (plan?.at === this.#tick && encounterRoll(this.#seed) < plan.chance) {
+      const spec = lookup(this.#catalog.enemies, plan.enemy);
+      if (!spec) throw new Error('Missing encounter enemy');
+      this.#enemies.push({
+        id: this.#nextId++, archetypeId: plan.enemy, lane: plan.lane,
+        x: this.#level.columns * CELL_WIDTH, hp: spec.hp,
+        nextStrike: this.#tick, deployedAt: this.#tick, escapesAt: this.#tick + plan.duration,
+      });
+      this.#emit({ type: 'encounter', lane: plan.lane, enemy: plan.enemy });
+    }
+    this.#enemies = this.#enemies.filter((enemy) => {
+      if (enemy.escapesAt !== this.#tick) return true;
+      this.#emit({ type: 'encounter-escaped' });
+      return false;
+    });
+  }
+
   #attack(): void {
     for (const unit of this.#units) {
       const strike = this.#stage(unit).attack;
@@ -234,6 +256,10 @@ export class Battle {
       if (!target) continue;
 
       this.#hit(unit.id, target, target.shielded ? Math.max(1, Math.floor(strike.damage / 4)) : strike.damage);
+      if (target.escapesAt !== undefined && target.hp === 0) {
+        this.#encounterTokens += 1;
+        this.#emit({ type: 'encounter-defeated' });
+      }
       unit.nextStrike = this.#tick + strike.every;
     }
     this.#enemies = this.#enemies.filter(({ hp }) => hp > 0);
@@ -271,7 +297,9 @@ export class Battle {
   #resolveGates(): void {
     const crossings = new Map<number, number>();
     for (const enemy of this.#enemies) {
-      if (enemy.x <= 0) crossings.set(enemy.lane, (crossings.get(enemy.lane) ?? 0) + 1);
+      if (enemy.x > 0) continue;
+      if (enemy.escapesAt !== undefined) this.#emit({ type: 'encounter-escaped' });
+      else crossings.set(enemy.lane, (crossings.get(enemy.lane) ?? 0) + 1);
     }
 
     let breached = false;
@@ -300,6 +328,8 @@ export class Battle {
       outcome,
       tick: this.#tick,
       firstWinCoins: outcome === 'victory' ? this.#level.rewardCoins : 0,
+      firstWinTokens: outcome === 'victory' ? this.#level.firstWinTokens ?? 0 : 0,
+      encounterTokens: this.#encounterTokens,
     };
     this.#emit({ type: 'ended', result: { ...this.#result } });
   }

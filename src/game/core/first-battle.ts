@@ -15,7 +15,8 @@ export function createMissionBattle(
   seed: number,
   wins: readonly string[] = [],
   striker: Striker = 'attacker',
+  prizeUnlock = false,
 ): Battle {
-  const defenders = Object.fromEntries(activeSquad(wins, striker).map(({ id }) => [id, catalog.defenders[id]]));
+  const defenders = Object.fromEntries(activeSquad(wins, striker, prizeUnlock).map(({ id }) => [id, catalog.defenders[id]]));
   return new Battle(mission, { ...catalog, defenders }, attemptId, seed);
 }

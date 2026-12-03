@@ -1,6 +1,9 @@
 import type { BattleResult } from '../game/core/types.ts';
 import { fieldBattery } from '../game/core/oak-shop.ts';
 import type { BatteryOperation, BatteryStatus, InventorySummary } from '../game/core/oak-shop.ts';
+import { duplicateCoins, pickPrize } from '../game/core/field-rewards.ts';
+import type { DrawReceipt, RewardsSummary } from '../game/core/field-rewards.ts';
+import { isEeveeUnlocked } from '../game/core/kanto-roster.ts';
 
 export interface ResultReceipt {
   result: BattleResult;
@@ -13,17 +16,25 @@ interface Progress {
   wonLevels: string[];
   latestAttemptId?: string;
   fieldBatteries?: number;
+  tokens?: number;
+  rewardMisses?: number;
+  eevee?: boolean;
 }
 
 interface SaveStatus extends InventorySummary {
   receipt: ResultReceipt;
   wonLevels: readonly string[];
+  rewards: RewardsSummary;
 }
 
 const freshProgress = (): Progress => ({ id: 'local', coins: 0, wonLevels: [] });
 
 function inventory(progress: Progress): InventorySummary {
   return { coins: progress.coins, fieldBatteries: progress.fieldBatteries ?? 0 };
+}
+
+function rewards(progress: Progress): RewardsSummary {
+  return { tokens: progress.tokens ?? 0, misses: progress.rewardMisses ?? 0, eevee: progress.eevee ?? false };
 }
 
 function requestValue<T>(request: IDBRequest<T>): Promise<T> {
@@ -48,6 +59,7 @@ export async function openResultStore(
   get: (attemptId: string) => Promise<ResultReceipt | undefined>;
   latest: () => Promise<SaveStatus | undefined>;
   battery: (operation: BatteryOperation, requestId: string) => Promise<BatteryStatus>;
+  draw: (requestId: string, roll: number) => Promise<DrawReceipt & { inventory: InventorySummary; rewards: RewardsSummary }>;
   close: () => void;
 }> {
   const request = factory.open(databaseName, 2);
@@ -70,7 +82,43 @@ export async function openResultStore(
       const progress = await requestValue<Progress | undefined>(transaction.objectStore('progress').get('local'));
       if (!progress?.latestAttemptId) return;
       const receipt = await requestValue<ResultReceipt | undefined>(transaction.objectStore('results').get(progress.latestAttemptId));
-      return receipt && { receipt, ...inventory(progress), wonLevels: progress.wonLevels };
+      return receipt && { receipt, ...inventory(progress), wonLevels: progress.wonLevels, rewards: rewards(progress) };
+    },
+    async draw(requestId, roll) {
+      const id = `draw/${requestId}`;
+      const transaction = db.transaction(['progress', 'gearOperations'], 'readwrite');
+      const completion = committed(transaction);
+      const progressStore = transaction.objectStore('progress');
+      const receipts = transaction.objectStore('gearOperations');
+      try {
+        const [seen, stored] = await Promise.all([
+          requestValue<{ receipt: DrawReceipt } | undefined>(receipts.get(id)),
+          requestValue<Progress | undefined>(progressStore.get('local')),
+        ]);
+        const progress = stored ?? freshProgress();
+        const decision = (receipt: DrawReceipt) => ({ ...receipt, inventory: inventory(progress), rewards: rewards(progress) });
+        if (seen || (progress.tokens ?? 0) < 1) {
+          await completion;
+          return decision(seen?.receipt ?? { outcome: 'no-tokens' });
+        }
+        const prize = pickPrize(roll, progress.rewardMisses ?? 0);
+        const duplicate = prize === 'eevee' && isEeveeUnlocked(progress.wonLevels, progress.eevee);
+        progress.tokens = (progress.tokens ?? 0) - 1;
+        progress.rewardMisses = prize === 'eevee' ? 0 : (progress.rewardMisses ?? 0) + 1;
+        if (prize === 'coins') progress.coins += 20;
+        if (prize === 'battery') progress.fieldBatteries = (progress.fieldBatteries ?? 0) + 1;
+        if (prize === 'eevee' && !duplicate) progress.eevee = true;
+        if (duplicate) progress.coins += duplicateCoins;
+        const receipt = { outcome: 'completed', prize, duplicate } as const;
+        progressStore.put(progress);
+        receipts.add({ id, receipt });
+        await completion;
+        return decision(receipt);
+      } catch (error) {
+        try { transaction.abort(); } catch { /* The transaction may already be aborted. */ }
+        await completion.catch(() => {});
+        throw error;
+      }
     },
     async battery(operation, requestId) {
       const key = `${operation}/${requestId}`;
@@ -124,7 +172,7 @@ export async function openResultStore(
         const progress = stored ?? freshProgress();
         if (existing) {
           await completion;
-          return { receipt: existing, ...inventory(progress), wonLevels: progress.wonLevels };
+          return { receipt: existing, ...inventory(progress), wonLevels: progress.wonLevels, rewards: rewards(progress) };
         }
 
         const firstWin = result.outcome === 'victory' && !progress.wonLevels.includes(result.levelId);
@@ -133,12 +181,13 @@ export async function openResultStore(
           progress.wonLevels.push(result.levelId);
           progress.coins += receipt.awardedCoins;
         }
+        progress.tokens = (progress.tokens ?? 0) + (result.encounterTokens ?? 0) + (firstWin ? result.firstWinTokens ?? 0 : 0);
         progress.latestAttemptId = result.attemptId;
 
         const writeReceipt = results.add(receipt);
         const writeProgress = progressStore.put(progress);
         await Promise.all([requestValue(writeReceipt), requestValue(writeProgress), completion]);
-        return { receipt, ...inventory(progress), wonLevels: progress.wonLevels };
+        return { receipt, ...inventory(progress), wonLevels: progress.wonLevels, rewards: rewards(progress) };
       } catch (error) {
         try {
           transaction.abort();

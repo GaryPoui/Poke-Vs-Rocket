@@ -3,6 +3,7 @@ import { test } from 'vitest';
 import { Battle } from '../../src/game/core/battle.ts';
 import { createFirstBattle, createMissionBattle } from '../../src/game/core/first-battle.ts';
 import { canPlay, missions } from '../../src/game/core/missions.ts';
+import { encounterRoll, pickPrize } from '../../src/game/core/field-rewards.ts';
 
 const catalog = {
   defenders: {
@@ -83,6 +84,32 @@ test('the deployable attacker follows the team and requires the bridge reward fo
   const available = createMissionBattle(level, 'available-pikachu', 0, ['kanto-02'], 'pikachu');
   assert.equal(available.step([deploy(1, 0, 4, 'pikachu', 2)])[0].type, 'deployed');
   assert.equal(available.step([deploy(2, 1, 3, 'attacker', 2)])[0].reason, 'unknown-archetype');
+});
+
+test('special encounters award only on defeat and never spend a gate', () => {
+  const setup = level([{ announceAt: 25, spawns: [{ at: 30, lane: 1, enemy: 'scout' }] }], {
+    encounter: { at: 2, lane: 0, enemy: 'scout', chance: 10_000, duration: 10 },
+  });
+  const encounterCatalog = structuredClone(catalog);
+  encounterCatalog.enemies.scout.hp = 3;
+  const pursued = run(new Battle(setup, encounterCatalog, 'pursue', 1), [deploy(1, 0, 1)], 40);
+  const ignored = run(new Battle(setup, encounterCatalog, 'ignore', 1), [], 40);
+  assert.equal(pursued.snapshot.result.encounterTokens, 1);
+  assert.equal(ignored.snapshot.result.encounterTokens, 0);
+  assert.equal(ignored.snapshot.gates[0], true);
+  assert.ok(ignored.events.some((event) => event.type === 'encounter-escaped'));
+});
+
+test('prizes have the advertised weights and the tenth attempt guarantees Eevee', () => {
+  const totals = { coins: 0, battery: 0, eevee: 0 };
+  let encounters = 0;
+  for (let i = 0; i < 10_000; i += 1) {
+    totals[pickPrize(i, 0)] += 1;
+    if (encounterRoll(i) < 800) encounters += 1;
+  }
+  assert.deepEqual(totals, { coins: 7000, battery: 2300, eevee: 700 });
+  assert.equal(pickPrize(0, 9), 'eevee');
+  assert.ok(encounters > 690 && encounters < 910);
 });
 
 test('a second incursion defeats the guest when the gate has spent its charge', () => {

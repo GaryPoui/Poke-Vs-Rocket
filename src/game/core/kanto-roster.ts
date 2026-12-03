@@ -19,16 +19,30 @@ export const roster = {
     id: 'pikachu', name: 'Pikachu', dex: '025', types: 'Eléctrico',
     role: 'Atacante', description: 'Ataca más rápido, con menos alcance',
   },
+  eevee: {
+    id: 'eevee', name: 'Eevee', dex: '133', types: 'Normal',
+    role: 'Atacante', description: 'Defensa flexible con recarga más corta',
+  },
 } as const;
 
 export type FieldRole = keyof typeof roster;
-export type Striker = 'attacker' | 'pikachu';
+export type Striker = 'attacker' | 'pikachu' | 'eevee';
 export type FieldPokemon = typeof roster[FieldRole];
 
 export function isPikachuUnlocked(wins: readonly string[]): boolean {
   return wins.includes('kanto-02');
 }
 
-export function activeSquad(wins: readonly string[], preferred: Striker): readonly FieldPokemon[] {
-  return [roster.generator, roster[preferred === 'pikachu' && isPikachuUnlocked(wins) ? 'pikachu' : 'attacker'], roster.tank];
+export function isEeveeUnlocked(wins: readonly string[], prizeUnlock = false): boolean {
+  return prizeUnlock || wins.includes('kanto-15');
+}
+
+export function canField(id: FieldRole, wins: readonly string[], prizeUnlock = false): boolean {
+  if (id === 'pikachu') return isPikachuUnlocked(wins);
+  if (id === 'eevee') return isEeveeUnlocked(wins, prizeUnlock);
+  return true;
+}
+
+export function activeSquad(wins: readonly string[], preferred: Striker, prizeUnlock = false): readonly FieldPokemon[] {
+  return [roster.generator, roster[canField(preferred, wins, prizeUnlock) ? preferred : 'attacker'], roster.tank];
 }

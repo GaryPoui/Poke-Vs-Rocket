@@ -114,6 +114,7 @@ h1, h2, p { margin: 0; }
 [data-unit="attacker"], [data-role="attacker"] { --accent: #94d595; }
 [data-unit="tank"], [data-role="tank"] { --accent: #9bbbd9; }
 [data-unit="pikachu"], [data-role="pikachu"] { --accent: #f4de6b; }
+[data-unit="eevee"], [data-role="eevee"] { --accent: #e6bc90; }
 .portrait { display: block; object-fit: contain; image-rendering: pixelated; flex: none; }
 .pokedex {
   background: #1f342a;
@@ -140,6 +141,8 @@ h1, h2, p { margin: 0; }
 }
 .dex-active { color: #bce6a6; font-size: .74rem; }
 .shop .shop-coins { color: var(--gold); font: 800 .95rem var(--mono); }
+.rewards li > span:last-child { color: var(--gold); font: 800 .9rem var(--mono); }
+.rewards > p { margin: .56rem 0; }
 .field-battery { color: var(--gold); font-size: 1.7rem; text-align: center; }
 .equipment-choice { display: flex; align-items: center; gap: .4rem; margin-top: .55rem; color: #f5dda0; font-size: .84rem; }
 
@@ -267,7 +270,7 @@ h1, h2, p { margin: 0; }
 @media (orientation: portrait) {
   .landing { background-position: center, center, 79% 0; }
   .landing-inner { min-height: 100dvh; padding-inline: 1.15rem; grid-template-rows: auto 1fr auto; }
-  .masthead { gap: .25rem; }
+  .masthead { gap: .25rem; flex-wrap: wrap; }
   .wordmark, .region { font-size: .64rem; }
   .region { padding: .35rem; }
   .masthead-actions .region { display: none; }

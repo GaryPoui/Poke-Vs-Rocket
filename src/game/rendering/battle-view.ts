@@ -10,6 +10,7 @@ import type { Sprite } from './sprites.ts';
 
 const health = new Map(Object.entries({ ...catalog.defenders, ...catalog.evolutions, ...catalog.enemies })
   .map(([id, entry]) => [id, entry.hp]));
+const encounterSprite: Readonly<Record<string, string>> = { messenger: 'runner', courier: 'guard', interferer: 'saboteur' };
 
 export function mountBattleView(
   parent: HTMLElement,
@@ -49,7 +50,8 @@ export function mountBattleView(
       const visible = new Set<number>();
       for (const entity of [...state.units, ...state.enemies]) {
         const defender = 'stageId' in entity;
-        const sprite = defender ? entity.stageId : entity.archetypeId;
+        const id = defender ? entity.stageId : entity.archetypeId;
+        const sprite = encounterSprite[id] ?? id;
         const { x, y } = point(entity, level);
         visible.add(entity.id);
         let image = this.#actors.get(entity.id);
@@ -63,9 +65,12 @@ export function mountBattleView(
         if (boss && entity.shielded) {
           g.lineStyle(2, 0xb2e8eb, 0.85).strokeRoundedRect(x - 24, y - 24, 48, 42, 6);
         }
+        if (!defender && entity.escapesAt !== undefined) {
+          g.lineStyle(2, 0xffde86, 0.9).strokeCircle(x, y - 3, 22);
+        }
         g.fillStyle(0x1c2824).fillRect(x - 14, y + 18, 28, 3);
         g.fillStyle(defender ? 0xb5ed94 : 0xffaa83).fillRect(
-          x - 13, y + 19, 26 * entity.hp / (health.get(sprite) ?? entity.hp), 1,
+          x - 13, y + 19, 26 * entity.hp / (health.get(id) ?? entity.hp), 1,
         );
       }
       for (const [id, image] of this.#actors) {

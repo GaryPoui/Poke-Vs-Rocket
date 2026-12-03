@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BattleResult } from '../game/core/types.ts';
 import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
-import { isPikachuUnlocked, roster } from '../game/core/kanto-roster.ts';
+import { canField, roster } from '../game/core/kanto-roster.ts';
 import type { FieldPokemon, Striker } from '../game/core/kanto-roster.ts';
 import { spriteCanvas } from '../game/rendering/sprites.ts';
 import type { Sprite } from '../game/rendering/sprites.ts';
 import { OakShop } from './OakShop.tsx';
 import type { ShopProps } from './OakShop.tsx';
+import { KantoRewards } from './KantoRewards.tsx';
+import type { RewardsProps } from './KantoRewards.tsx';
 
 export function Portrait({ sprite }: { sprite: Sprite }) {
   const source = useMemo(() => spriteCanvas(sprite).toDataURL(), [sprite]);
@@ -19,6 +21,7 @@ interface BriefingProps {
   start: () => void;
   last: BattleResult | null;
   shop: ShopProps;
+  rewards: RewardsProps;
   equipping: boolean;
   equippedBattery: boolean;
   onEquip: (equipped: boolean) => void;
@@ -31,13 +34,13 @@ interface BriefingProps {
 }
 
 export function FieldBriefing({
-  portrait, start, last, shop, equipping, equippedBattery, onEquip, startError,
+  portrait, start, last, shop, rewards, equipping, equippedBattery, onEquip, startError,
   mission, wins, squad, onStriker, select,
 }: BriefingProps) {
   const [first, ...rest] = mission.level.title.split(' ');
   const pokedex = useRef<HTMLDialogElement>(null);
   const route = useRef<HTMLElement>(null);
-  const hasPikachu = isPikachuUnlocked(wins);
+  const collected = Object.values(roster).filter((pokemon) => canField(pokemon.id, wins, rewards.eevee)).length;
   const completed = missions.filter(({ level }) => wins.includes(level.id)).length;
   const [offline, setOffline] = useState(() => !navigator.onLine);
   const [offlineReady, setOfflineReady] = useState(() => Boolean(navigator.serviceWorker?.controller));
@@ -67,6 +70,7 @@ export function FieldBriefing({
           <span className="region"><span aria-hidden="true">◆</span> Región de Kanto</span>
           <button type="button" className="pokedex-button" onClick={() => pokedex.current?.showModal()}>Pokédex</button>
           <OakShop {...shop} />
+          <KantoRewards {...rewards} />
         </div>
       </header>
       <section className="hero-copy">
@@ -109,7 +113,7 @@ export function FieldBriefing({
           <Portrait sprite={role.id} />
           <div><strong>{role.name}</strong><small>{role.types} · {role.role}</small></div>
         </div>)}
-        {hasPikachu && <button type="button" onClick={() => pokedex.current?.showModal()}>Cambiar atacante</button>}
+        {collected > squad.length && <button type="button" onClick={() => pokedex.current?.showModal()}>Cambiar atacante</button>}
       </section>
       </div>
     </div>
@@ -118,21 +122,22 @@ export function FieldBriefing({
         <h2 id="pokedex-title">Pokédex de Kanto</h2>
         <form method="dialog"><button type="submit">Cerrar</button></form>
       </header>
-      <p>{hasPikachu ? '4' : '3'} de 4 Pokémon disponibles</p>
+      <p>{collected} de {Object.keys(roster).length} Pokémon disponibles</p>
       <ul>
         {Object.values(roster).map((pokemon) => {
-          const available = pokemon.id !== 'pikachu' || hasPikachu;
+          const available = canField(pokemon.id, wins, rewards.eevee);
           const active = squad.some(({ id }) => id === pokemon.id);
           return <li key={pokemon.id}>
             {available ? <Portrait sprite={pokemon.id} /> : <span className="portrait" aria-hidden="true">?</span>}
             <div>
               <strong>N.º {pokemon.dex} · {pokemon.name}</strong>
               <small>{pokemon.types} · {pokemon.role}</small>
-              <p>{available ? pokemon.description : 'Se suma al ganar Puente a contraluz.'}</p>
+              <p>{available ? pokemon.description : pokemon.id === 'eevee'
+                ? 'Se suma al completar Kanto o mediante las fichas.' : 'Se suma al ganar Puente a contraluz.'}</p>
               {pokemon.id === 'attacker' && <small>Evolución en batalla: Ivysaur</small>}
             </div>
             {active ? <span className="dex-active">En equipo</span> : null}
-            {available && !active && (pokemon.id === 'pikachu' || pokemon.id === 'attacker')
+            {available && !active && (pokemon.id === 'pikachu' || pokemon.id === 'attacker' || pokemon.id === 'eevee')
               ? <button type="button" onClick={() => { onStriker(pokemon.id); pokedex.current?.close(); }}>
                 Elegir a {pokemon.name}
               </button> : null}

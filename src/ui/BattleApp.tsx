@@ -7,6 +7,8 @@ import type { Mission } from '../game/core/missions.ts';
 import { activeSquad, roster } from '../game/core/kanto-roster.ts';
 import type { FieldRole, Striker } from '../game/core/kanto-roster.ts';
 import { fieldBattery } from '../game/core/oak-shop.ts';
+import { duplicateCoins, kantoPrizes } from '../game/core/field-rewards.ts';
+import type { RewardsSummary } from '../game/core/field-rewards.ts';
 import { TICKS_PER_SECOND } from '../game/core/types.ts';
 import type { Action, BattleEvent, BattleResult, BattleSnapshot, Command, RejectReason } from '../game/core/types.ts';
 import { collectFeedback } from '../game/rendering/field-feedback.ts';
@@ -43,6 +45,9 @@ function message(events: readonly BattleEvent[]): string | undefined {
     if (event.type === 'removed') return 'Casilla liberada.';
     if (event.type === 'supply') return `Reserva usada. +${event.energy} de energía.`;
     if (event.type === 'patrol') return `El jefe se dirige al carril ${event.lane + 1}.`;
+    if (event.type === 'encounter') return `Operativo poco frecuente en el carril ${event.lane + 1}.`;
+    if (event.type === 'encounter-defeated') return 'Operativo detenido. Ganaste 1 ficha.';
+    if (event.type === 'encounter-escaped') return 'El operativo escapó. La defensa continúa.';
   }
 }
 
@@ -58,6 +63,7 @@ export function BattleApp() {
   const savePending = useRef(false);
   const gearPending = useRef(false);
   const purchaseId = useRef<string | null>(null);
+  const drawRequest = useRef<{ id: string; roll: number } | null>(null);
   const drag = useRef<{ role: FieldRole; x: number; y: number } | null>(null);
 
   const [state, setState] = useState<BattleSnapshot | null>(null);
@@ -76,6 +82,9 @@ export function BattleApp() {
   const [fieldBatteries, setFieldBatteries] = useState(0);
   const [buying, setBuying] = useState(false);
   const [shopNotice, setShopNotice] = useState('');
+  const [rewards, setRewards] = useState<RewardsSummary>({ tokens: 0, misses: 0, eevee: false });
+  const [drawing, setDrawing] = useState(false);
+  const [rewardNotice, setRewardNotice] = useState('');
   const [equipping, setEquipping] = useState(false);
   const [equippedBattery, setEquippedBattery] = useState(false);
   const [startError, setStartError] = useState('');
@@ -84,7 +93,7 @@ export function BattleApp() {
   const [sceneRetry, setSceneRetry] = useState(0);
   const hasBattle = state !== null;
   const { level } = mission;
-  const squad = activeSquad(wins, striker);
+  const squad = activeSquad(wins, striker, rewards.eevee);
 
   useEffect(() => {
     const media = matchMedia(orientation);
@@ -98,6 +107,7 @@ export function BattleApp() {
         setLast(latest?.receipt.result ?? null);
         setCoins(latest?.coins ?? 0);
         setFieldBatteries(latest?.fieldBatteries ?? 0);
+        if (latest) setRewards(latest.rewards);
         setWins(latest?.wonLevels ?? []);
       } finally {
         store.close();
@@ -135,6 +145,7 @@ export function BattleApp() {
         setLast(status.receipt.result);
         setCoins(status.coins);
         setFieldBatteries(status.fieldBatteries);
+        setRewards(status.rewards);
         setWins(status.wonLevels);
         setSaveState('saved');
       } finally {
@@ -200,6 +211,37 @@ export function BattleApp() {
     }
   }
 
+  async function drawPrize() {
+    if (gearPending.current) return;
+    gearPending.current = true;
+    setDrawing(true);
+    drawRequest.current ??= {
+      id: crypto.randomUUID(),
+      roll: Math.floor((crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) * 10_000 / 0x1_0000_0000),
+    };
+    try {
+      const store = await openResultStore();
+      try {
+        const { id, roll } = drawRequest.current;
+        const status = await store.draw(id, roll);
+        setCoins(status.inventory.coins);
+        setFieldBatteries(status.inventory.fieldBatteries);
+        setRewards(status.rewards);
+        setRewardNotice(status.outcome === 'no-tokens' ? 'Te quedaste sin fichas.'
+          : status.duplicate ? `Eevee duplicado · ${duplicateCoins} monedas`
+          : `Premio: ${kantoPrizes.find(({ prize }) => prize === status.prize)?.label}`);
+        drawRequest.current = null;
+      } finally {
+        store.close();
+      }
+    } catch {
+      setRewardNotice('No se pudo confirmar el sorteo. Podés reintentar.');
+    } finally {
+      gearPending.current = false;
+      setDrawing(false);
+    }
+  }
+
   async function start() {
     if (savePending.current || gearPending.current || portrait || !canPlay(mission, wins)) return;
     setStartError('');
@@ -207,7 +249,7 @@ export function BattleApp() {
     const attemptId = crypto.randomUUID();
     const useBattery = !state && equippedBattery && !level.supplyEnergy;
     const attemptLevel = useBattery ? { ...level, supplyEnergy: fieldBattery.energy } : level;
-    const next = createMissionBattle(attemptLevel, attemptId, seed, wins, striker);
+    const next = createMissionBattle(attemptLevel, attemptId, seed, wins, striker, rewards.eevee);
     if (useBattery) {
       gearPending.current = true;
       setEquipping(true);
@@ -311,6 +353,7 @@ export function BattleApp() {
 
   if (!state) return <FieldBriefing portrait={portrait} start={() => void start()} last={last}
     shop={{ coins, fieldBatteries, buying, notice: shopNotice, onPurchase: () => void buyBattery() }}
+    rewards={{ ...rewards, drawing, notice: rewardNotice, onDraw: () => void drawPrize() }}
     equipping={equipping} equippedBattery={equippedBattery} onEquip={setEquippedBattery} startError={startError}
     mission={mission} wins={wins} squad={squad}
     onStriker={(value) => { if (!gearPending.current) setStriker(value); }}
@@ -350,7 +393,8 @@ export function BattleApp() {
       </div>
       <div className="approaches" aria-hidden="true">
         {state.gates.map((_, lane) => {
-          const incoming = lane === warningLane || level.waves.some(({ announceAt, spawns }) => announceAt <= state.tick
+          const incoming = lane === warningLane || state.enemies.some((enemy) => enemy.lane === lane && enemy.escapesAt !== undefined)
+            || level.waves.some(({ announceAt, spawns }) => announceAt <= state.tick
             && spawns.some((spawn) => spawn.lane === lane && spawn.at > state.tick && spawn.at <= state.tick + 60));
           return <span className={incoming ? 'incoming' : ''} key={lane}>{incoming ? '!' : '‹'}</span>;
         })}

@@ -7,7 +7,8 @@
       "evolution": { "id": "attacker-2", "cost": 55, "minAge": 400 }
     },
     "tank": { "hp": 240, "cost": 45, "cooldown": 160 },
-    "pikachu": { "hp": 45, "cost": 65, "cooldown": 100, "attack": { "damage": 9, "every": 13, "range": 2700 } }
+    "pikachu": { "hp": 45, "cost": 65, "cooldown": 100, "attack": { "damage": 9, "every": 13, "range": 2700 } },
+    "eevee": { "hp": 68, "cost": 55, "cooldown": 80, "attack": { "damage": 10, "every": 19, "range": 3200 } }
   },
   "evolutions": {
     "attacker-2": { "hp": 84, "attack": { "damage": 20, "every": 24, "range": 4400 } }
@@ -17,6 +18,9 @@
     "runner": { "hp": 35, "speed": 46, "attack": { "damage": 8, "every": 14 } },
     "guard": { "hp": 120, "speed": 18, "attack": { "damage": 12, "every": 24 } },
     "saboteur": { "hp": 48, "speed": 33, "attack": { "damage": 12, "every": 12 } },
+    "messenger": { "hp": 35, "speed": 29, "attack": { "damage": 5, "every": 30 } },
+    "courier": { "hp": 70, "speed": 18, "attack": { "damage": 4, "every": 30 } },
+    "interferer": { "hp": 52, "speed": 24, "attack": { "damage": 8, "every": 18 } },
     "relay-boss": {
       "hp": 300, "speed": 16, "attack": { "damage": 15, "every": 22 },
       "patrol": { "lanes": [2, 1, 2, 3], "every": 100, "shieldTicks": 40 }

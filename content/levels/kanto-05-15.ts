@@ -13,6 +13,8 @@ interface MissionRecipe {
   briefing: string;
   hint: string;
   blocked?: readonly (readonly [lane: number, column: number])[];
+  encounter?: readonly [second: number, lane: number, enemy: 'messenger' | 'courier' | 'interferer'];
+  firstWinTokens?: number;
   waves: readonly Wave[];
 }
 
@@ -43,6 +45,7 @@ const segment: readonly MissionRecipe[] = [
   },
   {
     title: 'Cruce nocturno', theme: 'relay', energy: 230, coins: 145,
+    encounter: [38, 4, 'messenger'], firstWinTokens: 1,
     briefing: 'Rocket avanza de noche y cambia el ritmo entre incursiones rápidas y grupos lentos.',
     hint: 'Los avisos de la derecha te indican qué carril se activa antes.',
     blocked: [[1, 6], [2, 4], [4, 4], [5, 6]],
@@ -65,6 +68,7 @@ const segment: readonly MissionRecipe[] = [
   },
   {
     title: 'Canal de carga', theme: 'bridge', energy: 250, coins: 155,
+    encounter: [42, 3, 'courier'],
     briefing: 'Un convoy cruza el canal. El primer corredor distrae mientras la carga blindada entra por el puente.',
     hint: 'Cuidá el centro, pero reservá energía para el flanco que se anuncia después.',
     blocked: river,
@@ -98,6 +102,7 @@ const segment: readonly MissionRecipe[] = [
   },
   {
     title: 'Señales falsas', theme: 'relay', energy: 245, coins: 170,
+    encounter: [40, 2, 'interferer'],
     briefing: 'Las incursiones por turnos intentan arrastrar todos tus recursos a un solo carril. La última señal ya no viene sola.',
     hint: 'Atendé el carril anunciado y guardá energía para responder a dos amenazas juntas.',
     blocked: [[2, 4], [3, 6], [4, 4]],
@@ -153,6 +158,11 @@ export const lateKanto = segment.map((mission, index) => {
     initialEnergy: mission.energy,
     passiveEnergy: { amount: 15, every: 100 },
     rewardCoins: mission.coins,
+    ...(mission.firstWinTokens === undefined ? {} : { firstWinTokens: mission.firstWinTokens }),
+    ...(mission.encounter ? { encounter: {
+      at: mission.encounter[0] * TICKS_PER_SECOND, lane: mission.encounter[1] - 1,
+      enemy: mission.encounter[2], chance: 800, duration: 180,
+    } } : {}),
     blockedCells: (mission.blocked ?? []).map(([lane, col]) => ({ lane: lane - 1, col: col - 1 })),
     waves: mission.waves.map(([announcement, ...arrivals]) => ({
       announceAt: announcement * TICKS_PER_SECOND,

@@ -66,6 +66,8 @@ export interface Level {
   initialEnergy: number;
   passiveEnergy: Rate;
   rewardCoins: number;
+  firstWinTokens?: number;
+  encounter?: Spawn & { chance: number; duration: number };
   supplyEnergy?: number;
   blockedCells?: readonly { lane: number; col: number }[];
   waves: readonly Wave[];
@@ -91,6 +93,7 @@ export interface Enemy {
   hp: number;
   nextStrike: number;
   deployedAt: number;
+  escapesAt?: number;
   shielded?: boolean;
   nextLane?: number;
   movesAt?: number;
@@ -116,6 +119,8 @@ export interface BattleResult {
   outcome: 'victory' | 'defeat';
   tick: number;
   firstWinCoins: number;
+  firstWinTokens?: number;
+  encounterTokens?: number;
 }
 
 export type BattleEvent = { id: string } & (
@@ -124,6 +129,8 @@ export type BattleEvent = { id: string } & (
   | { type: 'wave'; index: number; lanes: readonly number[] }
   | { type: 'supply'; energy: number }
   | { type: 'patrol'; lane: number }
+  | { type: 'encounter'; lane: number; enemy: string }
+  | { type: 'encounter-defeated' | 'encounter-escaped' }
   | { type: 'hit'; sourceId: number; targetId: number; damage: number }
   | { type: 'gate'; lane: number; blocked: number }
   | { type: 'ended'; result: BattleResult }

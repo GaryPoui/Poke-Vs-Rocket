@@ -62,3 +62,10 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - El build precarga solo el código, las cuatro portadas y los recursos de Kanto incluidos en esta versión. Las actualizaciones cambian la caché de recursos y conservan IndexedDB.
 - Chromium verificó recarga sin red, inicio de Phaser y guardado del resultado sin conexión. Se corrigió la diferencia de cabeceras entre la descarga previa y las peticiones del módulo y su hoja de estilos.
 - [Especificación](specs/008-kanto-offline/spec.md) · [Pruebas](tests/offline/kanto.spec.ts).
+
+## 2026-12-03 · Encuentros especiales y fichas
+
+- Cruce nocturno, Canal de carga y Señales falsas tienen operativos opcionales con 8% de aparición por intento. Huye sin gastar compuertas y da una ficha si lo derrotás. La primera victoria del Cruce aporta una ficha de introducción.
+- El sorteo gratuito muestra 70% de probabilidad de monedas, 23% de batería y 7% de Eevee. El décimo sorteo garantiza Eevee tras nueve sin obtenerlo. El duplicado se convierte en 90 monedas. Completar Kanto también desbloquea a Eevee.
+- Se verificaron las 10.000 posiciones del sorteo, una muestra de 10.000 semillas de encuentros, fuga sin pérdida de compuerta, premio guardado, selección de Eevee y canje simultáneo entre pestañas. El recorrido completo sigue siendo ganable sin usar fichas.
+- [Especificación](specs/009-kanto-rewards/spec.md) · [Validación de navegador](tests/e2e/field-rewards.spec.ts).
