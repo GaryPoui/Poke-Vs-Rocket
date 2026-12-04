@@ -116,3 +116,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Se añadió sonido opcional para oleadas, compuertas, operativos, reserva, evolución y resultado. El ajuste del briefing y la pausa persiste en el navegador. Los avisos visuales se mantienen disponibles.
 - El movimiento reducido usa efectos localizados. Chromium verificó el silencio inicial, la recarga de la preferencia y el silencio tras desactivar el audio en pausa. También pasaron compilación, motor, navegador y offline.
 - [Diseño de audio](docs/AUDIO_DESIGN.md) · [Memoria](memories/012-senales-de-combate.md).
+
+## 2026-12-03 · Bulbasaur, Ivysaur y Venusaur
+
+- La línea completa se puede evolucionar durante el combate. Venusaur requiere 95 de energía y 22 segundos como Ivysaur. El HUD muestra la espera y la Pokédex presenta las etapas.
+- Se verificaron las dos etapas por toque, el reinicio de la línea, la conservación de vida, el rechazo de saltos y ciclos, y la ruta de quince niveles con las estrategias existentes.
+- [Sistema de evolución](docs/EVOLUTION_SYSTEM.md) · [Memoria](memories/013-linea-bulbasaur.md).

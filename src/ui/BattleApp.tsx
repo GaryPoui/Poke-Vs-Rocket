@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import catalog from '../../content/first-battle.json' with { type: 'json' };
 import { createMissionBattle } from '../game/core/first-battle.ts';
+import { lookup } from '../game/core/content.ts';
+import { defenderStage, evolutionWait } from '../game/core/evolution.ts';
 import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
-import { activeSquad, roster } from '../game/core/kanto-roster.ts';
+import { activeSquad, evolvedSpecies, roster } from '../game/core/kanto-roster.ts';
 import type { FieldRole, Striker } from '../game/core/kanto-roster.ts';
 import { fieldBattery } from '../game/core/oak-shop.ts';
 import { duplicateCoins, kantoPrizes } from '../game/core/field-rewards.ts';
@@ -316,8 +318,9 @@ export function BattleApp() {
 
   const running = Boolean(state && !state.result && !paused && !portrait && sceneStatus === 'ready');
   const unit = state?.units.find(({ id }) => id === unitId);
-  const evolution = unit?.archetypeId === 'attacker' && unit.stageId === 'attacker'
-    ? catalog.defenders.attacker.evolution : null;
+  const evolution = unit && defenderStage(catalog, unit)?.evolution;
+  const evolutionTarget = evolution && lookup(evolvedSpecies, evolution.id);
+  const evolutionSeconds = unit && evolution && state ? Math.ceil(evolutionWait(unit, evolution, state.tick) / TICKS_PER_SECOND) : 0;
   const wave = state ? level.waves[state.wave] : undefined;
   const seconds = wave && state ? Math.ceil((wave.announceAt - state.tick) / TICKS_PER_SECOND) : null;
   const openGates = state?.gates.filter(Boolean).length ?? 0;
@@ -421,7 +424,7 @@ export function BattleApp() {
           const lane = Math.floor(index / level.columns);
           const col = index % level.columns;
           const occupant = state?.units.find((candidate) => candidate.lane === lane && candidate.col === col);
-          const species = occupant?.stageId === 'attacker-2' ? 'Ivysaur' : occupant ? roster[occupant.archetypeId as FieldRole]?.name : undefined;
+          const species = occupant && (lookup(evolvedSpecies, occupant.stageId) ?? lookup(roster, occupant.archetypeId)?.name);
           const blocked = level.blockedCells?.some((tile) => tile.lane === lane && tile.col === col);
           return <button key={index} type="button" data-lane={lane} data-column={col}
             aria-label={`Carril ${lane + 1}, casilla ${col + 1}${occupant ? ' ocupada' : blocked ? ` ${blockedLabel}` : ''}`}
@@ -464,8 +467,11 @@ export function BattleApp() {
         {state.supplyEnergy > 0 && !removal && <button className="resupply" type="button" onClick={() => queue({ type: 'supply' })}>
           Reserva +{state.supplyEnergy}
         </button>}
-        {unit && evolution && !removal && <button type="button" onClick={() => queue({ type: 'evolve', unitId: unit.id, routeId: evolution.id })}>
-          Evolucionar a Ivysaur · {evolution.cost}
+        {unit && evolution && evolutionTarget && !removal && <button className="evolve-action" type="button"
+          onClick={() => queue({ type: 'evolve', unitId: unit.id, routeId: evolution.id })}>
+          Evolucionar a {evolutionTarget} · {evolution.cost}
+          {evolutionSeconds > 0 && <small>{evolutionSeconds} s</small>}
+          {evolutionWait(unit, evolution, state.tick) > 0 && <small>{Math.ceil(evolutionWait(unit, evolution, state.tick) / TICKS_PER_SECOND)} s de espera</small>}
         </button>}
         {unit && <button type="button" onClick={() => setRemoval(!removal)}>{removal ? 'Cancelar' : 'Retirar'}</button>}
         {unit && removal && <button type="button" onClick={() => { queue({ type: 'remove', unitId: unit.id }); setUnitId(null); setRemoval(false); }}>Confirmar retirada</button>}

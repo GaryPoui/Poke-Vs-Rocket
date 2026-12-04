@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { BattleResult } from '../game/core/types.ts';
 import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
-import { canField, roster } from '../game/core/kanto-roster.ts';
+import { canField, evolvedSpecies, roster } from '../game/core/kanto-roster.ts';
 import type { FieldPokemon, Striker } from '../game/core/kanto-roster.ts';
 import { spriteCanvas } from '../game/rendering/sprites.ts';
 import type { Sprite } from '../game/rendering/sprites.ts';
@@ -187,7 +187,7 @@ export function FieldBriefing({
               <strong>N.º {pokemon.dex} · {pokemon.name}</strong>
               <TypeBadges types={pokemon.types} />
               <p>{available || !('unlock' in pokemon) ? pokemon.description : pokemon.unlock}</p>
-              {pokemon.id === 'attacker' && <small>Evolución en batalla: Ivysaur</small>}
+              {pokemon.id === 'attacker' && <small>Evoluciones en combate · {Object.values(evolvedSpecies).join(' → ')}</small>}
             </div>
             {active ? <span className="dex-active">En equipo</span> : null}
             {available && !active && pokemon.role === 'Atacante'

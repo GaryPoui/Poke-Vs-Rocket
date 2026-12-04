@@ -4,7 +4,7 @@ Caterpie, Bulbasaur y Squirtle son el equipo inicial. Pikachu se desbloquea en e
 
 | Línea | Nº base | Referencia | Rol adaptado | Adquisición planificada |
 | --- | ---: | --- | --- | --- |
-| Bulbasaur | 001 | Planta/Veneno | Distancia. Evolución temprana habilitada en combate | Inicial |
+| Bulbasaur | 001 | Planta/Veneno | Distancia. Puede evolucionar a Ivysaur y Venusaur en combate | Inicial |
 | Squirtle | 007 | Agua | Tanque de bloqueo, con control corto en etapas avanzadas | Inicial |
 | Caterpie | 010 | Bicho | Apoyo de energía y evolución hacia control | Inicial |
 | Pikachu | 025 | Eléctrico | Impactos rápidos y respuesta contra armaduras específicas | Victoria en Kanto 02 |
@@ -13,7 +13,7 @@ Caterpie, Bulbasaur y Squirtle son el equipo inicial. Pikachu se desbloquea en e
 | Lapras | 131 | Agua/Hielo | Especialista acuático y control de avance | Victoria en Kanto 06 |
 | Mewtwo | 150 | Psíquico | Control costoso con límite de una unidad | Desafío desbloqueado luego de Kanto 15 |
 
-Los Pokémon del equipo se representan mediante fichas de campo provisionales propias. Bulbasaur evoluciona a Ivysaur en la misma casilla. Venusaur y las líneas adicionales se habilitarán al implementar sus reglas y validar su arte. En Eevee, una piedra consumible abre una ruta para esa partida. Un instrumento permanente de investigación puede habilitar una ruta reutilizable, sujeta a energía y condicionantes. Los objetos y estadísticas de estas reglas se versionan aparte de los datos de referencia.
+Los Pokémon del equipo se representan mediante fichas de campo provisionales propias. Bulbasaur evoluciona a Ivysaur y Venusaur en la misma casilla. Se planifican las demás líneas y las piedras para ramificar a Eevee. Un instrumento permanente de investigación puede habilitar una ruta reutilizable, sujeta a energía y condicionantes. Los objetos y estadísticas de estas reglas se versionan aparte de los datos de referencia. [Sistema de evolución](EVOLUTION_SYSTEM.md).
 
 Referencias de nombre, número y tipo. [Caterpie](https://www.pokemon.com/br/pokedex/caterpie) · [Bulbasaur](https://www.pokemon.com/br/pokedex/0001) · [Squirtle](https://www.pokemon.com/uk/pokedex/squirtle) · [Pikachu](https://www.pokemon.com/uk/pokedex/pikachu) · [Zapdos](https://www.pokemon.com/es/pokedex/zapdos).
 

@@ -29,6 +29,18 @@ function validateStage(stage: DefenderStage, id: string): void {
   if (stage.income) validateRate(stage.income, id);
 }
 
+function validateEvolution(id: string, stage: DefenderStage, stages: Catalog['evolutions']): void {
+  const seen = new Set([id]);
+  for (let route = stage.evolution; route;) {
+    integer(route.cost, `${id} evolution cost`);
+    integer(route.minAge, `${id} evolution wait`);
+    const target = lookup(stages, route.id);
+    if (!target || seen.has(route.id)) throw new Error(`Invalid evolution for ${id}`);
+    seen.add(route.id);
+    route = target.evolution;
+  }
+}
+
 export function validateLevel(level: Level, catalog: Catalog): void {
   integer(level.version, 'content version');
   integer(level.lanes, 'lane count', 1, 12);
@@ -49,15 +61,12 @@ export function validateLevel(level: Level, catalog: Catalog): void {
     integer(spec.cost, `${id} cost`);
     integer(spec.cooldown, `${id} cooldown`);
     if (spec.maxActive !== undefined) integer(spec.maxActive, `${id} maximum active units`, 1);
-    if (spec.evolution) {
-      integer(spec.evolution.cost, `${id} evolution cost`);
-      integer(spec.evolution.minAge, `${id} evolution wait`);
-      if (spec.evolution.id === id || !lookup(catalog.evolutions, spec.evolution.id)) {
-        throw new Error(`Invalid evolution for ${id}`);
-      }
-    }
+    validateEvolution(id, spec, catalog.evolutions);
   }
-  for (const [id, spec] of Object.entries(catalog.evolutions)) validateStage(spec, id);
+  for (const [id, spec] of Object.entries(catalog.evolutions)) {
+    validateStage(spec, id);
+    validateEvolution(id, spec, catalog.evolutions);
+  }
   for (const [id, spec] of Object.entries(catalog.enemies)) {
     integer(spec.hp, `${id} HP`);
     integer(spec.speed, `${id} speed`);

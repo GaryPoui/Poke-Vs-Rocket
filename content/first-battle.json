@@ -12,7 +12,11 @@
     "zapdos": { "hp": 58, "cost": 110, "cooldown": 180, "maxActive": 1, "attack": { "damage": 30, "every": 42, "range": 5400 } }
   },
   "evolutions": {
-    "attacker-2": { "hp": 84, "attack": { "damage": 20, "every": 24, "range": 4400 } }
+    "attacker-2": {
+      "hp": 84, "attack": { "damage": 20, "every": 24, "range": 4400 },
+      "evolution": { "id": "attacker-3", "cost": 95, "minAge": 440 }
+    },
+    "attacker-3": { "hp": 118, "attack": { "damage": 32, "every": 32, "range": 5000 } }
   },
   "enemies": {
     "scout": { "hp": 60, "speed": 25, "attack": { "damage": 9, "every": 20 } },

@@ -14,3 +14,4 @@
 - Estación de campo ilustrada, ruta por terreno, Pokédex por número y tipo, HUD renovado y nuevo emblema instalable.
 - Portadas WebP, paletas de combate y obstáculos propios para el puente, el vivero y el repetidor. Elegir una misión vuelve a su briefing.
 - Sonido opcional y movimiento reducido para avisos de combate.
+- Evolución en dos pasos de Bulbasaur hasta Venusaur, con tiempo y costo por etapa.

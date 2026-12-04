@@ -247,6 +247,39 @@ test('evolution rejects early commands and preserves position and HP percentage 
   assert.equal(battle.snapshot().energy, 25);
 });
 
+test('Venusaur requires the Ivysaur stage, its own timer and the configured energy cost', () => {
+  const mission = level([{ announceAt: 2000, spawns: [{ at: 2020, lane: 0, enemy: 'scout' }] }], {
+    initialEnergy: 250, passiveEnergy: { every: 2000, amount: 1 },
+  });
+  const battle = createMissionBattle(mission, 'three-stages', 0);
+  const evolve = (tick, seq, routeId) => ({ type: 'evolve', tick, seq, unitId: 1, routeId });
+  battle.step([deploy(1, 0, 0)]);
+  assert.equal(battle.step([evolve(2, 1, 'attacker-3')])[0].reason, 'no-evolution');
+  for (let tick = 3; tick <= 400; tick += 1) battle.step();
+  assert.equal(battle.step([evolve(401, 2, 'attacker-2')])[0].type, 'evolved');
+  assert.equal(battle.step([evolve(402, 3, 'attacker-3')])[0].reason, 'too-early');
+  assert.equal(battle.snapshot().energy, 135);
+  for (let tick = 403; tick <= 840; tick += 1) battle.step();
+  assert.equal(battle.step([evolve(841, 4, 'attacker-3')])[0].type, 'evolved');
+  const state = battle.snapshot();
+  assert.equal(state.energy, 40);
+  assert.equal(state.units[0].stageId, 'attacker-3');
+  assert.equal(state.units[0].col, 0);
+  assert.equal(state.units[0].hp, 118);
+  const restarted = createMissionBattle(mission, 'fresh-stages', 0);
+  restarted.step([deploy(1, 0, 0)]);
+  assert.equal(restarted.snapshot().units[0].stageId, 'attacker');
+});
+
+test('an evolution catalog rejects cycles and missing stages', () => {
+  const setup = level([{ announceAt: 20, spawns: [{ at: 21, lane: 0, enemy: 'scout' }] }]);
+  const invalid = structuredClone(catalog);
+  invalid.evolutions['attacker-2'].evolution = { id: 'missing', cost: 5, minAge: 2 };
+  assert.throws(() => new Battle(setup, invalid, 'missing-stage', 0), /Invalid evolution/);
+  invalid.evolutions['attacker-2'].evolution.id = 'attacker-2';
+  assert.throws(() => new Battle(setup, invalid, 'cycle-stage', 0), /Invalid evolution/);
+});
+
 test('passive and generator income pay on their configured ticks', () => {
   const wave = { announceAt: 20, spawns: [{ at: 30, lane: 0, enemy: 'scout' }] };
   const setup = level([wave], { passiveEnergy: { every: 3, amount: 2 } });

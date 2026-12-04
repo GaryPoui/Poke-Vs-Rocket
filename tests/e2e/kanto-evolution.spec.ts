@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test';
+
+test('the player can evolve Bulbasaur twice and see the final stage on its cell', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  await page.evaluate(async () => {
+    const path = '/src/persistence/result-store.ts';
+    const { openResultStore } = await import(path);
+    const store = await openResultStore();
+    try {
+      for (const id of ['01', '02', '03', '04']) {
+        await store.save({
+          attemptId: `evolution-${id}`, levelId: `kanto-${id}`, contentVersion: 1,
+          outcome: 'victory', tick: 2000, firstWinCoins: 1,
+        });
+      }
+    } finally {
+      store.close();
+    }
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Pokédex' }).tap();
+  await expect(page.getByText('Evoluciones en combate · Ivysaur → Venusaur')).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar' }).tap();
+  await page.getByRole('button', { name: /Ruta de grava/ }).tap();
+  await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
+  await page.getByRole('button', { name: /Atacante/ }).tap();
+  await page.getByRole('button', { name: 'Carril 3, casilla 4' }).tap();
+  const unit = page.getByRole('button', { name: 'Carril 3, casilla 4 ocupada' });
+  await expect(unit).toHaveAttribute('title', 'Bulbasaur');
+  await page.getByRole('button', { name: /Squirtle/ }).tap();
+  await page.getByRole('button', { name: 'Carril 3, casilla 7' }).tap();
+  await page.getByRole('button', { name: /Caterpie/ }).tap();
+  await page.getByRole('button', { name: 'Carril 5, casilla 1' }).tap();
+  await unit.tap();
+  const evolve = page.getByRole('button', { name: /Evolucionar a Ivysaur/ });
+  await expect(evolve).toContainText(/\d+ s/);
+  await page.clock.runFor(21_000);
+  await evolve.tap();
+  await expect(unit).toHaveAttribute('title', 'Ivysaur');
+  await page.getByRole('button', { name: /Squirtle/ }).tap();
+  await page.getByRole('button', { name: 'Carril 4, casilla 7' }).tap();
+  await unit.tap();
+  const evolveAgain = page.getByRole('button', { name: /Evolucionar a Venusaur/ });
+  await expect(evolveAgain).toContainText(/\d+ s/);
+  await page.clock.runFor(23_000);
+  await evolveAgain.tap();
+  await expect(unit).toHaveAttribute('title', 'Venusaur');
+  await expect(page.getByRole('status')).toHaveText('Evolución completada.');
+});

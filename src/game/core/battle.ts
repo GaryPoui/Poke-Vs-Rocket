@@ -1,5 +1,5 @@
 import { lookup, validateLevel } from './content.ts';
-import { evolveUnit } from './evolution.ts';
+import { defenderStage, evolutionWait, evolveUnit } from './evolution.ts';
 import { encounterRoll } from './field-rewards.ts';
 import { CELL_WIDTH } from './types.ts';
 import type {
@@ -148,26 +148,24 @@ export class Battle {
   }
 
   #stage(unit: Unit): DefenderStage {
-    const stage = unit.stageId === unit.archetypeId
-      ? lookup(this.#catalog.defenders, unit.archetypeId)
-      : lookup(this.#catalog.evolutions, unit.stageId);
+    const stage = defenderStage(this.#catalog, unit);
     if (!stage) throw new Error(`Missing stage ${unit.stageId}`);
     return stage;
   }
 
   #evolve(unit: Unit, routeId: string): RejectReason | undefined {
-    const archetype = lookup(this.#catalog.defenders, unit.archetypeId);
-    const route = archetype?.evolution;
+    const current = this.#stage(unit);
+    const route = current.evolution;
     const next = lookup(this.#catalog.evolutions, routeId);
-    if (!archetype || !route || !next || route.id !== routeId || unit.stageId !== unit.archetypeId) {
+    if (!route || !next || route.id !== routeId) {
       return 'no-evolution';
     }
-    if (this.#tick - unit.joinedAt < route.minAge) return 'too-early';
+    if (evolutionWait(unit, route, this.#tick)) return 'too-early';
     if (this.#energy < route.cost) return 'insufficient-energy';
 
     this.#energy -= route.cost;
-    evolveUnit(unit, archetype, next, routeId);
-    if (!archetype.income && next.income) unit.nextIncome = this.#tick + next.income.every;
+    evolveUnit(unit, current, next, routeId, this.#tick);
+    if (!current.income && next.income) unit.nextIncome = this.#tick + next.income.every;
     this.#emit({ type: 'evolved', unitId: unit.id });
   }
 

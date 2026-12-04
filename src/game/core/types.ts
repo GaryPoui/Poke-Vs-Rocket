@@ -19,6 +19,7 @@ export interface DefenderStage {
   hp: number;
   attack?: RangedStrike;
   income?: Rate;
+  evolution?: EvolutionRoute;
 }
 
 export interface EvolutionRoute {
@@ -31,7 +32,6 @@ export interface DefenderArchetype extends DefenderStage {
   cost: number;
   cooldown: number;
   maxActive?: number;
-  evolution?: EvolutionRoute;
 }
 
 export interface EnemyArchetype {
@@ -82,6 +82,7 @@ export interface Unit {
   col: number;
   hp: number;
   joinedAt: number;
+  evolvedAt?: number;
   nextStrike: number;
   nextIncome: number;
 }

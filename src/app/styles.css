@@ -403,6 +403,10 @@ h1, h2, p { margin: 0; }
 .roles button[data-cooling="true"] { border-left-color: #71806b; }
 .unit-actions { flex-wrap: wrap; justify-content: end; gap: .25rem; }
 .unit-actions button { font-size: .81rem; padding-inline: .5rem; }
+.unit-actions .evolve-action { background: #344d30; border-color: #94ac72; }
+.evolve-action small { color: #d7e4b6; line-height: 1.1; }
+.unit-actions .evolve-action { border-color: #8bb471; color: #e7f3cf; }
+.evolve-action small { line-height: 1; }
 .controls > p { color: #d3dfbf; margin-top: .3rem; font-size: .85rem; min-height: 1.3rem; }
 
 .result { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; background: #10211caa; }
