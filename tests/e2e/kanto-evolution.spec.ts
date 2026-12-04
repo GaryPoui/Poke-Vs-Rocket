@@ -33,12 +33,17 @@ test('the player can evolve Bulbasaur twice and see the final stage on its cell'
   await page.getByRole('button', { name: /Caterpie/ }).tap();
   await page.getByRole('button', { name: 'Carril 5, casilla 1' }).tap();
   await unit.tap();
+  await expect(page.getByRole('status')).toHaveText('Bulbasaur · 56/56 PS · Alcance 4 casillas');
+  const range = page.locator('.range-guide');
+  await expect(range).toHaveAttribute('aria-hidden', 'true');
+  const firstRange = await range.evaluate((element) => element.getBoundingClientRect().width);
   const evolve = page.getByRole('button', { name: /Evolucionar a Ivysaur/ });
   await expect(evolve).toContainText(/\d+ s/);
   await page.clock.runFor(21_000);
   await evolve.tap();
   await expect(unit).toHaveAttribute('title', 'Ivysaur');
   await page.getByRole('button', { name: /Squirtle/ }).tap();
+  await expect(range).toHaveCount(0);
   await page.getByRole('button', { name: 'Carril 4, casilla 7' }).tap();
   await unit.tap();
   const evolveAgain = page.getByRole('button', { name: /Evolucionar a Venusaur/ });
@@ -46,5 +51,8 @@ test('the player can evolve Bulbasaur twice and see the final stage on its cell'
   await page.clock.runFor(23_000);
   await evolveAgain.tap();
   await expect(unit).toHaveAttribute('title', 'Venusaur');
+  expect(await range.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(firstRange);
   await expect(page.getByRole('status')).toHaveText('Evolución completada.');
+  await page.getByRole('button', { name: 'Pausa' }).tap();
+  await expect(range).toHaveCount(0);
 });

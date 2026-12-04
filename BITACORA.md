@@ -122,3 +122,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - La línea completa se puede evolucionar durante el combate. Venusaur requiere 95 de energía y 22 segundos como Ivysaur. El HUD muestra la espera y la Pokédex presenta las etapas.
 - Se verificaron las dos etapas por toque, el reinicio de la línea, la conservación de vida, el rechazo de saltos y ciclos, y la ruta de quince niveles con las estrategias existentes.
 - [Sistema de evolución](docs/EVOLUTION_SYSTEM.md) · [Memoria](memories/013-linea-bulbasaur.md).
+
+## 2026-12-03 · Inspección táctica
+
+- Tocar un Pokémon desplegado muestra su especie, PS y alcance. La guía usa el alcance real, cambia con las evoluciones y deja libre la interacción con las casillas.
+- Chromium comprobó que el alcance se amplía en Venusaur y que la indicación se oculta al pausar o cambiar de carta. Pasaron también simulación, compilación y offline.
+- [Especificación](specs/016-tactical-range/spec.md) · [Memoria](memories/014-inspeccion-tactica.md).

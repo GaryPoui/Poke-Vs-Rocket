@@ -11,8 +11,8 @@ import type { FieldRole, Striker } from '../game/core/kanto-roster.ts';
 import { fieldBattery } from '../game/core/oak-shop.ts';
 import { duplicateCoins, kantoPrizes } from '../game/core/field-rewards.ts';
 import type { RewardsSummary } from '../game/core/field-rewards.ts';
-import { TICKS_PER_SECOND } from '../game/core/types.ts';
-import type { Action, BattleEvent, BattleResult, BattleSnapshot, Command, RejectReason } from '../game/core/types.ts';
+import { CELL_WIDTH, TICKS_PER_SECOND } from '../game/core/types.ts';
+import type { Action, BattleEvent, BattleResult, BattleSnapshot, Command, RejectReason, Unit } from '../game/core/types.ts';
 import { collectFeedback } from '../game/rendering/field-feedback.ts';
 import type { Feedback } from '../game/rendering/field-feedback.ts';
 import { openResultStore } from '../persistence/result-store.ts';
@@ -56,6 +56,11 @@ function message(events: readonly BattleEvent[]): string | undefined {
 }
 
 const orientation = '(orientation: portrait)';
+const rangeFormat = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
+
+function speciesName(unit: Unit) {
+  return lookup(evolvedSpecies, unit.stageId) ?? lookup(roster, unit.archetypeId)?.name;
+}
 
 export function BattleApp() {
   const { audio, sound, toggleSound, unlock } = useBattleAudio();
@@ -318,7 +323,9 @@ export function BattleApp() {
 
   const running = Boolean(state && !state.result && !paused && !portrait && sceneStatus === 'ready');
   const unit = state?.units.find(({ id }) => id === unitId);
-  const evolution = unit && defenderStage(catalog, unit)?.evolution;
+  const selectedStage = unit && defenderStage(catalog, unit);
+  const evolution = selectedStage?.evolution;
+  const range = selectedStage?.attack?.range;
   const evolutionTarget = evolution && lookup(evolvedSpecies, evolution.id);
   const evolutionSeconds = unit && evolution && state ? Math.ceil(evolutionWait(unit, evolution, state.tick) / TICKS_PER_SECOND) : 0;
   const wave = state ? level.waves[state.wave] : undefined;
@@ -338,6 +345,11 @@ export function BattleApp() {
     if (occupant) {
       setUnitId(occupant.id);
       setSelection(null);
+      const stage = defenderStage(catalog, occupant);
+      if (stage) {
+        const reach = stage.attack ? ` · Alcance ${rangeFormat.format(stage.attack.range / CELL_WIDTH)} casillas` : '';
+        setNotice(`${speciesName(occupant) ?? 'Defensor'} · ${occupant.hp}/${stage.hp} PS${reach}`);
+      }
     } else if (role) {
       queue({ type: 'deploy', lane, col, archetypeId: role });
     } else {
@@ -420,11 +432,16 @@ export function BattleApp() {
         })}
       </div>
       <div className="cells" aria-label="Casillas del tablero">
+        {running && unit && range !== undefined && <span aria-hidden="true" className="range-guide" style={{
+          insetInlineStart: `${(unit.col + 0.5) / level.columns * 100}%`,
+          top: `${(unit.lane + 0.5) / level.lanes * 100}%`,
+          width: `${Math.min(range / CELL_WIDTH, level.columns - unit.col - 0.5) / level.columns * 100}%`,
+        }} />}
         {Array.from({ length: level.lanes * level.columns }, (_, index) => {
           const lane = Math.floor(index / level.columns);
           const col = index % level.columns;
           const occupant = state?.units.find((candidate) => candidate.lane === lane && candidate.col === col);
-          const species = occupant && (lookup(evolvedSpecies, occupant.stageId) ?? lookup(roster, occupant.archetypeId)?.name);
+          const species = occupant && speciesName(occupant);
           const blocked = level.blockedCells?.some((tile) => tile.lane === lane && tile.col === col);
           return <button key={index} type="button" data-lane={lane} data-column={col}
             aria-label={`Carril ${lane + 1}, casilla ${col + 1}${occupant ? ' ocupada' : blocked ? ` ${blockedLabel}` : ''}`}
