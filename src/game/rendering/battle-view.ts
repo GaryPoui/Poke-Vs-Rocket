@@ -107,6 +107,7 @@ export function mountBattleView(
   return new Phaser.Game({
     type: Phaser.CANVAS, parent, width: FIELD_WIDTH, height: FIELD_HEIGHT, scene: Field,
     pixelArt: true, banner: false, autoFocus: false,
+    audio: { noAudio: true },
     input: { mouse: false, touch: false, keyboard: false },
   });
 }

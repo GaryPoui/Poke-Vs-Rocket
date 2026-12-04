@@ -146,3 +146,4 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 
 - El control de sonido se muestra cuando el navegador ofrece Web Audio. La versión WebKit del entorno abrió el combate y mostró los avisos visuales sin esa capacidad.
 - La prueba de eventos y notas se ejecuta contra el sintetizador de forma aislada. Playwright comprueba consentimiento, recarga, pausa y experiencia sin Web Audio sin avanzar un combate completo con el reloj simulado. [Memoria](memories/012-senales-de-combate.md).
+- Una reproducción local mostró que Phaser también inicializaba audio al abrir el campo. El renderizador usa su modo sin audio y el sintetizador gestiona el único contexto de audio del combate. La prueba de preferencias verifica el control por teclado y usa un contexto simulado.

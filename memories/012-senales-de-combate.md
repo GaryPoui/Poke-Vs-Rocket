@@ -7,3 +7,5 @@ Se verificaron el sonido apagado, el guardado de la preferencia después de reca
 [Especificación](../specs/014-battle-cues/spec.md) · [Diseño de audio](../docs/AUDIO_DESIGN.md).
 
 El pase de compatibilidad ocultó el ajuste en la compilación WebKit local sin Web Audio. Se separó la comprobación de notas y prioridad en Vitest de la comprobación de consentimiento, persistencia y pausa en Playwright. La suite de navegador evita avanzar el reloj simulado de una partida para comprobar el audio.
+
+El caso de preferencias permitió reproducir una dependencia del audio de Phaser al abrir el campo. Se desactivó el audio de Phaser para que el sintetizador gestione el contexto. La prueba Playwright usa un contexto simulado y verifica el control por teclado. La comprobación pública con Chromium detectó tres notas programadas en un contexto nativo activo. WebKit emulado comprobó la Pokédex, el alcance y la salida de misión con Web Audio inhabilitado.
