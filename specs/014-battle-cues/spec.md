@@ -8,3 +8,5 @@ Como jugador, quiero reconocer eventos importantes del combate y poder ajustar e
 - NFR-001 La simulación sólo emite sus eventos normales. El audio no bloquea controles, red ni guardado.
 
 Aceptar con partida silenciosa por defecto, activación y apagado, recarga y señales producidas tras una oleada.
+
+Si el navegador carece de Web Audio, se mantienen las señales visuales y se oculta el control de sonido.

@@ -63,7 +63,7 @@ function speciesName(unit: Unit) {
 }
 
 export function BattleApp() {
-  const { audio, sound, toggleSound, unlock } = useBattleAudio();
+  const { audio, sound, soundAvailable, toggleSound, unlock } = useBattleAudio();
   const canvas = useRef<HTMLDivElement>(null);
   const battle = useRef<ReturnType<typeof createMissionBattle> | null>(null);
   const live = useRef<BattleSnapshot | null>(null);
@@ -388,7 +388,7 @@ export function BattleApp() {
     rewards={{ ...rewards, drawing, notice: rewardNotice, onDraw: () => void drawPrize() }}
     equipping={equipping} equippedBattery={equippedBattery} onEquip={setEquippedBattery} startError={startError}
     onRestore={refreshProfile}
-    sound={sound} onSound={toggleSound}
+    sound={sound} onSound={soundAvailable ? toggleSound : undefined}
     mission={mission} wins={wins} squad={squad}
     onStriker={(value) => { if (!gearPending.current) setStriker(value); }}
     select={(value) => { if (!gearPending.current) setMission(value); }} />;
@@ -461,7 +461,7 @@ export function BattleApp() {
 
     {!state.result && <footer className="controls">
       {paused && <div className="pause-tools">
-        <button className="sound-toggle" type="button" aria-pressed={sound} onClick={toggleSound}>Sonido</button>
+        {soundAvailable && <button className="sound-toggle" type="button" aria-pressed={sound} onClick={toggleSound}>Sonido</button>}
         <button type="button" onClick={() => exitDialog.current?.showModal()}>Salir de la misión</button>
       </div>}
       <div className="controls-line">

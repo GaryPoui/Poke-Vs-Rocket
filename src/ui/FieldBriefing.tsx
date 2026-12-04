@@ -38,7 +38,7 @@ interface BriefingProps {
   onRestore: () => Promise<void>;
   startError: string;
   sound: boolean;
-  onSound: () => void;
+  onSound: (() => void) | undefined;
   mission: Mission;
   wins: readonly string[];
   squad: readonly FieldPokemon[];
@@ -109,7 +109,7 @@ export function FieldBriefing({
               <span aria-hidden="true">▶</span> Jugar como invitado
             </button>
             <span className="mission-detail">{mission.level.waves.length} oleadas <span aria-hidden="true">·</span> {mission.duration}</span>
-            <button className="sound-toggle" type="button" aria-pressed={sound} onClick={onSound}>Sonido</button>
+            {onSound && <button className="sound-toggle" type="button" aria-pressed={sound} onClick={onSound}>Sonido</button>}
           </div>
           {portrait && <p className="rotate-hint" role="status">Girá el dispositivo para empezar.</p>}
           {shop.fieldBatteries > 0 && !mission.level.supplyEnergy && <label className="equipment-choice">

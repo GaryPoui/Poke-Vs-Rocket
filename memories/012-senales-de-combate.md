@@ -5,3 +5,5 @@ Se añadió un bus de Web Audio que produce motivos propios de oleadas, compuert
 Se verificaron el sonido apagado, el guardado de la preferencia después de recargar, las tres notas de la primera oleada y el silencio desde la pausa. Pasaron el análisis TypeScript, las 21 verificaciones de motor y contenido, los 15 casos de Chromium y la recarga offline. Los sprites de las especies siguen pendientes de entrega autorizada.
 
 [Especificación](../specs/014-battle-cues/spec.md) · [Diseño de audio](../docs/AUDIO_DESIGN.md).
+
+El pase de compatibilidad ocultó el ajuste en la compilación WebKit local sin Web Audio. Se separó la comprobación de notas y prioridad en Vitest de la comprobación de consentimiento, persistencia y pausa en Playwright. La suite de navegador evita avanzar el reloj simulado de una partida para comprobar el audio.

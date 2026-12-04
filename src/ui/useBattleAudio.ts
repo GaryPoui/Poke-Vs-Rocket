@@ -24,5 +24,5 @@ export function useBattleAudio() {
 
   useEffect(() => () => audio.current?.close(), []);
 
-  return { audio, sound, toggleSound, unlock };
+  return { audio, sound, soundAvailable: typeof window.AudioContext === 'function', toggleSound, unlock };
 }

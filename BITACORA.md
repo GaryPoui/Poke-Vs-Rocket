@@ -141,3 +141,8 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - El motor comprobó adquisición, costo, duración y bloqueo por blindaje. Chromium verificó la selección desde una partida guardada y el despliegue. El catálogo cuenta con siete unidades base y la progresión sigue usando las mismas marcas de victoria.
 - Se aisló la prueba de notas de combate del dispositivo de audio de CI después de un timeout en Linux. La comprobación abarca activación, recarga, la primera oleada y silencio desde pausa.
 - [Especificación](specs/018-kanto-lapras/spec.md) · [Memoria](memories/016-lapras.md).
+
+### Compatibilidad de audio
+
+- El control de sonido se muestra cuando el navegador ofrece Web Audio. La versión WebKit del entorno abrió el combate y mostró los avisos visuales sin esa capacidad.
+- La prueba de eventos y notas se ejecuta contra el sintetizador de forma aislada. Playwright comprueba consentimiento, recarga, pausa y experiencia sin Web Audio sin avanzar un combate completo con el reloj simulado. [Memoria](memories/012-senales-de-combate.md).

@@ -1,6 +1,6 @@
 # Audio de Kanto
 
-El sonido se activa desde el briefing o durante la pausa. La elección se guarda en el navegador. Los motivos son breves y las advertencias también se muestran en texto o en el tablero. Las partidas empiezan en silencio en un perfil nuevo.
+El sonido se activa desde el briefing o durante la pausa en navegadores con Web Audio. La elección se guarda en el navegador. Los motivos son breves y las advertencias también se muestran en texto o en el tablero. Las partidas empiezan en silencio en un perfil nuevo.
 
 | Señal | Función |
 | --- | --- |
