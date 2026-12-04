@@ -179,3 +179,8 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Las siete especies jugables y sus cuatro evoluciones muestran los sprites oficiales en la Pokédex, el equipo y el tablero. Diez son de Rojo Fuego y Verde Hoja. Lapras usa la animación oficial de Blanco y Negro.
 - El registro acredita a Nintendo / Game Freak, enlaza los archivos de Pokémon Database y documenta el permiso confirmado por el responsable del proyecto.
 - Pasaron TypeScript, 26 verificaciones de motor y preproducción, 21 casos de navegador y una prueba offline que abre los once retratos. Revisé el tablero y la Pokédex a 640 × 320. [Especificación](specs/023-official-kanto-sprites/spec.md) · [Memoria](memories/021-sprites-oficiales-kanto.md).
+
+## 2026-12-04 · Actualización con pestañas abiertas
+
+- El service worker activa la edición actual cuando termina la descarga. La portada se revalida con conexión y se abre desde caché cuando no hay red. La actualización deja abierta la partida en curso.
+- Reproduje la edición en espera en Chromium y verifiqué la corrección con dos pestañas, un recurso de la edición anterior, el sprite de Bulbasaur y una victoria guardada. Pasaron los dos escenarios offline. [Especificación](specs/024-pwa-refresh/spec.md) · [Memoria](memories/022-actualizacion-kanto.md).

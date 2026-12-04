@@ -24,3 +24,4 @@
 | 2026-12-04 | Lapras de cuerpo completo e integración de sprites | [019-sprite-lapras](memories/019-sprite-lapras.md) |
 | 2026-12-04 | Animación de Lapras y revisión del resto del equipo | [020-lapras-animacion](memories/020-lapras-animacion.md) |
 | 2026-12-04 | Sprites oficiales del equipo de Kanto | [021-sprites-oficiales-kanto](memories/021-sprites-oficiales-kanto.md) |
+| 2026-12-04 | Actualización de Kanto en pestañas abiertas | [022-actualizacion-kanto](memories/022-actualizacion-kanto.md) |
