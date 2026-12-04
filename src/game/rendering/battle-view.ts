@@ -5,6 +5,7 @@ import type { BattleSnapshot } from '../core/types.ts';
 import { FIELD_WIDTH, FIELD_HEIGHT, GRID_LEFT, GRID_WIDTH, fieldCanvas } from './field-art.ts';
 import { point } from './field-feedback.ts';
 import type { Feedback } from './field-feedback.ts';
+import { getPokemonArtwork, pokemonArt } from './pokemon-art.ts';
 import { sprites, spriteCanvas } from './sprites.ts';
 import type { Sprite } from './sprites.ts';
 
@@ -25,6 +26,17 @@ export function mountBattleView(
     #actors = new Map<number, Phaser.GameObjects.Image>();
     #effects?: Phaser.GameObjects.Graphics;
     #last?: BattleSnapshot | null;
+
+    preload() {
+      for (const [stage, art] of Object.entries(pokemonArt)) {
+        if (!art) continue;
+        const key = `pokemon-${stage}`;
+        if (art.frame) this.load.spritesheet(key, art.url, {
+          frameWidth: art.frame.width, frameHeight: art.frame.height,
+        });
+        else this.load.image(key, art.url);
+      }
+    }
 
     create() {
       this.textures.addCanvas('field', fieldCanvas(mission));
@@ -52,19 +64,26 @@ export function mountBattleView(
       for (const entity of [...state.units, ...state.enemies]) {
         const defender = 'stageId' in entity;
         const id = defender ? entity.stageId : entity.archetypeId;
-        const sprite = encounterSprite[id] ?? id;
+        const marker = encounterSprite[id] ?? id;
+        const artwork = `pokemon-${id}`;
+        const frame = defender ? getPokemonArtwork(id)?.frame?.index : undefined;
+        const hasArtwork = defender && this.textures.exists(artwork)
+          && (frame === undefined || this.textures.get(artwork).has(String(frame)));
+        const sprite = hasArtwork ? artwork : marker;
+        const imageFrame = hasArtwork ? frame : undefined;
         const { x, y } = point(entity, level);
         visible.add(entity.id);
         let image = this.#actors.get(entity.id);
         if (!image) {
-          image = this.add.image(x, y, sprite).setDepth(1);
+          image = this.add.image(x, y, sprite, imageFrame).setDepth(1);
           this.#actors.set(entity.id, image);
         }
-        if (image.texture.key !== sprite) image.setTexture(sprite);
+        if (image.texture.key !== sprite) image.setTexture(sprite, imageFrame);
         const boss = !defender && entity.movesAt !== undefined;
-        const scale = boss || (defender && sprite.endsWith('-3')) ? 3.2
-          : defender && sprite.endsWith('-2') ? 3 : 2.6;
-        image.setPosition(x, y - 2).setScale(scale);
+        const scale = boss || (defender && id.endsWith('-3')) ? 3.2
+          : defender && id.endsWith('-2') ? 3 : 2.6;
+        const textureScale = sprite === artwork ? 17 / Math.max(image.width, image.height) : 1;
+        image.setPosition(x, y - 2).setScale(scale * textureScale);
         if (boss && entity.shielded) {
           g.lineStyle(2, 0xb2e8eb, 0.85).strokeRoundedRect(x - 24, y - 24, 48, 42, 6);
         }

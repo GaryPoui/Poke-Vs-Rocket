@@ -16,6 +16,7 @@ test('Kanto can start, play and save a result after losing connectivity', async 
   expect(covers).toHaveLength(4);
   expect(covers.every(({ available }) => available)).toBe(true);
   await page.getByRole('button', { name: 'Pokédex' }).tap();
+  await expect(page.locator('.dex-entries > li[data-unit="lapras"] img')).toHaveJSProperty('naturalWidth', 48);
   const icons = page.locator('.dex-entries > li > .dex-portrait img');
   await expect(icons).toHaveCount(7);
   await expect.poll(() => icons.evaluateAll((images) => images.every((image) =>

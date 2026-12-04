@@ -8,6 +8,7 @@ import { lookup } from '../game/core/content.ts';
 import { CELL_WIDTH, TICKS_PER_SECOND } from '../game/core/types.ts';
 import type { Catalog, DefenderArchetype } from '../game/core/types.ts';
 import catalog from '../../content/first-battle.json' with { type: 'json' };
+import { getPokemonArtwork } from '../game/rendering/pokemon-art.ts';
 import { spriteCanvas } from '../game/rendering/sprites.ts';
 import type { Sprite } from '../game/rendering/sprites.ts';
 import { OakShop } from './OakShop.tsx';
@@ -23,8 +24,40 @@ const dexNumber = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
 type DexFilter = 'all' | 'available' | 'pending';
 
 export function Portrait({ sprite }: { sprite: Sprite }) {
-  const source = useMemo(() => spriteCanvas(sprite).toDataURL(), [sprite]);
-  return <img className="portrait" src={source} alt="" draggable={false} width={42} height={39} />;
+  const artwork = getPokemonArtwork(sprite);
+  const [failedUrl, setFailedUrl] = useState<string>();
+  const [frameSource, setFrameSource] = useState<{ sprite: Sprite; data: string }>();
+  const marker = useMemo(() => spriteCanvas(sprite).toDataURL(), [sprite]);
+  useEffect(() => {
+    if (!artwork?.frame) return;
+    const { width, height, index } = artwork.frame;
+    const sheet = new Image();
+    sheet.onload = () => {
+      const columns = Math.floor(sheet.naturalWidth / width);
+      const x = index % columns * width;
+      const y = Math.floor(index / columns) * height;
+      if (!columns || y + height > sheet.naturalHeight) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d')?.drawImage(sheet, x, y, width, height, 0, 0, width, height);
+      setFrameSource({ sprite, data: canvas.toDataURL() });
+    };
+    sheet.src = artwork.url;
+    return () => { sheet.onload = null; };
+  }, [artwork, sprite]);
+  const source = artwork?.frame ? (frameSource?.sprite === sprite ? frameSource.data : marker)
+    : artwork && artwork.url !== failedUrl ? artwork.url : marker;
+  return <img className="portrait" src={source} alt="" draggable={false} width={42} height={39}
+    onError={artwork && source === artwork.url ? () => setFailedUrl(artwork.url) : undefined} />;
+}
+
+function ArtworkCredit({ sprite }: { sprite: Sprite }) {
+  const art = getPokemonArtwork(sprite);
+  return art ? <small className="artwork-credit">
+    Arte de <a href={art.source}>{art.credit ?? art.author}</a>
+    {art.license && <> · <a href={art.license}>Licencia</a></>}
+  </small> : null;
 }
 
 function TypeBadges({ types }: { types: string }) {
@@ -65,7 +98,8 @@ function EvolutionGuide({ pokemon }: { pokemon: FieldPokemon }) {
       {Array.from(stages, ([stage, { cost, wait, hp }]) =>
         <li key={stage}>
           <Portrait sprite={stage} />
-          <span><strong>{evolvedSpecies[stage]}</strong><small>{cost} de energía · {wait} s en la etapa anterior · {hp} PS</small></span>
+          <span><strong>{evolvedSpecies[stage]}</strong><small>{cost} de energía · {wait} s en la etapa anterior · {hp} PS</small>
+            <ArtworkCredit sprite={stage} /></span>
         </li>
       )}
     </ol>
@@ -241,6 +275,7 @@ export function FieldBriefing({
               <strong>N.º {pokemon.dex} · {pokemon.name}</strong>
               <TypeBadges types={pokemon.types} />
               <p>{available || !('unlock' in pokemon) ? pokemon.description : pokemon.unlock}</p>
+              <ArtworkCredit sprite={pokemon.id} />
               {available && <FieldStats spec={catalog.defenders[pokemon.id]} />}
               {available && <EvolutionGuide pokemon={pokemon} />}
             </div>

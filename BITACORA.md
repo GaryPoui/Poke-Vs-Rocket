@@ -160,3 +160,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Squirtle puede llegar a Wartortle y Blastoise en batalla. Wartortle refuerza la posición y Blastoise suma un ataque de corto alcance. Las etapas conservan la proporción de PS, la casilla y el desbloqueo de la línea inicial.
 - Incorporé dos emblemas geométricos. La guía de la Pokédex lee las rutas del catálogo y el HUD muestra un solo contador de evolución.
 - Pasaron TypeScript, 26 verificaciones de motor y preproducción, 20 casos de Chromium y el escenario sin conexión. La prueba táctil de la primera misión comprobó las dos evoluciones y la indicación de alcance final. [Spec](specs/020-squirtle-evolutions/spec.md) · [Memoria](memories/018-evoluciones-squirtle.md).
+
+## 2026-12-04 · Primer sprite de cuerpo completo
+
+- Integré el Lapras alternativo de SpectrumStars. Su fotograma de perfil se muestra en la Pokédex, el equipo y el tablero, con su crédito y licencia en la Pokédex.
+- Revisé WikiDex, Bulbagarden, Smogon y SpriteCollab para distinguir las hojas oficiales de los aportes comunitarios con permiso individual. SpriteCollab documenta la licencia CC BY-NC 4.0 de esta hoja.
+- El sprite queda empaquetado para funcionar offline. Una prueba de respuesta 404 verificó que el juego puede continuar con el emblema si faltan los píxeles del recurso. [Spec](specs/021-pokemon-art-pipeline/spec.md) · [Memoria](memories/019-sprite-lapras.md).

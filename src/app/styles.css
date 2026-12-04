@@ -259,6 +259,7 @@ h1, h2, p { margin: 0; }
 .dex-entries > li > :last-child:is(button, .dex-active) { grid-column: 2; justify-self: start; }
 .dex-entries > li > button { color: #fff5db; background: #345944; font-size: .78rem; }
 .species-dex p, .species-dex small { color: #45574c; }
+.artwork-credit a { color: #285949; text-decoration-thickness: 1px; }
 .species-dex .dex-active { color: #376237; font-weight: 800; }
 .dex-portrait {
   display: grid;

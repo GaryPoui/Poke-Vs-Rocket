@@ -29,7 +29,10 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
   const lapras = page.locator('.dex-entries > li[data-unit="lapras"]');
   await expect(lapras.locator('.dex-stats')).toContainText('Energía80');
   await expect(lapras.locator('.dex-stats')).toContainText('Alcance4 casillas');
-  const portrait = await lapras.locator('img').getAttribute('src');
+  const dexPortrait = lapras.locator('img');
+  await expect(dexPortrait).toHaveJSProperty('naturalWidth', 48);
+  await expect(lapras.getByRole('link', { name: 'SpectrumStars' })).toBeVisible();
+  const portrait = await dexPortrait.getAttribute('src');
   await page.getByRole('button', { name: 'Elegir a Lapras' }).tap();
   await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
   const card = page.getByRole('button', { name: /Lapras · Atacante · 80 de energía/ });
@@ -37,4 +40,27 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
   await card.tap();
   await page.getByRole('button', { name: 'Carril 3, casilla 5' }).tap();
   await expect(page.getByRole('button', { name: 'Carril 3, casilla 5 ocupada' })).toHaveAttribute('title', 'Lapras');
+  await expect.poll(() => page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+    const pixels = canvas.getContext('2d')!.getImageData(420, 100, 56, 50).data;
+    let count = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] === 115 && pixels[i + 1] === 197 && pixels[i + 2] === 246) count += 1;
+    }
+    return count;
+  })).toBeGreaterThan(25);
+});
+
+test('a missing Lapras sheet keeps its marker and leaves battle playable', async ({ page }) => {
+  const isSheet = (url: URL) => url.pathname.endsWith('/lapras-spectrumstars-idle.png');
+  await page.route(isSheet, (route) => route.request().resourceType() === 'script'
+    ? route.continue() : route.fulfill({ status: 404, body: '' }));
+  const failedImage = page.waitForResponse((response) => isSheet(new URL(response.url())) && response.status() === 404);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pokédex' }).tap();
+  await failedImage;
+  const lapras = page.locator('.dex-entries > li[data-unit="lapras"]');
+  await expect(lapras.locator('img')).toHaveJSProperty('naturalWidth', 14);
+  await page.getByRole('button', { name: 'Cerrar' }).tap();
+  await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
+  await expect(page.getByRole('button', { name: /Bulbasaur/ })).toBeEnabled();
 });
