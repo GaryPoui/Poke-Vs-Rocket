@@ -495,8 +495,7 @@ export function BattleApp() {
         {unit && evolution && evolutionTarget && !removal && <button className="evolve-action" type="button"
           onClick={() => queue({ type: 'evolve', unitId: unit.id, routeId: evolution.id })}>
           Evolucionar a {evolutionTarget} · {evolution.cost}
-          {evolutionSeconds > 0 && <small>{evolutionSeconds} s</small>}
-          {evolutionWait(unit, evolution, state.tick) > 0 && <small>{Math.ceil(evolutionWait(unit, evolution, state.tick) / TICKS_PER_SECOND)} s de espera</small>}
+          {evolutionSeconds > 0 && <small>{evolutionSeconds} s de espera</small>}
         </button>}
         {unit && <button type="button" onClick={() => setRemoval(!removal)}>{removal ? 'Cancelar' : 'Retirar'}</button>}
         {unit && removal && <button type="button" onClick={() => { queue({ type: 'remove', unitId: unit.id }); setUnitId(null); setRemoval(false); }}>Confirmar retirada</button>}

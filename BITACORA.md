@@ -154,3 +154,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - La Pokédex muestra PS, costo, recarga, alcance y generación según el catálogo de combate. Tiene filtro de disponibilidad y una guía desplegable con el costo y la espera de cada evolución.
 - Pasaron TypeScript, 25 verificaciones de motor y preproducción, 19 casos de Chromium y la prueba offline con los siete retratos. Revisé la guía también en WebKit con un iPhone emulado y corregí el contraste del selector. Queda pendiente el lote de sprites de personajes con su permiso de publicación.
 - [Especificación](specs/019-kanto-pokedex-field-guide/spec.md) · [Memoria](memories/017-guia-de-campo.md).
+
+## 2026-12-04 · Evoluciones de Squirtle
+
+- Squirtle puede llegar a Wartortle y Blastoise en batalla. Wartortle refuerza la posición y Blastoise suma un ataque de corto alcance. Las etapas conservan la proporción de PS, la casilla y el desbloqueo de la línea inicial.
+- Incorporé dos emblemas geométricos. La guía de la Pokédex lee las rutas del catálogo y el HUD muestra un solo contador de evolución.
+- Pasaron TypeScript, 26 verificaciones de motor y preproducción, 20 casos de Chromium y el escenario sin conexión. La prueba táctil de la primera misión comprobó las dos evoluciones y la indicación de alcance final. [Spec](specs/020-squirtle-evolutions/spec.md) · [Memoria](memories/018-evoluciones-squirtle.md).

@@ -62,7 +62,8 @@ export function mountBattleView(
         }
         if (image.texture.key !== sprite) image.setTexture(sprite);
         const boss = !defender && entity.movesAt !== undefined;
-        const scale = boss || sprite === 'attacker-3' ? 3.2 : sprite === 'attacker-2' ? 3 : 2.6;
+        const scale = boss || (defender && sprite.endsWith('-3')) ? 3.2
+          : defender && sprite.endsWith('-2') ? 3 : 2.6;
         image.setPosition(x, y - 2).setScale(scale);
         if (boss && entity.shielded) {
           g.lineStyle(2, 0xb2e8eb, 0.85).strokeRoundedRect(x - 24, y - 24, 48, 42, 6);

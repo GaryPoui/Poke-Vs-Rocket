@@ -41,7 +41,10 @@ export type FieldRole = keyof typeof roster;
 export type FieldPokemon = typeof roster[FieldRole];
 export type Striker = Extract<FieldPokemon, { role: 'Atacante' }>['id'];
 
-export const evolvedSpecies = { 'attacker-2': 'Ivysaur', 'attacker-3': 'Venusaur' } as const;
+export const evolvedSpecies = {
+  'attacker-2': 'Ivysaur', 'attacker-3': 'Venusaur',
+  'tank-2': 'Wartortle', 'tank-3': 'Blastoise',
+} as const;
 
 export function isPikachuUnlocked(wins: readonly string[]): boolean {
   return wins.includes('kanto-02');

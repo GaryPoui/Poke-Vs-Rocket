@@ -16,6 +16,7 @@
 | kanto-relay-v2 | Repetidor de montaña, WebP de 1536 × 1024, 213 kB | Integrado | ImageGen para el proyecto, `src/assets/kanto-relay-v2.webp`. [Prompt](../memories/011-escenarios-kanto.md) |
 | field-equipment-v1 | Marcadores del Team Rocket de 14 × 13 con fondo transparente y terreno de 400 × 125 | Integrado | Arte propio integrado en `src/game/rendering/sprites.ts` y `field-art.ts`. |
 | kanto-field-emblems-v1 | Nueve emblemas de 14 × 13 con fondo transparente. Brote, botón floral, flor, caparazón, segmentos, rayo, cuello de pelaje, cristal de hielo y alas eléctricas | Integrado | Arte geométrico propio, dibujado como matrices de píxeles en `src/game/rendering/sprites.ts`. Uso, modificación y redistribución bajo la licencia del código. Sin archivos externos ni animación en el emblema. |
+| kanto-shell-emblems-v1 | Dos emblemas de 14 × 13 con fondo transparente. Caparazón con corrientes y caparazón con dos cañones | Integrado | Diseños geométricos propios para Wartortle y Blastoise en `src/game/rendering/sprites.ts`, bajo la licencia del código. |
 | field-badge-v2 | Icono de navegador y PWA de 192 y 512 px | Integrado | Emblema geométrico propio rasterizado. `public/pvr-192.png` y `public/pvr-512.png`. |
 | battle-audio-v1 | Motivos de eventos de batalla sintetizados | Integrado | Secuencias propias en `src/game/rendering/battle-audio.ts` bajo la licencia del repositorio. |
 

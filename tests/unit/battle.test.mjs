@@ -312,6 +312,41 @@ test('an evolution catalog rejects cycles and missing stages', () => {
   assert.throws(() => new Battle(setup, invalid, 'cycle-stage', 0), /Invalid evolution/);
 });
 
+test('Blastoise retains the blocking position and only strikes enemies within its lane and range', () => {
+  const mission = level([{ announceAt: 700, spawns: [
+    { at: 720, lane: 0, enemy: 'scout' },
+    { at: 720, lane: 1, enemy: 'scout' },
+  ] }], { lanes: 2, columns: 8, initialEnergy: 250, passiveEnergy: { every: 2000, amount: 1 } });
+  const battle = createMissionBattle(mission, 'tank-evolutions', 0);
+  const evolve = (tick, seq, routeId) => ({ type: 'evolve', tick, seq, unitId: 1, routeId });
+  const { events } = run(battle, [
+    deploy(1, 0, 4, 'tank', 0),
+    evolve(2, 1, 'tank-3'),
+    evolve(280, 2, 'tank-2'),
+    evolve(281, 3, 'tank-2'),
+    evolve(680, 4, 'tank-3'),
+    evolve(681, 5, 'tank-3'),
+  ], 775);
+  assert.deepEqual(events.filter(({ type }) => type === 'rejected').map(({ reason }) => reason),
+    ['no-evolution', 'too-early', 'too-early']);
+  assert.equal(events.some(({ type, sourceId }) => type === 'hit' && sourceId === 1), false);
+  assert.equal(battle.snapshot().enemies[0].x, 6600);
+  const firstHit = battle.step().find(({ type, sourceId }) => type === 'hit' && sourceId === 1);
+  assert.equal(firstHit.damage, 15);
+  const { events: laterEvents, snapshot } = run(battle, [], 74);
+  assert.equal(snapshot.units[0].stageId, 'tank-3');
+  assert.equal(snapshot.units[0].archetypeId, 'tank');
+  assert.equal(snapshot.units[0].col, 4);
+  assert.equal(snapshot.energy, 55);
+  const hits = laterEvents.filter(({ type, sourceId }) => type === 'hit' && sourceId === 1);
+  assert.deepEqual(hits.map(({ damage }) => damage), [15, 15]);
+  const inLane = snapshot.enemies.find(({ lane }) => lane === 0);
+  const otherLane = snapshot.enemies.find(({ lane }) => lane === 1);
+  assert.equal(inLane.hp, 15);
+  assert.equal(inLane.x, 5000);
+  assert.equal(otherLane.hp, 60);
+});
+
 test('passive and generator income pay on their configured ticks', () => {
   const wave = { announceAt: 20, spawns: [{ at: 30, lane: 0, enemy: 'scout' }] };
   const setup = level([wave], { passiveEnergy: { every: 3, amount: 2 } });

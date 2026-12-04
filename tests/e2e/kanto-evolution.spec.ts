@@ -20,7 +20,7 @@ test('the player can evolve Bulbasaur twice and see the final stage on its cell'
   });
   await page.reload();
   await page.getByRole('button', { name: 'Pokédex' }).tap();
-  await page.getByText('Evoluciones en combate', { exact: true }).press('Enter');
+  await page.getByText('Evoluciones de Bulbasaur', { exact: true }).press('Enter');
   const stages = page.getByRole('list', { name: 'Línea evolutiva de Bulbasaur' });
   await expect(stages.getByRole('listitem')).toHaveCount(3);
   await expect(stages.getByText(/55 de energía · 20 s/)).toBeVisible();
@@ -61,4 +61,32 @@ test('the player can evolve Bulbasaur twice and see the final stage on its cell'
   await expect(page.getByRole('status')).toHaveText('Evolución completada.');
   await page.getByRole('button', { name: 'Pausa' }).tap();
   await expect(range).toHaveCount(0);
+});
+
+test('the first Kanto mission allows Squirtle to become Wartortle and then Blastoise', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pokédex' }).tap();
+  await page.getByText('Evoluciones de Squirtle', { exact: true }).tap();
+  const stages = page.getByRole('list', { name: 'Línea evolutiva de Squirtle' });
+  await expect(stages.getByText(/55 de energía · 14 s.*310 PS/)).toBeVisible();
+  await expect(stages.getByText(/95 de energía · 20 s.*374 PS/)).toBeVisible();
+  const images = await stages.locator('img').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('src')));
+  expect(new Set(images).size).toBe(3);
+  await page.getByRole('button', { name: 'Cerrar' }).tap();
+  await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
+  await page.getByRole('button', { name: /Squirtle/ }).tap();
+  await page.getByRole('button', { name: 'Carril 2, casilla 4' }).tap();
+  const unit = page.getByRole('button', { name: 'Carril 2, casilla 4 ocupada' });
+  await unit.tap();
+  await expect(page.getByRole('status')).toHaveText('Squirtle · 240/240 PS');
+  await page.clock.runFor(15_000);
+  await page.getByRole('button', { name: /Evolucionar a Wartortle/ }).tap();
+  await expect(unit).toHaveAttribute('title', 'Wartortle');
+  await page.clock.runFor(21_000);
+  await page.getByRole('button', { name: /Evolucionar a Blastoise/ }).tap();
+  await expect(unit).toHaveAttribute('title', 'Blastoise');
+  await expect(page.locator('.range-guide')).toBeVisible();
+  await unit.tap();
+  await expect(page.getByRole('status')).toHaveText('Blastoise · 374/374 PS · Alcance 2,1 casillas');
 });

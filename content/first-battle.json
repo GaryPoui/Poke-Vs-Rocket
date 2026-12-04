@@ -6,7 +6,10 @@
       "attack": { "damage": 12, "every": 24, "range": 4000 },
       "evolution": { "id": "attacker-2", "cost": 55, "minAge": 400 }
     },
-    "tank": { "hp": 240, "cost": 45, "cooldown": 160 },
+    "tank": {
+      "hp": 240, "cost": 45, "cooldown": 160,
+      "evolution": { "id": "tank-2", "cost": 55, "minAge": 280 }
+    },
     "pikachu": { "hp": 45, "cost": 65, "cooldown": 100, "attack": { "damage": 9, "every": 13, "range": 2700 } },
     "eevee": { "hp": 68, "cost": 55, "cooldown": 80, "attack": { "damage": 10, "every": 19, "range": 3200 } },
     "lapras": { "hp": 74, "cost": 80, "cooldown": 140, "attack": { "damage": 14, "every": 32, "range": 4000, "chillTicks": 22 } },
@@ -17,7 +20,9 @@
       "hp": 84, "attack": { "damage": 20, "every": 24, "range": 4400 },
       "evolution": { "id": "attacker-3", "cost": 95, "minAge": 440 }
     },
-    "attacker-3": { "hp": 118, "attack": { "damage": 32, "every": 32, "range": 5000 } }
+    "attacker-3": { "hp": 118, "attack": { "damage": 32, "every": 32, "range": 5000 } },
+    "tank-2": { "hp": 310, "evolution": { "id": "tank-3", "cost": 95, "minAge": 400 } },
+    "tank-3": { "hp": 374, "attack": { "damage": 15, "every": 32, "range": 2100 } }
   },
   "enemies": {
     "scout": { "hp": 60, "speed": 25, "attack": { "damage": 9, "every": 20 } },

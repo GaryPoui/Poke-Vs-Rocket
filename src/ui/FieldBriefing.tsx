@@ -4,8 +4,9 @@ import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
 import { canField, evolvedSpecies, roster } from '../game/core/kanto-roster.ts';
 import type { FieldPokemon, Striker } from '../game/core/kanto-roster.ts';
+import { lookup } from '../game/core/content.ts';
 import { CELL_WIDTH, TICKS_PER_SECOND } from '../game/core/types.ts';
-import type { DefenderArchetype } from '../game/core/types.ts';
+import type { Catalog, DefenderArchetype } from '../game/core/types.ts';
 import catalog from '../../content/first-battle.json' with { type: 'json' };
 import { spriteCanvas } from '../game/rendering/sprites.ts';
 import type { Sprite } from '../game/rendering/sprites.ts';
@@ -45,20 +46,28 @@ function FieldStats({ spec }: { spec: DefenderArchetype }) {
   </dl>;
 }
 
-const evolutionRoutes = [catalog.defenders.attacker.evolution, catalog.evolutions['attacker-2'].evolution];
-
-function EvolutionGuide() {
+function EvolutionGuide({ pokemon }: { pokemon: FieldPokemon }) {
+  const definitions: Catalog = catalog;
+  const base = definitions.defenders[pokemon.id];
+  const stages = new Map<keyof typeof evolvedSpecies, { cost: number; wait: number; hp: number }>();
+  for (let step = base?.evolution; step;) {
+    const id = step.id as keyof typeof evolvedSpecies;
+    const next = lookup(definitions.evolutions, id);
+    if (!next || !Object.hasOwn(evolvedSpecies, id) || stages.has(id)) break;
+    stages.set(id, { cost: step.cost, wait: step.minAge / TICKS_PER_SECOND, hp: next.hp });
+    step = next.evolution;
+  }
+  if (stages.size === 0) return null;
   return <details className="dex-evolution">
-    <summary>Evoluciones en combate</summary>
-    <ol aria-label="Línea evolutiva de Bulbasaur">
-      <li><Portrait sprite="attacker" /><span><strong>Bulbasaur</strong><small>Etapa inicial</small></span></li>
-      {evolutionRoutes.map(({ id, cost, minAge }) => {
-        const stage = id as keyof typeof evolvedSpecies;
-        return <li key={stage}>
+    <summary>Evoluciones de {pokemon.name}</summary>
+    <ol aria-label={`Línea evolutiva de ${pokemon.name}`}>
+      <li><Portrait sprite={pokemon.id} /><span><strong>{pokemon.name}</strong><small>Etapa inicial</small></span></li>
+      {Array.from(stages, ([stage, { cost, wait, hp }]) =>
+        <li key={stage}>
           <Portrait sprite={stage} />
-          <span><strong>{evolvedSpecies[stage]}</strong><small>{cost} de energía · {minAge / TICKS_PER_SECOND} s en la etapa anterior</small></span>
-        </li>;
-      })}
+          <span><strong>{evolvedSpecies[stage]}</strong><small>{cost} de energía · {wait} s en la etapa anterior · {hp} PS</small></span>
+        </li>
+      )}
     </ol>
   </details>;
 }
@@ -233,7 +242,7 @@ export function FieldBriefing({
               <TypeBadges types={pokemon.types} />
               <p>{available || !('unlock' in pokemon) ? pokemon.description : pokemon.unlock}</p>
               {available && <FieldStats spec={catalog.defenders[pokemon.id]} />}
-              {pokemon.id === 'attacker' && <EvolutionGuide />}
+              {available && <EvolutionGuide pokemon={pokemon} />}
             </div>
             {active ? <span className="dex-active">En equipo</span> : null}
             {available && !active && pokemon.role === 'Atacante'
