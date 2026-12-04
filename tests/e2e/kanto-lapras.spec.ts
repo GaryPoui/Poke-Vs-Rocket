@@ -57,7 +57,10 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
   await page.clock.runFor(750);
   expect(await pixels()).toEqual(staticFrame);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect.poll(pixels).not.toEqual(staticFrame);
+  await expect.poll(async () => {
+    await page.clock.runFor(80);
+    return pixels();
+  }, { intervals: [100] }).not.toEqual(staticFrame);
 
   await page.getByRole('button', { name: 'Pausa' }).tap();
   await page.clock.runFor(50);
@@ -65,7 +68,10 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
   await page.clock.runFor(750);
   expect(await pixels()).toEqual(pausedFrame);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(pixels).toEqual(staticFrame);
+  await expect.poll(async () => {
+    await page.clock.runFor(50);
+    return pixels();
+  }).toEqual(staticFrame);
 });
 
 test('a missing Lapras sheet keeps its marker and leaves battle playable', async ({ page }) => {
