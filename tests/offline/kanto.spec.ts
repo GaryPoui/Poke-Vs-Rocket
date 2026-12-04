@@ -16,14 +16,18 @@ test('Kanto can start, play and save a result after losing connectivity', async 
   expect(covers).toHaveLength(4);
   expect(covers.every(({ available }) => available)).toBe(true);
   await page.getByRole('button', { name: 'Pokédex' }).tap();
-  await expect(page.locator('.dex-entries > li[data-unit="lapras"] img')).toHaveJSProperty('naturalWidth', 48);
-  const icons = page.locator('.dex-entries > li > .dex-portrait img');
-  await expect(icons).toHaveCount(7);
+  await page.getByText('Evoluciones de Bulbasaur', { exact: true }).tap();
+  await page.getByText('Evoluciones de Squirtle', { exact: true }).tap();
+  const icons = page.locator('.dex-entries > li > .dex-portrait img, .dex-evolution img');
+  await expect(icons).toHaveCount(13);
+  await expect(page.locator('.dex-entries > li[data-unit="lapras"] img')).toHaveJSProperty('naturalWidth', 68);
+  await expect(icons.first()).toHaveJSProperty('naturalWidth', 34);
   await expect.poll(() => icons.evaluateAll((images) => images.every((image) =>
     image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0))).toBe(true);
   const portraits = await icons.evaluateAll((images) => images.map((image) => (image as HTMLImageElement).src));
-  expect(new Set(portraits).size).toBe(7);
-  expect(portraits.every((source) => source.startsWith('data:image/png'))).toBe(true);
+  const unique = [...new Set(portraits)];
+  expect(unique.filter((source) => /-firered-leafgreen-[^/]+\.png$/.test(source))).toHaveLength(10);
+  expect(unique.filter((source) => source.startsWith('data:image/png'))).toHaveLength(1);
   await page.getByRole('button', { name: 'Cerrar', exact: true }).tap();
   await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
   await expect(page.getByRole('button', { name: /Bulbasaur/ })).toBeEnabled();

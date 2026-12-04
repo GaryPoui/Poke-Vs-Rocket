@@ -73,8 +73,7 @@ export function mountBattleView(
         let frame = art?.frame?.index;
         if (defender && art?.idle && !reducedMotion) {
           const age = state.tick - (entity.evolvedAt ?? entity.joinedAt);
-          const phase = age % art.idle.cycleTicks;
-          frame = art.idle.frames.find(({ endTick }) => phase < endTick)?.index ?? frame;
+          frame = art.idle[age % art.idle.length] ?? frame;
         }
         const hasArtwork = defender && this.textures.exists(artwork)
           && (frame === undefined || this.textures.get(artwork).has(String(frame)));
@@ -93,7 +92,7 @@ export function mountBattleView(
         const scale = boss || (defender && id.endsWith('-3')) ? 3.2
           : defender && id.endsWith('-2') ? 3 : 2.6;
         const textureScale = sprite === artwork ? 17 / Math.max(image.width, image.height) : 1;
-        image.setPosition(x, y - 2).setScale(scale * textureScale);
+        image.setPosition(x, y - 2).setScale(scale * textureScale).setFlipX(hasArtwork);
         if (boss && entity.shielded) {
           g.lineStyle(2, 0xb2e8eb, 0.85).strokeRoundedRect(x - 24, y - 24, 48, 42, 6);
         }

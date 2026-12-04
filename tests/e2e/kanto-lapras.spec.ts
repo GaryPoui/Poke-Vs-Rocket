@@ -32,8 +32,9 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
   await expect(lapras.locator('.dex-stats')).toContainText('Energía80');
   await expect(lapras.locator('.dex-stats')).toContainText('Alcance4 casillas');
   const dexPortrait = lapras.locator('img');
-  await expect(dexPortrait).toHaveJSProperty('naturalWidth', 48);
-  await expect(lapras.getByRole('link', { name: 'SpectrumStars' })).toBeVisible();
+  await expect(dexPortrait).toHaveJSProperty('naturalWidth', 68);
+  await expect(lapras.getByRole('link', { name: 'Nintendo / Game Freak' }))
+    .toHaveAttribute('href', 'https://pokemondb.net/sprites/lapras');
   const portrait = await dexPortrait.getAttribute('src');
   await page.getByRole('button', { name: 'Elegir a Lapras' }).tap();
   await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
@@ -46,7 +47,7 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
     const pixels = canvas.getContext('2d')!.getImageData(420, 100, 56, 50).data;
     let count = 0;
     for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i] === 115 && pixels[i + 1] === 197 && pixels[i + 2] === 246) count += 1;
+      if (pixels[i] === 58 && pixels[i + 1] === 123 && pixels[i + 2] === 165) count += 1;
     }
     return count;
   })).toBeGreaterThan(25);
@@ -75,7 +76,7 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
 });
 
 test('a missing Lapras sheet keeps its marker and leaves battle playable', async ({ page }) => {
-  const isSheet = (url: URL) => url.pathname.endsWith('/lapras-spectrumstars-idle.png');
+  const isSheet = (url: URL) => url.pathname.endsWith('/lapras-black-white.png');
   await page.route(isSheet, (route) => route.request().resourceType() === 'script'
     ? route.continue() : route.fulfill({ status: 404, body: '' }));
   const failedImage = page.waitForResponse((response) => isSheet(new URL(response.url())) && response.status() === 404);

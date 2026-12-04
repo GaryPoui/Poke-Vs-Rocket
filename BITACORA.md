@@ -173,3 +173,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Revisé los créditos de las otras diez formas jugables. Las hojas base de reposo identifican a CHUNSOFT con licencia sin especificar. La revisión de variantes queda en la memoria.
 - Pasaron TypeScript, 26 verificaciones de motor y preproducción, y el build con el PNG en el precache. Chromium verificó el despliegue táctil, la animación, la pausa, el movimiento reducido y el emblema si falla la hoja. También pasó el escenario offline. [Especificación](specs/022-lapras-idle-animation/spec.md) · [Memoria](memories/020-lapras-animacion.md).
 - En Linux, la comprobación del cambio de pose agotó el plazo de espera. La prueba ahora avanza el reloj simulado entre lecturas del tablero. [Primera ejecución en GitHub Actions](https://github.com/GaryPoui/Poke-Vs-Rocket/actions/runs/47389977681).
+
+## 2026-12-04 · Sprites oficiales de Kanto
+
+- Las siete especies jugables y sus cuatro evoluciones muestran los sprites oficiales en la Pokédex, el equipo y el tablero. Diez son de Rojo Fuego y Verde Hoja. Lapras usa la animación oficial de Blanco y Negro.
+- El registro acredita a Nintendo / Game Freak, enlaza los archivos de Pokémon Database y documenta el permiso confirmado por el responsable del proyecto.
+- Pasaron TypeScript, 26 verificaciones de motor y preproducción, 21 casos de navegador y una prueba offline que abre los once retratos. Revisé el tablero y la Pokédex a 640 × 320. [Especificación](specs/023-official-kanto-sprites/spec.md) · [Memoria](memories/021-sprites-oficiales-kanto.md).
