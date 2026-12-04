@@ -20,7 +20,13 @@ test('the player can evolve Bulbasaur twice and see the final stage on its cell'
   });
   await page.reload();
   await page.getByRole('button', { name: 'Pokédex' }).tap();
-  await expect(page.getByText('Evoluciones en combate · Ivysaur → Venusaur')).toBeVisible();
+  await page.getByText('Evoluciones en combate', { exact: true }).press('Enter');
+  const stages = page.getByRole('list', { name: 'Línea evolutiva de Bulbasaur' });
+  await expect(stages.getByRole('listitem')).toHaveCount(3);
+  await expect(stages.getByText(/55 de energía · 20 s/)).toBeVisible();
+  await expect(stages.getByText(/95 de energía · 22 s/)).toBeVisible();
+  const portraits = await stages.locator('img').evaluateAll((images) => images.map((img) => img.getAttribute('src')));
+  expect(new Set(portraits).size).toBe(3);
   await page.getByRole('button', { name: 'Cerrar' }).tap();
   await page.getByRole('button', { name: /Ruta de grava/ }).tap();
   await page.getByRole('button', { name: 'Jugar como invitado' }).tap();

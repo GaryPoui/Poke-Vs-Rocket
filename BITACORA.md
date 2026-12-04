@@ -147,3 +147,10 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - El control de sonido se muestra cuando el navegador ofrece Web Audio. La versión WebKit del entorno abrió el combate y mostró los avisos visuales sin esa capacidad.
 - La prueba de eventos y notas se ejecuta contra el sintetizador de forma aislada. Playwright comprueba consentimiento, recarga, pausa y experiencia sin Web Audio sin avanzar un combate completo con el reloj simulado. [Memoria](memories/012-senales-de-combate.md).
 - Una reproducción local mostró que Phaser también inicializaba audio al abrir el campo. El renderizador usa su modo sin audio y el sintetizador gestiona el único contexto de audio del combate. La prueba de preferencias verifica el control por teclado y usa un contexto simulado.
+
+## 2026-12-04 · Emblemas y guía de campo de Kanto
+
+- Dibujé nueve emblemas pixel art propios para las siete especies jugables y las etapas de Ivysaur y Venusaur. Comparten el mismo arte el briefing, la Pokédex, las cartas y el tablero.
+- La Pokédex muestra PS, costo, recarga, alcance y generación según el catálogo de combate. Tiene filtro de disponibilidad y una guía desplegable con el costo y la espera de cada evolución.
+- Pasaron TypeScript, 25 verificaciones de motor y preproducción, 19 casos de Chromium y la prueba offline con los siete retratos. Revisé la guía también en WebKit con un iPhone emulado y corregí el contraste del selector. Queda pendiente el lote de sprites de personajes con su permiso de publicación.
+- [Especificación](specs/019-kanto-pokedex-field-guide/spec.md) · [Memoria](memories/017-guia-de-campo.md).

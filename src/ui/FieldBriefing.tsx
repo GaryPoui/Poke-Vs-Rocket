@@ -4,6 +4,9 @@ import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
 import { canField, evolvedSpecies, roster } from '../game/core/kanto-roster.ts';
 import type { FieldPokemon, Striker } from '../game/core/kanto-roster.ts';
+import { CELL_WIDTH, TICKS_PER_SECOND } from '../game/core/types.ts';
+import type { DefenderArchetype } from '../game/core/types.ts';
+import catalog from '../../content/first-battle.json' with { type: 'json' };
 import { spriteCanvas } from '../game/rendering/sprites.ts';
 import type { Sprite } from '../game/rendering/sprites.ts';
 import { OakShop } from './OakShop.tsx';
@@ -14,6 +17,9 @@ import { canUseCloud } from '../cloud/capability.ts';
 
 const PlayerAccount = lazy(() => import('./PlayerAccount.tsx'));
 const dexEntries = Object.values(roster).sort((first, second) => Number(first.dex) - Number(second.dex));
+const dexNumber = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
+
+type DexFilter = 'all' | 'available' | 'pending';
 
 export function Portrait({ sprite }: { sprite: Sprite }) {
   const source = useMemo(() => spriteCanvas(sprite).toDataURL(), [sprite]);
@@ -24,6 +30,37 @@ function TypeBadges({ types }: { types: string }) {
   return <span className="type-badges">
     {types.split(' · ').map((type) => <span key={type} data-type={type}>{type}</span>)}
   </span>;
+}
+
+function FieldStats({ spec }: { spec: DefenderArchetype }) {
+  return <dl className="dex-stats">
+    <div><dt>PS</dt><dd>{spec.hp}</dd></div>
+    <div><dt>Energía</dt><dd>{spec.cost}</dd></div>
+    <div><dt>Recarga</dt><dd>{dexNumber.format(spec.cooldown / TICKS_PER_SECOND)} s</dd></div>
+    {spec.attack && <>
+      <div><dt>Daño</dt><dd>{spec.attack.damage}</dd></div>
+      <div><dt>Alcance</dt><dd>{dexNumber.format(spec.attack.range / CELL_WIDTH)} casillas</dd></div>
+    </>}
+    {spec.income && <div><dt>Genera</dt><dd>{spec.income.amount} cada {dexNumber.format(spec.income.every / TICKS_PER_SECOND)} s</dd></div>}
+  </dl>;
+}
+
+const evolutionRoutes = [catalog.defenders.attacker.evolution, catalog.evolutions['attacker-2'].evolution];
+
+function EvolutionGuide() {
+  return <details className="dex-evolution">
+    <summary>Evoluciones en combate</summary>
+    <ol aria-label="Línea evolutiva de Bulbasaur">
+      <li><Portrait sprite="attacker" /><span><strong>Bulbasaur</strong><small>Etapa inicial</small></span></li>
+      {evolutionRoutes.map(({ id, cost, minAge }) => {
+        const stage = id as keyof typeof evolvedSpecies;
+        return <li key={stage}>
+          <Portrait sprite={stage} />
+          <span><strong>{evolvedSpecies[stage]}</strong><small>{cost} de energía · {minAge / TICKS_PER_SECOND} s en la etapa anterior</small></span>
+        </li>;
+      })}
+    </ol>
+  </details>;
 }
 
 interface BriefingProps {
@@ -58,6 +95,7 @@ export function FieldBriefing({
   const collected = dexEntries.filter((pokemon) => canField(pokemon.id, wins, rewards.eevee)).length;
   const completed = missions.filter(({ level }) => wins.includes(level.id)).length;
   const [offline, setOffline] = useState(() => !navigator.onLine);
+  const [dexFilter, setDexFilter] = useState<DexFilter>('all');
   const [account, setAccount] = useState(false);
   const [offlineReady, setOfflineReady] = useState(() => Boolean(navigator.serviceWorker?.controller));
   useEffect(() => {
@@ -175,19 +213,27 @@ export function FieldBriefing({
         <p>{collected} de {dexEntries.length} Pokémon disponibles</p>
         <progress aria-label="Progreso de la Pokédex" value={collected} max={dexEntries.length} />
       </div>
-      <ul>
+      <label className="dex-filter">Mostrar
+        <select value={dexFilter} onChange={(event) => setDexFilter(event.target.value as DexFilter)}>
+          <option value="all">Todos</option>
+          <option value="available">Disponibles</option>
+          <option value="pending">Pendientes</option>
+        </select>
+      </label>
+      {dexFilter === 'pending' && collected === dexEntries.length && <p className="dex-empty" role="status">Ya tenés todos los Pokémon disponibles de Kanto.</p>}
+      <ul className="dex-entries">
         {dexEntries.map((pokemon) => {
           const available = canField(pokemon.id, wins, rewards.eevee);
+          if ((dexFilter === 'pending' && available) || (dexFilter === 'available' && !available)) return null;
           const active = squad.some(({ id }) => id === pokemon.id);
           return <li key={pokemon.id} data-unlocked={available} data-unit={pokemon.id}>
-            <div className="dex-portrait">
-              {available ? <Portrait sprite={pokemon.id} /> : <span aria-hidden="true">?</span>}
-            </div>
+            <div className="dex-portrait"><Portrait sprite={pokemon.id} /></div>
             <div>
               <strong>N.º {pokemon.dex} · {pokemon.name}</strong>
               <TypeBadges types={pokemon.types} />
               <p>{available || !('unlock' in pokemon) ? pokemon.description : pokemon.unlock}</p>
-              {pokemon.id === 'attacker' && <small>Evoluciones en combate · {Object.values(evolvedSpecies).join(' → ')}</small>}
+              {available && <FieldStats spec={catalog.defenders[pokemon.id]} />}
+              {pokemon.id === 'attacker' && <EvolutionGuide />}
             </div>
             {active ? <span className="dex-active">En equipo</span> : null}
             {available && !active && pokemon.role === 'Atacante'
