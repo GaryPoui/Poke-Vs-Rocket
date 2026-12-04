@@ -12,6 +12,7 @@ interface PokemonArtwork {
   credit?: string;
   license?: string;
   frame?: { width: number; height: number; index: number };
+  idle?: { cycleTicks: number; frames: readonly { index: number; endTick: number }[] };
 }
 
 // Import each approved local PNG/WebP explicitly. Unregistered files are not referenced by the app.
@@ -23,6 +24,16 @@ export const pokemonArt: Readonly<Partial<Record<PokemonStage, PokemonArtwork>>>
     license: 'https://creativecommons.org/licenses/by-nc/4.0/',
     redistribution: 'approved',
     frame: { width: 48, height: 56, index: 8 },
+    // The right-facing row starts at frame 8. Convert PMD frame durations to battle ticks.
+    idle: {
+      cycleTicks: 27,
+      frames: [
+        { index: 8, endTick: 13 },
+        { index: 9, endTick: 17 },
+        { index: 10, endTick: 23 },
+        { index: 11, endTick: 27 },
+      ],
+    },
   },
 };
 

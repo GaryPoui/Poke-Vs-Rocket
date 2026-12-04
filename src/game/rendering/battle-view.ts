@@ -26,6 +26,7 @@ export function mountBattleView(
     #actors = new Map<number, Phaser.GameObjects.Image>();
     #effects?: Phaser.GameObjects.Graphics;
     #last?: BattleSnapshot | null;
+    #lastReducedMotion?: boolean;
 
     preload() {
       for (const [stage, art] of Object.entries(pokemonArt)) {
@@ -51,12 +52,14 @@ export function mountBattleView(
     update() {
       const state = read();
       const g = this.#effects;
-      if (!g || state === this.#last) return;
+      const reducedMotion = motion.matches;
+      if (!g || (state === this.#last && reducedMotion === this.#lastReducedMotion)) return;
       if (this.#last && state?.attemptId !== this.#last.attemptId) {
         for (const image of this.#actors.values()) image.destroy();
         this.#actors.clear();
       }
       this.#last = state;
+      this.#lastReducedMotion = reducedMotion;
       g.clear();
       if (!state) return;
 
@@ -66,7 +69,13 @@ export function mountBattleView(
         const id = defender ? entity.stageId : entity.archetypeId;
         const marker = encounterSprite[id] ?? id;
         const artwork = `pokemon-${id}`;
-        const frame = defender ? getPokemonArtwork(id)?.frame?.index : undefined;
+        const art = defender ? getPokemonArtwork(id) : undefined;
+        let frame = art?.frame?.index;
+        if (defender && art?.idle && !reducedMotion) {
+          const age = state.tick - (entity.evolvedAt ?? entity.joinedAt);
+          const phase = age % art.idle.cycleTicks;
+          frame = art.idle.frames.find(({ endTick }) => phase < endTick)?.index ?? frame;
+        }
         const hasArtwork = defender && this.textures.exists(artwork)
           && (frame === undefined || this.textures.get(artwork).has(String(frame)));
         const sprite = hasArtwork ? artwork : marker;
@@ -79,6 +88,7 @@ export function mountBattleView(
           this.#actors.set(entity.id, image);
         }
         if (image.texture.key !== sprite) image.setTexture(sprite, imageFrame);
+        else if (imageFrame !== undefined && String(image.frame.name) !== String(imageFrame)) image.setFrame(imageFrame);
         const boss = !defender && entity.movesAt !== undefined;
         const scale = boss || (defender && id.endsWith('-3')) ? 3.2
           : defender && id.endsWith('-2') ? 3 : 2.6;
@@ -106,18 +116,18 @@ export function mountBattleView(
       }
       for (const effect of readFeedback()) {
         const age = state.tick - effect.tick;
-        if (effect.type === 'impact' && age < 6 && !motion.matches) {
+        if (effect.type === 'impact' && age < 6 && !reducedMotion) {
           const color = effect.friendly ? 0xe7fbb6 : 0xffbc7c;
           g.lineStyle(2, color, (6 - age) / 6).lineBetween(effect.originX, effect.y - 3, effect.x, effect.y - 3);
           g.fillStyle(color, (6 - age) / 6).fillRect(effect.x - 2, effect.y - 8 - age, 4, 8);
         }
         if (effect.type === 'evolution' && age < 15) {
-          const radius = motion.matches ? 19 : 17 + age;
-          g.lineStyle(3, 0xd6ffc0, motion.matches ? 0.7 : (15 - age) / 15).strokeCircle(effect.x, effect.y, radius);
+          const radius = reducedMotion ? 19 : 17 + age;
+          g.lineStyle(3, 0xd6ffc0, reducedMotion ? 0.7 : (15 - age) / 15).strokeCircle(effect.x, effect.y, radius);
         }
         if (effect.type === 'pulse' && age < 15) {
-          const pulseHeight = motion.matches ? 4 : 28;
-          g.fillStyle(0x8be3d5, motion.matches ? 0.65 : (15 - age) / 22)
+          const pulseHeight = reducedMotion ? 4 : 28;
+          g.fillStyle(0x8be3d5, reducedMotion ? 0.65 : (15 - age) / 22)
             .fillRect(GRID_LEFT, effect.y - pulseHeight / 2, GRID_WIDTH, pulseHeight);
         }
       }

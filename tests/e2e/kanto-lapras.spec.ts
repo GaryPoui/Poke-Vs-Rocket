@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 test('Lapras enters the field when a flooded route victory is saved', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
   await page.goto('/');
   const dex = page.getByRole('button', { name: 'Pokédex' });
   await dex.tap();
@@ -48,6 +50,22 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
     }
     return count;
   })).toBeGreaterThan(25);
+
+  const pixels = () => page.locator('canvas').evaluate((canvas: HTMLCanvasElement) =>
+    Array.from(canvas.getContext('2d')!.getImageData(420, 100, 56, 50).data));
+  const staticFrame = await pixels();
+  await page.clock.runFor(750);
+  expect(await pixels()).toEqual(staticFrame);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(pixels).not.toEqual(staticFrame);
+
+  await page.getByRole('button', { name: 'Pausa' }).tap();
+  await page.clock.runFor(50);
+  const pausedFrame = await pixels();
+  await page.clock.runFor(750);
+  expect(await pixels()).toEqual(pausedFrame);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(pixels).toEqual(staticFrame);
 });
 
 test('a missing Lapras sheet keeps its marker and leaves battle playable', async ({ page }) => {

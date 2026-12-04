@@ -166,3 +166,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Integré el Lapras alternativo de SpectrumStars. Su fotograma de perfil se muestra en la Pokédex, el equipo y el tablero, con su crédito y licencia en la Pokédex.
 - Revisé WikiDex, Bulbagarden, Smogon y SpriteCollab para distinguir las hojas oficiales de los aportes comunitarios con permiso individual. SpriteCollab documenta la licencia CC BY-NC 4.0 de esta hoja.
 - El sprite queda empaquetado para funcionar offline. Una prueba de respuesta 404 verificó que el juego puede continuar con el emblema si faltan los píxeles del recurso. [Spec](specs/021-pokemon-art-pipeline/spec.md) · [Memoria](memories/019-sprite-lapras.md).
+
+## 2026-12-04 · Lapras animado en combate
+
+- Lapras usa los cuatro fotogramas laterales de reposo de su hoja existente. El ciclo sigue los ticks del combate, se congela en pausa y usa la pose de referencia con movimiento reducido.
+- Revisé los créditos de las otras diez formas jugables. Las hojas base de reposo identifican a CHUNSOFT con licencia sin especificar. La revisión de variantes queda en la memoria.
+- Pasaron TypeScript, 26 verificaciones de motor y preproducción, y el build con el PNG en el precache. Chromium verificó el despliegue táctil, la animación, la pausa, el movimiento reducido y el emblema si falla la hoja. También pasó el escenario offline. [Especificación](specs/022-lapras-idle-animation/spec.md) · [Memoria](memories/020-lapras-animacion.md).

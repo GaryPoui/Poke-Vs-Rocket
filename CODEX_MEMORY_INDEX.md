@@ -22,3 +22,4 @@
 | 2026-12-04 | Emblemas y guía de campo de Kanto | [017-guia-de-campo](memories/017-guia-de-campo.md) |
 | 2026-12-04 | Wartortle y Blastoise | [018-evoluciones-squirtle](memories/018-evoluciones-squirtle.md) |
 | 2026-12-04 | Lapras de cuerpo completo e integración de sprites | [019-sprite-lapras](memories/019-sprite-lapras.md) |
+| 2026-12-04 | Animación de Lapras y revisión del resto del equipo | [020-lapras-animacion](memories/020-lapras-animacion.md) |
