@@ -18,3 +18,4 @@
 | 2026-12-03 | Línea de Bulbasaur en combate | [013-linea-bulbasaur](memories/013-linea-bulbasaur.md) |
 | 2026-12-03 | Inspección táctica | [014-inspeccion-tactica](memories/014-inspeccion-tactica.md) |
 | 2026-12-03 | Pausa y salida de misión | [015-pausa-y-salida](memories/015-pausa-y-salida.md) |
+| 2026-12-03 | Lapras y control de carril | [016-lapras](memories/016-lapras.md) |

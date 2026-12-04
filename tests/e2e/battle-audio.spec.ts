@@ -2,12 +2,24 @@ import { expect, test } from '@playwright/test';
 
 test('sound is opt-in, survives reload and can be muted during battle', async ({ page }) => {
   await page.addInitScript(() => {
-    const original = AudioContext.prototype.createOscillator;
     document.addEventListener('DOMContentLoaded', () => { document.body.dataset.audioNotes = '0'; });
-    AudioContext.prototype.createOscillator = function () {
-      document.body.dataset.audioNotes = String(Number(document.body.dataset.audioNotes) + 1);
-      return original.call(this);
-    };
+    const parameter = () => ({ value: 0, setTargetAtTime() {}, setValueAtTime() {}, exponentialRampToValueAtTime() {} });
+    const gain = () => ({ gain: parameter(), connect: (node: unknown) => node, disconnect() {} });
+    // The Linux runner may lack a usable playback device. Count notes at the AudioContext boundary.
+    Object.defineProperty(window, 'AudioContext', { value: class {
+      state = 'running';
+      destination = {};
+      get currentTime() { return performance.now() / 1000; }
+      createGain = gain;
+      close() { return Promise.resolve(); }
+      createOscillator() {
+        return {
+          frequency: parameter(), connect: (node: unknown) => node, disconnect() {},
+          start() { document.body.dataset.audioNotes = String(Number(document.body.dataset.audioNotes) + 1); },
+          stop() {},
+        };
+      }
+    } });
   });
   await page.clock.install();
   await page.goto('/');

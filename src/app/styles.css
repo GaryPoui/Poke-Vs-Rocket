@@ -164,6 +164,7 @@ h1, h2, p { margin: 0; }
 [data-unit="tank"], [data-role="tank"] { --accent: #9bbbd9; }
 [data-unit="pikachu"], [data-role="pikachu"] { --accent: #f4de6b; }
 [data-unit="eevee"], [data-role="eevee"] { --accent: #e6bc90; }
+[data-unit="lapras"], [data-role="lapras"] { --accent: #9de8e8; }
 [data-unit="zapdos"], [data-role="zapdos"] { --accent: #ffcb63; }
 .portrait { display: block; object-fit: contain; image-rendering: pixelated; flex: none; }
 .type-badges { display: flex; flex-wrap: wrap; gap: .18rem; margin-block: .2rem; }
@@ -179,6 +180,7 @@ h1, h2, p { margin: 0; }
 .type-badges [data-type="Planta"] { background: #cee3b7; color: #27503c; }
 .type-badges [data-type="Veneno"] { background: #ead7ed; color: #612b6a; }
 .type-badges [data-type="Agua"] { background: #cce8ef; color: #194c60; }
+.type-badges [data-type="Hielo"] { background: #dbefec; color: #24545a; }
 .type-badges [data-type="Eléctrico"] { background: #f5e2a2; color: #524118; }
 .type-badges [data-type="Volador"] { background: #dfe6f8; color: #344768; }
 .masthead button:focus-visible, .campaign-map button:focus-visible, .species-dex button:focus-visible { outline-color: #8e2531; }

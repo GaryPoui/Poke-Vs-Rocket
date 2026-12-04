@@ -25,6 +25,11 @@ export const roster = {
     role: 'Atacante', description: 'Defensa flexible con recarga más corta',
     unlock: 'Se suma al completar Kanto o mediante las fichas.',
   },
+  lapras: {
+    id: 'lapras', name: 'Lapras', dex: '131', types: 'Agua · Hielo',
+    role: 'Atacante', description: 'Sus ataques de hielo ralentizan al rival un instante.',
+    unlock: 'Se suma al ganar Tramo inundado.',
+  },
   zapdos: {
     id: 'zapdos', name: 'Zapdos', dex: '145', types: 'Eléctrico · Volador',
     role: 'Atacante', description: 'Legendario. Largo alcance, 110 de energía y uno activo a la vez.',
@@ -49,6 +54,7 @@ export function isEeveeUnlocked(wins: readonly string[], prizeUnlock = false): b
 export function canField(id: FieldRole, wins: readonly string[], prizeUnlock = false): boolean {
   if (id === 'pikachu') return isPikachuUnlocked(wins);
   if (id === 'eevee') return isEeveeUnlocked(wins, prizeUnlock);
+  if (id === 'lapras') return wins.includes('kanto-06');
   if (id === 'zapdos') return wins.includes('kanto-15');
   return true;
 }

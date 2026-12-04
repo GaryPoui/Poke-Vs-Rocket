@@ -25,6 +25,7 @@ function validateStage(stage: DefenderStage, id: string): void {
   if (stage.attack) {
     validateStrike(stage.attack, id);
     integer(stage.attack.range, `${id} range`);
+    if (stage.attack.chillTicks !== undefined) integer(stage.attack.chillTicks, `${id} chill duration`);
   }
   if (stage.income) validateRate(stage.income, id);
 }

@@ -17,3 +17,4 @@
 - Evolución en dos pasos de Bulbasaur hasta Venusaur, con tiempo y costo por etapa.
 - Inspección de PS y alcance sobre el campo de batalla.
 - Salida confirmada desde pausa con vuelta a la misión seleccionada.
+- Lapras como recompensa de Tramo inundado, con ataques que ralentizan al rival.

@@ -531,6 +531,7 @@ export function BattleApp() {
       <p>{finalWon ? 'Las quince misiones de Kanto quedaron bajo control. El Equipo Rocket perdió su última frecuencia.'
         : state.result.outcome === 'victory' ? 'Las rutas volvieron a quedar bajo control.' : 'El Equipo Rocket atravesó una compuerta agotada.'}</p>
       {finalWon && saveState === 'saved' && <p>La Pokédex habilitó a Zapdos para tu equipo de campo.</p>}
+      {level.id === 'kanto-06' && state.result.outcome === 'victory' && saveState === 'saved' && <p>La Pokédex habilitó a Lapras para tu equipo de campo.</p>}
       {saveState === 'saving' && <p role="status">Guardando resultado…</p>}
       {saveState === 'saved' && <p role="status">Resultado guardado · {coins} monedas</p>}
       {saveState === 'error' && <><p role="alert">El resultado sigue disponible. Reintentá el guardado.</p>

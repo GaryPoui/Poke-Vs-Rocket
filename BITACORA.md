@@ -134,3 +134,10 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Desde la pausa se puede confirmar la salida y volver al briefing de la misma misión. El intento se descarta y se informa si la batería se consumió al iniciar.
 - Chromium verificó cancelación por teclado, continuación, salida por toque, recarga y una nueva partida con el progreso anterior intacto.
 - [Especificación](specs/017-pause-exit/spec.md) · [Memoria](memories/015-pausa-y-salida.md).
+
+## 2026-12-03 · Lapras y control de carril
+
+- La victoria en Tramo inundado habilita a Lapras en la Pokédex. Cuesta 80 de energía y sus impactos frenan temporalmente al rival. El tablero marca el frío con un anillo celeste.
+- El motor comprobó adquisición, costo, duración y bloqueo por blindaje. Chromium verificó la selección desde una partida guardada y el despliegue. El catálogo cuenta con siete unidades base y la progresión sigue usando las mismas marcas de victoria.
+- Se aisló la prueba de notas de combate del dispositivo de audio de CI después de un timeout en Linux. La comprobación abarca activación, recarga, la primera oleada y silencio desde pausa.
+- [Especificación](specs/018-kanto-lapras/spec.md) · [Memoria](memories/016-lapras.md).

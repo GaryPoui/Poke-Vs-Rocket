@@ -13,6 +13,7 @@ export interface Strike {
 
 export interface RangedStrike extends Strike {
   range: number;
+  chillTicks?: number;
 }
 
 export interface DefenderStage {
@@ -93,6 +94,7 @@ export interface Enemy {
   lane: number;
   x: number;
   hp: number;
+  chilledUntil?: number;
   nextStrike: number;
   deployedAt: number;
   escapesAt?: number;

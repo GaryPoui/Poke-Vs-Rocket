@@ -9,7 +9,7 @@ Kanto tiene quince niveles jugables en el primer pase. Los cuatro primeros forma
 | 03 | Vivero en alerta | Retirar una unidad sobrante para abrir espacio antes de la oleada larga | Primer objeto consumible |
 | 04 | El repetidor | Jefe con coberturas que abren ventanas en carriles alternos | Cierre del corte vertical |
 | 05 | Ruta de grava | Usar plataformas frente a enemigos con armadura ligera | Tienda regional ampliada |
-| 06 | Tramo inundado | Defender bordes secos y preparar unidad acuática | Ruta garantizada a un especialista acuático |
+| 06 | Tramo inundado | Defender bordes secos y el paso central | Lapras, atacante de control |
 | 07 | Cruce nocturno | Leer señales de aparición con visibilidad reducida | Operativo especial habilitado |
 | 08 | Depósito sitiado | Elegir entre dos salidas protegidas con trayectorias de presión distintas | Primera recompensa de desafío |
 | 09 | Canal de carga | Reservar energía ante un convoy con señuelo | Encuentro de transporte habilitado |

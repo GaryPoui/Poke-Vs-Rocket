@@ -70,6 +70,9 @@ export function mountBattleView(
         if (!defender && entity.escapesAt !== undefined) {
           g.lineStyle(2, 0xffde86, 0.9).strokeCircle(x, y - 3, 22);
         }
+        if (!defender && state.tick < (entity.chilledUntil ?? 0)) {
+          g.lineStyle(2, 0xc1f6ff, 0.83).strokeEllipse(x, y + 11, 31, 9);
+        }
         g.fillStyle(0x1c2824).fillRect(x - 14, y + 18, 28, 3);
         g.fillStyle(defender ? 0xb5ed94 : 0xffaa83).fillRect(
           x - 13, y + 19, 26 * entity.hp / (health.get(id) ?? entity.hp), 1,

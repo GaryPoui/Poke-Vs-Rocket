@@ -98,6 +98,38 @@ test('Zapdos requires the last boss victory and only one can be active', () => {
   assert.equal(available.snapshot().energy, 190);
 });
 
+test('Lapras unlocks at the flooded route and chill wears off at its tick boundary', () => {
+  const stage = { ...missions[0].level, initialEnergy: 300 };
+  const locked = createMissionBattle(stage, 'lapras-locked', 0, ['kanto-05'], 'lapras');
+  assert.equal(locked.step([deploy(1, 0, 4, 'lapras', 2)])[0].reason, 'unknown-archetype');
+  const unlocked = createMissionBattle(stage, 'lapras-unlocked', 0, ['kanto-06'], 'lapras');
+  assert.equal(unlocked.step([deploy(1, 0, 4, 'lapras', 2)])[0].type, 'deployed');
+  assert.equal(unlocked.snapshot().energy, 220);
+
+  const fixture = structuredClone(catalog);
+  fixture.defenders.attacker.attack = { damage: 1, every: 100, range: 3000, chillTicks: 3 };
+  fixture.enemies.scout.speed = 100;
+  const patrol = level([{ announceAt: 1, spawns: [{ at: 2, lane: 0, enemy: 'scout' }] }]);
+  const battle = new Battle(patrol, fixture, 'chill-duration', 0);
+  battle.step([deploy(1, 0, 0)]);
+  for (const [tick, x] of [[2, 1930], [3, 1860], [4, 1790], [5, 1690]]) {
+    battle.step();
+    const snapshot = battle.snapshot();
+    assert.equal(snapshot.tick, tick);
+    assert.equal(snapshot.enemies[0].x, x);
+    assert.equal(snapshot.enemies[0].chilledUntil, 5);
+  }
+
+  fixture.enemies.scout.patrol = { lanes: [0, 1], every: 40, shieldTicks: 10 };
+  const isolated = new Battle(patrol, fixture, 'shielded-target', 0);
+  isolated.step([deploy(1, 0, 0)]);
+  isolated.step();
+  const protectedTarget = isolated.snapshot().enemies[0];
+  assert.equal(protectedTarget.shielded, true);
+  assert.equal(protectedTarget.chilledUntil, undefined);
+  assert.equal(protectedTarget.x, 1900);
+});
+
 test('special encounters award only on defeat and never spend a gate', () => {
   const setup = level([{ announceAt: 25, spawns: [{ at: 30, lane: 1, enemy: 'scout' }] }], {
     encounter: { at: 2, lane: 0, enemy: 'scout', chance: 10_000, duration: 10 },

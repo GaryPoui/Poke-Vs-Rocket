@@ -256,6 +256,9 @@ export class Battle {
       if (!target) continue;
 
       this.#hit(unit.id, target, target.shielded ? Math.max(1, Math.floor(strike.damage / 4)) : strike.damage);
+      if (strike.chillTicks && !target.shielded && target.hp > 0) {
+        target.chilledUntil = Math.max(target.chilledUntil ?? 0, this.#tick + strike.chillTicks);
+      }
       if (target.escapesAt !== undefined && target.hp === 0) {
         this.#encounterTokens += 1;
         this.#emit({ type: 'encounter-defeated' });
@@ -270,7 +273,8 @@ export class Battle {
       const spec = lookup(this.#catalog.enemies, enemy.archetypeId);
       if (!spec) throw new Error(`Missing enemy ${enemy.archetypeId}`);
 
-      const next = enemy.x - spec.speed;
+      const speed = this.#tick < (enemy.chilledUntil ?? 0) ? Math.max(1, Math.floor(spec.speed * 7 / 10)) : spec.speed;
+      const next = enemy.x - speed;
       let blocker: Unit | undefined;
       for (const unit of this.#units) {
         if (unit.hp > 0 && unit.lane === enemy.lane && center(unit) <= enemy.x
