@@ -72,6 +72,8 @@ export function BattleApp() {
   const seq = useRef(0);
   const savePending = useRef(false);
   const gearPending = useRef(false);
+  const exitDialog = useRef<HTMLDialogElement>(null);
+  const batteryUsed = useRef(false);
   const purchaseId = useRef<string | null>(null);
   const drawRequest = useRef<{ id: string; roll: number } | null>(null);
   const drag = useRef<{ role: FieldRole; x: number; y: number } | null>(null);
@@ -295,6 +297,7 @@ export function BattleApp() {
       }
     }
     setEquippedBattery(false);
+    batteryUsed.current = useBattery;
     battle.current = next;
     live.current = battle.current.snapshot();
     feedback.current = [];
@@ -311,14 +314,16 @@ export function BattleApp() {
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[data-striker="true"]')?.focus());
   }
 
-  function returnToCampaign() {
+  function returnToCampaign(advance: boolean) {
     battle.current = null;
     live.current = null;
     commands.current = [];
+    drag.current = null;
     setState(null);
     setSceneStatus('loading');
-    const next = missions.find((candidate) => candidate.order > mission.order && canPlay(candidate, wins));
+    const next = advance && missions.find((candidate) => candidate.order > mission.order && canPlay(candidate, wins));
     if (next) setMission(next);
+    requestAnimationFrame(() => document.getElementById('mission-title')?.focus());
   }
 
   const running = Boolean(state && !state.result && !paused && !portrait && sceneStatus === 'ready');
@@ -455,7 +460,10 @@ export function BattleApp() {
     </div>
 
     {!state.result && <footer className="controls">
-      {paused && <button className="sound-toggle pause-sound" type="button" aria-pressed={sound} onClick={toggleSound}>Sonido</button>}
+      {paused && <div className="pause-tools">
+        <button className="sound-toggle" type="button" aria-pressed={sound} onClick={toggleSound}>Sonido</button>
+        <button type="button" onClick={() => exitDialog.current?.showModal()}>Salir de la misión</button>
+      </div>}
       <div className="controls-line">
       <div className="roles" aria-label="Defensores">
         {squad.map((role) => {
@@ -504,6 +512,16 @@ export function BattleApp() {
       }}>Reintentar carga</button>}
     </footer>}
 
+    {paused && !state.result && <dialog className="pokedex exit-dialog" ref={exitDialog} aria-labelledby="exit-title">
+      <h2 id="exit-title">Salir de la misión</h2>
+      <p>Perderás esta partida. Tu progreso anterior seguirá guardado.</p>
+      {batteryUsed.current && <p>La batería equipada se consumió al iniciar.</p>}
+      <div>
+        <form method="dialog"><button type="submit" autoFocus>Cancelar</button></form>
+        <button type="button" onClick={() => returnToCampaign(false)}>Confirmar salida</button>
+      </div>
+    </dialog>}
+
     {state.result && <section className={`result ${state.result.outcome}`}>
       <div className="result-panel">
       <span className="result-icon" aria-hidden="true">{state.result.outcome === 'victory' ? '◆' : '×'}</span>
@@ -518,7 +536,7 @@ export function BattleApp() {
       {saveState === 'error' && <><p role="alert">El resultado sigue disponible. Reintentá el guardado.</p>
         <button type="button" onClick={() => { if (state.result) void save(state.result); }}>Reintentar guardado</button></>}
       <button className="primary" type="button" disabled={portrait || saveState !== 'saved'} onClick={() => void start()}>Volver a jugar</button>
-      <button type="button" disabled={saveState !== 'saved'} onClick={returnToCampaign}>Volver a Kanto</button>
+      <button type="button" disabled={saveState !== 'saved'} onClick={() => returnToCampaign(true)}>Volver a Kanto</button>
       </div>
     </section>}
     </div>

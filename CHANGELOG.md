@@ -16,3 +16,4 @@
 - Sonido opcional y movimiento reducido para avisos de combate.
 - Evolución en dos pasos de Bulbasaur hasta Venusaur, con tiempo y costo por etapa.
 - Inspección de PS y alcance sobre el campo de batalla.
+- Salida confirmada desde pausa con vuelta a la misión seleccionada.

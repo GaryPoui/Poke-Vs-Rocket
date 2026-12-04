@@ -17,3 +17,4 @@
 | 2026-12-03 | Audio y señales de combate | [012-senales-de-combate](memories/012-senales-de-combate.md) |
 | 2026-12-03 | Línea de Bulbasaur en combate | [013-linea-bulbasaur](memories/013-linea-bulbasaur.md) |
 | 2026-12-03 | Inspección táctica | [014-inspeccion-tactica](memories/014-inspeccion-tactica.md) |
+| 2026-12-03 | Pausa y salida de misión | [015-pausa-y-salida](memories/015-pausa-y-salida.md) |

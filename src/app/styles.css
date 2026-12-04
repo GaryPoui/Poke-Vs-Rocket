@@ -110,7 +110,10 @@ h1, h2, p { margin: 0; }
 .sound-toggle { color: #fff4d8; background: #203d38; font-size: .82rem; }
 .sound-toggle::before { content: ''; display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem; background: #8d9c8a; border: 1px solid #182e2b; border-radius: 50%; }
 .sound-toggle[aria-pressed="true"]::before { background: #a8df88; }
-.pause-sound { float: right; margin-left: .35rem; }
+.pause-tools { float: right; display: flex; gap: .3rem; margin-left: .35rem; }
+.pause-tools button { padding-inline: .48rem; font-size: .77rem; }
+.exit-dialog p { margin-block: .45rem; }
+.exit-dialog > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
 .mission-detail, .last-attempt, .rotate-hint { color: #d8e0c7; font-size: .82rem; }
 .last-attempt, .rotate-hint { margin-top: .85rem; }
 .briefing-footer { display: grid; min-width: 0; gap: .7rem; }

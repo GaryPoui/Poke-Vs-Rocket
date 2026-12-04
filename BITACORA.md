@@ -128,3 +128,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Tocar un Pokémon desplegado muestra su especie, PS y alcance. La guía usa el alcance real, cambia con las evoluciones y deja libre la interacción con las casillas.
 - Chromium comprobó que el alcance se amplía en Venusaur y que la indicación se oculta al pausar o cambiar de carta. Pasaron también simulación, compilación y offline.
 - [Especificación](specs/016-tactical-range/spec.md) · [Memoria](memories/014-inspeccion-tactica.md).
+
+## 2026-12-03 · Pausa y salida de misión
+
+- Desde la pausa se puede confirmar la salida y volver al briefing de la misma misión. El intento se descarta y se informa si la batería se consumió al iniciar.
+- Chromium verificó cancelación por teclado, continuación, salida por toque, recarga y una nueva partida con el progreso anterior intacto.
+- [Especificación](specs/017-pause-exit/spec.md) · [Memoria](memories/015-pausa-y-salida.md).
