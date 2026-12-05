@@ -382,6 +382,28 @@ test('Raichu increases Pikachu income and starts the faster cycle on evolution',
   assert.equal(snapshot.energy, 100);
 });
 
+test('the Túnel reward unlocks Jolteon and can be reused within an attempt', () => {
+  const mission = level([{ announceAt: 950, spawns: [{ at: 980, lane: 2, enemy: 'scout' }] }], {
+    initialEnergy: 300, passiveEnergy: { every: 1000, amount: 1 },
+  });
+  const evolve = (tick, seq, unitId) => ({ type: 'evolve', tick, seq, unitId, routeId: 'jolteon' });
+  const locked = createMissionBattle(mission, 'stone-locked', 0, ['kanto-09'], 'eevee', true);
+  const blocked = run(locked, [deploy(1, 0, 0, 'eevee'), evolve(361, 1, 1)], 361);
+  assert.equal(blocked.events.at(-1)?.reason, 'missing-evolution-item');
+  assert.equal(blocked.snapshot.energy, 245);
+  assert.equal(blocked.snapshot.units[0].stageId, 'eevee');
+
+  const available = createMissionBattle(mission, 'stone-earned', 0, ['kanto-10'], 'eevee', true);
+  const { events, snapshot } = run(available, [
+    deploy(1, 0, 0, 'eevee'), deploy(81, 1, 1, 'eevee'), evolve(360, 2, 1), evolve(361, 3, 1), evolve(441, 4, 2),
+  ], 581);
+  assert.deepEqual(events.filter(({ type }) => type === 'rejected').map(({ reason }) => reason), ['too-early']);
+  assert.deepEqual(snapshot.units.map(({ stageId }) => stageId), ['jolteon', 'jolteon']);
+  assert.deepEqual(events.filter(({ type }) => type === 'income').map(({ unitId, energy }) => [unitId, energy]),
+    [[1, 16], [2, 16]]);
+  assert.equal(snapshot.energy, 42);
+});
+
 test('Butterfree sleeps its attacker after damage and respects its own cooldown', () => {
   const mission = level([{ announceAt: 699, spawns: [{ at: 700, lane: 0, enemy: 'scout' }] }], {
     columns: 8, initialEnergy: 200, passiveEnergy: { every: 1000, amount: 1 },

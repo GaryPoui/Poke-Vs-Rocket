@@ -4,10 +4,12 @@ import type { BattleResult } from '../game/core/types.ts';
 import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
 import { canField, evolvedSpecies, roster } from '../game/core/kanto-roster.ts';
+import { campaignEvolutionItems, canUseEvolution } from '../game/core/evolution.ts';
+import { thunderStone } from '../game/core/oak-shop.ts';
 import type { FieldPokemon, Striker } from '../game/core/kanto-roster.ts';
 import { lookup } from '../game/core/content.ts';
 import { CELL_WIDTH, TICKS_PER_SECOND } from '../game/core/types.ts';
-import type { Catalog, DefenderArchetype, DefenderStage, Rate } from '../game/core/types.ts';
+import type { Catalog, DefenderArchetype, DefenderStage, EvolutionRoute, Rate } from '../game/core/types.ts';
 import catalog from '../../content/first-battle.json' with { type: 'json' };
 import { getPokemonArtwork } from '../game/rendering/pokemon-art.ts';
 import { spriteCanvas } from '../game/rendering/sprites.ts';
@@ -84,15 +86,15 @@ function FieldStats({ spec }: { spec: DefenderArchetype }) {
   </dl>;
 }
 
-function EvolutionGuide({ pokemon }: { pokemon: FieldPokemon }) {
+function EvolutionGuide({ pokemon, items }: { pokemon: FieldPokemon; items: readonly string[] }) {
   const definitions: Catalog = catalog;
   const base = definitions.defenders[pokemon.id];
-  const stages = new Map<keyof typeof evolvedSpecies, { cost: number; wait: number; stats: DefenderStage }>();
+  const stages = new Map<keyof typeof evolvedSpecies, { route: EvolutionRoute; stats: DefenderStage }>();
   for (let step = base?.evolution; step;) {
     const id = step.id as keyof typeof evolvedSpecies;
     const next = lookup(definitions.evolutions, id);
     if (!next || !Object.hasOwn(evolvedSpecies, id) || stages.has(id)) break;
-    stages.set(id, { cost: step.cost, wait: step.minAge / TICKS_PER_SECOND, stats: next });
+    stages.set(id, { route: step, stats: next });
     step = next.evolution;
   }
   if (stages.size === 0) return null;
@@ -100,10 +102,13 @@ function EvolutionGuide({ pokemon }: { pokemon: FieldPokemon }) {
     <summary>Evoluciones de {pokemon.name}</summary>
     <ol aria-label={`Línea evolutiva de ${pokemon.name}`}>
       <li><Portrait sprite={pokemon.id} /><span><strong>{pokemon.name}</strong><small>Etapa inicial</small></span></li>
-      {Array.from(stages, ([stage, { cost, wait, stats }]) =>
+      {Array.from(stages, ([stage, { route, stats }]) =>
         <li key={stage}>
           <Portrait sprite={stage} />
-          <span><strong>{evolvedSpecies[stage]}</strong><small>{cost} de energía · {wait} s en la etapa anterior · {stats.hp} PS</small>
+          <span><strong>{evolvedSpecies[stage]}</strong><small>{route.cost} de energía · {route.minAge / TICKS_PER_SECOND} s en la etapa anterior · {stats.hp} PS</small>
+            {route.requiresItem === thunderStone.id && <small>{canUseEvolution(route, items)
+              ? `${thunderStone.name} disponible`
+              : `Requiere ${thunderStone.name} · Ganá ${thunderStone.missionTitle}`}</small>}
             {stats.income && <small>Genera {incomeText(stats.income)}</small>}
             {stats.sleepOnHit && <small>Al recibir un golpe, duerme al rival {stats.sleepOnHit.duration / TICKS_PER_SECOND} s · Recarga {stats.sleepOnHit.cooldown / TICKS_PER_SECOND} s</small>}
             <ArtworkCredit sprite={stage} /></span>
@@ -145,6 +150,7 @@ export function FieldBriefing({
   const focusBriefing = useRef(false);
   const collected = dexEntries.filter((pokemon) => canField(pokemon.id, wins, rewards.eevee)).length;
   const completed = missions.filter(({ level }) => wins.includes(level.id)).length;
+  const evolutionItems = campaignEvolutionItems(wins);
   const [offline, setOffline] = useState(() => !navigator.onLine);
   const [dexFilter, setDexFilter] = useState<DexFilter>('all');
   const [account, setAccount] = useState(false);
@@ -183,7 +189,7 @@ export function FieldBriefing({
         <span className="wordmark"><i aria-hidden="true" /> <b>POKE</b><span>VS</span><b>ROCKET</b></span>
         <div className="masthead-actions">
           <button type="button" className="pokedex-button dex-button" onClick={() => pokedex.current?.showModal()}>Pokédex</button>
-          <OakShop {...shop} />
+          <OakShop {...shop} stoneUnlocked={evolutionItems.includes(thunderStone.id)} />
           <KantoRewards {...rewards} />
           {canUseCloud && <button className="pokedex-button" type="button" disabled={offline}
             onClick={() => setAccount(true)}>Cuenta</button>}
@@ -287,7 +293,7 @@ export function FieldBriefing({
               <p>{available || !('unlock' in pokemon) ? pokemon.description : pokemon.unlock}</p>
               <ArtworkCredit sprite={pokemon.id} />
               {available && <FieldStats spec={catalog.defenders[pokemon.id]} />}
-              {available && <EvolutionGuide pokemon={pokemon} />}
+              {available && <EvolutionGuide pokemon={pokemon} items={evolutionItems} />}
             </div>
             {active ? <span className="dex-active">En equipo</span> : null}
             {available && !active && pokemon.role === 'Atacante'

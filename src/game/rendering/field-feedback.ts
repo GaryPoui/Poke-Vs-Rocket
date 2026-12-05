@@ -41,7 +41,8 @@ export function collectFeedback(
       if (target && source) {
         frame.push({
           type: 'impact', tick: current.tick, ...point(target, level), originX: point(source, level).x,
-          sourceId: source.id, style: source.archetypeId, friendly: 'col' in source,
+          sourceId: source.id, style: 'stageId' in source && source.stageId === 'jolteon' ? 'jolteon' : source.archetypeId,
+          friendly: 'col' in source,
         });
       }
     }

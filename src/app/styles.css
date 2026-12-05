@@ -289,6 +289,7 @@ h1, h2, p { margin: 0; }
 .shop li, .rewards li { background: #fff9eb; border-color: #c7bc98; }
 .shop button, .rewards header button { color: #fff5dc; background: #315548; }
 .shop .shop-coins { color: #775519; font: 800 .95rem var(--mono); margin-top: .6rem; }
+.shop .permanent-item { border-top: 1px solid #c7bc98; margin-top: .65rem; padding-top: .55rem; }
 .rewards li > span:last-child { color: #775519; font: 800 .9rem var(--mono); }
 .rewards li > span[aria-hidden="true"] { color: #3e7057; text-align: center; }
 .rewards > p { margin: .56rem 0; }
@@ -436,6 +437,7 @@ h1, h2, p { margin: 0; }
 .roles button[data-cooling="true"] { border-left-color: #71806b; }
 .unit-actions { flex-wrap: wrap; justify-content: end; gap: .25rem; }
 .unit-actions button { font-size: .81rem; padding-inline: .5rem; }
+.evolution-requirement { color: #ffdc82; }
 .unit-actions .evolve-action { background: #344d30; border-color: #94ac72; }
 .evolve-action small { color: #d7e4b6; line-height: 1.1; }
 .unit-actions .evolve-action { border-color: #8bb471; color: #e7f3cf; }

@@ -43,7 +43,7 @@ export type Striker = Extract<FieldPokemon, { role: 'Atacante' }>['id'];
 export const evolvedSpecies = {
   'attacker-2': 'Ivysaur', 'attacker-3': 'Venusaur',
   'tank-2': 'Wartortle', 'tank-3': 'Blastoise',
-  raichu: 'Raichu', metapod: 'Metapod', butterfree: 'Butterfree',
+  raichu: 'Raichu', metapod: 'Metapod', butterfree: 'Butterfree', jolteon: 'Jolteon',
 } as const;
 
 export function isEeveeUnlocked(wins: readonly string[], prizeUnlock = false): boolean {

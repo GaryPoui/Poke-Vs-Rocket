@@ -1,5 +1,5 @@
 import { lookup, validateLevel } from './content.ts';
-import { defenderStage, evolutionWait, evolveUnit } from './evolution.ts';
+import { canUseEvolution, defenderStage, evolutionWait, evolveUnit } from './evolution.ts';
 import { encounterRoll } from './field-rewards.ts';
 import { CELL_WIDTH } from './types.ts';
 import type {
@@ -21,6 +21,7 @@ export class Battle {
   readonly #seed: number;
   readonly #gates: boolean[];
   readonly #cooldowns = new Map<string, number>();
+  readonly #evolutionItems: readonly string[];
   #units: Unit[] = [];
   #enemies: Enemy[] = [];
   #events: BattleEvent[] = [];
@@ -35,7 +36,7 @@ export class Battle {
   #encounterTokens = 0;
   #result: BattleResult | null = null;
 
-  constructor(level: Level, catalog: Catalog, attemptId: string, seed: number) {
+  constructor(level: Level, catalog: Catalog, attemptId: string, seed: number, evolutionItems: readonly string[] = []) {
     if (!attemptId || !Number.isInteger(seed) || seed < 0 || seed > 0xffff_ffff) {
       throw new RangeError('A battle requires an attempt ID and an unsigned 32-bit seed');
     }
@@ -44,6 +45,7 @@ export class Battle {
     this.#catalog = structuredClone(catalog);
     this.#attemptId = attemptId;
     this.#seed = seed;
+    this.#evolutionItems = [...evolutionItems];
     this.#gates = Array.from({ length: level.lanes }, () => true);
     this.#energy = level.initialEnergy;
     this.#supplyEnergy = level.supplyEnergy ?? 0;
@@ -57,6 +59,7 @@ export class Battle {
       tick: this.#tick,
       energy: this.#energy,
       supplyEnergy: this.#supplyEnergy,
+      evolutionItems: [...this.#evolutionItems],
       wave: this.#announced,
       waveCount: this.#level.waves.length,
       gates: [...this.#gates],
@@ -160,6 +163,7 @@ export class Battle {
     if (!route || !next || route.id !== routeId) {
       return 'no-evolution';
     }
+    if (!canUseEvolution(route, this.#evolutionItems)) return 'missing-evolution-item';
     if (evolutionWait(unit, route, this.#tick)) return 'too-early';
     if (this.#energy < route.cost) return 'insufficient-energy';
 

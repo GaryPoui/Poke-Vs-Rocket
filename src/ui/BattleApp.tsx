@@ -3,12 +3,12 @@ import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import catalog from '../../content/first-battle.json' with { type: 'json' };
 import { createMissionBattle } from '../game/core/first-battle.ts';
 import { lookup } from '../game/core/content.ts';
-import { defenderStage, evolutionWait } from '../game/core/evolution.ts';
+import { canUseEvolution, defenderStage, evolutionWait } from '../game/core/evolution.ts';
 import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
 import { activeSquad, evolvedSpecies, roster } from '../game/core/kanto-roster.ts';
 import type { FieldRole, Striker } from '../game/core/kanto-roster.ts';
-import { fieldBattery } from '../game/core/oak-shop.ts';
+import { fieldBattery, thunderStone } from '../game/core/oak-shop.ts';
 import { duplicateCoins, kantoPrizes } from '../game/core/field-rewards.ts';
 import type { RewardsSummary } from '../game/core/field-rewards.ts';
 import { CELL_WIDTH, TICKS_PER_SECOND } from '../game/core/types.ts';
@@ -30,6 +30,7 @@ const rejection: Record<RejectReason, string> = {
   'deployment-limit': 'Ya alcanzaste el límite de este defensor en el tablero.',
   'missing-unit': 'La unidad ya no está en la casilla.',
   'no-evolution': 'Esa unidad no puede evolucionar.',
+  'missing-evolution-item': 'Falta el objeto para esta evolución.',
   'too-early': 'La unidad todavía no puede evolucionar.',
   'no-supply': 'La reserva ya se usó en este intento.',
 };
@@ -366,6 +367,7 @@ function BattleContent({ fullscreenControl }: { fullscreenControl: ReactNode }) 
   const unit = state?.units.find(({ id }) => id === unitId);
   const selectedStage = unit && defenderStage(catalog, unit);
   const evolution = selectedStage?.evolution;
+  const canEvolve = state && evolution && canUseEvolution(evolution, state.evolutionItems);
   const range = selectedStage?.attack?.range;
   const evolutionTarget = evolution && lookup(evolvedSpecies, evolution.id);
   const evolutionSeconds = unit && evolution && state ? Math.ceil(evolutionWait(unit, evolution, state.tick) / TICKS_PER_SECOND) : 0;
@@ -536,11 +538,13 @@ function BattleContent({ fullscreenControl }: { fullscreenControl: ReactNode }) 
         {state.supplyEnergy > 0 && !removal && <button className="resupply" type="button" onClick={() => queue({ type: 'supply' })}>
           Reserva +{state.supplyEnergy}
         </button>}
-        {unit && evolution && evolutionTarget && !removal && <button className="evolve-action" type="button"
+        {unit && evolution && evolutionTarget && canEvolve && !removal && <button className="evolve-action" type="button"
           onClick={() => queue({ type: 'evolve', unitId: unit.id, routeId: evolution.id })}>
           Evolucionar a {evolutionTarget} · {evolution.cost}
           {evolutionSeconds > 0 && <small>{evolutionSeconds} s de espera</small>}
         </button>}
+        {evolution?.requiresItem === thunderStone.id && !canEvolve && !removal &&
+          <small className="evolution-requirement">Requiere {thunderStone.name}</small>}
         {unit && <button type="button" onClick={() => setRemoval(!removal)}>{removal ? 'Cancelar' : 'Retirar'}</button>}
         {unit && removal && <button type="button" onClick={() => { queue({ type: 'remove', unitId: unit.id }); setUnitId(null); setRemoval(false); }}>Confirmar retirada</button>}
       </div>}
@@ -579,6 +583,8 @@ function BattleContent({ fullscreenControl }: { fullscreenControl: ReactNode }) 
       <p>{finalWon ? 'Las quince misiones de Kanto quedaron bajo control. El Equipo Rocket perdió su última frecuencia.'
         : state.result.outcome === 'victory' ? 'Las rutas volvieron a quedar bajo control.' : 'El Equipo Rocket atravesó una compuerta agotada.'}</p>
       {finalWon && saveState === 'saved' && <p>La Pokédex habilitó a Zapdos para tu equipo de campo.</p>}
+      {level.id === thunderStone.missionId && state.result.outcome === 'victory' && saveState === 'saved' &&
+        <p>{thunderStone.name} disponible. Usala para evolucionar a Eevee en combate.</p>}
       {level.id === 'kanto-06' && state.result.outcome === 'victory' && saveState === 'saved' && <p>La Pokédex habilitó a Lapras para tu equipo de campo.</p>}
       {saveState === 'saving' && <p role="status">Guardando resultado…</p>}
       {saveState === 'saved' && <p role="status">Resultado guardado · {coins} monedas</p>}

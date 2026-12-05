@@ -4,7 +4,7 @@ import type { Feedback } from './field-feedback.ts';
 
 const shotColors: Readonly<Record<string, number>> = {
   attacker: 0xaafa76, tank: 0x83dbff, lapras: 0xbefaff, eevee: 0xffcd91,
-  pikachu: 0xffec75, zapdos: 0xffd467,
+  jolteon: 0xffec75, zapdos: 0xffd467,
 };
 
 export function drawFeedback(g: Phaser.GameObjects.Graphics, effect: Feedback, age: number, reduced: boolean, laneScale: number) {
@@ -41,7 +41,7 @@ export function drawFeedback(g: Phaser.GameObjects.Graphics, effect: Feedback, a
     g.fillStyle(0xfffbed, (8 - age) / 8).fillCircle(x, y - 4, 3);
     return;
   }
-  const electric = effect.style === 'pikachu' || effect.style === 'zapdos';
+  const electric = effect.style === 'jolteon' || effect.style === 'zapdos';
   const muzzle = effect.originX + (effect.friendly ? 10 : -8);
   const distance = x - muzzle;
   if (!reduced && effect.friendly && age < 4 && distance > 8) {

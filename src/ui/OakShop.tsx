@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { fieldBattery } from '../game/core/oak-shop.ts';
+import { fieldBattery, thunderStone } from '../game/core/oak-shop.ts';
 import type { InventorySummary } from '../game/core/oak-shop.ts';
 
 export interface ShopProps extends InventorySummary {
@@ -8,7 +8,7 @@ export interface ShopProps extends InventorySummary {
   onPurchase: () => void;
 }
 
-export function OakShop({ coins, fieldBatteries, buying, notice, onPurchase }: ShopProps) {
+export function OakShop({ coins, fieldBatteries, buying, notice, onPurchase, stoneUnlocked }: ShopProps & { stoneUnlocked: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   return <>
     <button className="pokedex-button" type="button" onClick={() => dialog.current?.showModal()}>Tienda de Oak</button>
@@ -31,6 +31,9 @@ export function OakShop({ coins, fieldBatteries, buying, notice, onPurchase }: S
           </button>
         </li>
       </ul>
+      <p className="permanent-item"><strong>{thunderStone.name}</strong>
+        <small>{stoneUnlocked ? 'En inventario · Reutilizable para evolucionar a Eevee' : `Ganala en ${thunderStone.missionTitle}`}</small>
+      </p>
       {notice && <p role="status">{notice}</p>}
     </dialog>
   </>;

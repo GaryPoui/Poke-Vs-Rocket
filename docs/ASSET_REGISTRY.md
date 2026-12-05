@@ -20,6 +20,7 @@
 | kanto-field-emblems-v1 | Nueve emblemas de 14 × 13 con fondo transparente. Brote, botón floral, flor, caparazón, segmentos, rayo, cuello de pelaje, cristal de hielo y alas eléctricas | Integrado | Arte geométrico propio, dibujado como matrices de píxeles en `src/game/rendering/sprites.ts`. Uso, modificación y redistribución bajo la licencia del código. Sin archivos externos ni animación en el emblema. |
 | kanto-shell-emblems-v1 | Dos emblemas de 14 × 13 con fondo transparente. Caparazón con corrientes y caparazón con dos cañones | Integrado | Diseños geométricos propios para Wartortle y Blastoise en `src/game/rendering/sprites.ts`, bajo la licencia del código. |
 | kanto-role-emblems-v1 | Tres emblemas pixel art de Raichu, Metapod y Butterfree de 14 × 13 px con fondo transparente | Integrado | Arte geométrico propio en `src/game/rendering/sprites.ts`, bajo la licencia del código. |
+| kanto-jolteon-emblem-v1 | Emblema de Jolteon de 14 × 13 px con fondo transparente | Integrado | Arte geométrico propio en `src/game/rendering/sprites.ts`, bajo la licencia del código. |
 | field-badge-v2 | Icono de navegador y PWA de 192 y 512 px | Integrado | Emblema geométrico propio rasterizado. `public/pvr-192.png` y `public/pvr-512.png`. |
 | battle-audio-v1 | Motivos de eventos de batalla sintetizados | Integrado | Secuencias propias en `src/game/rendering/battle-audio.ts` bajo la licencia del repositorio. |
 

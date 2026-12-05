@@ -16,7 +16,9 @@
     "pikachu": { "hp": 36, "cost": 45, "cooldown": 100, "income": { "amount": 12, "every": 140 },
       "evolution": { "id": "raichu", "cost": 65, "minAge": 280 }
     },
-    "eevee": { "hp": 68, "cost": 55, "cooldown": 80, "attack": { "damage": 10, "every": 19, "range": 3200 } },
+    "eevee": { "hp": 68, "cost": 55, "cooldown": 80, "attack": { "damage": 10, "every": 19, "range": 3200 },
+      "evolution": { "id": "jolteon", "cost": 90, "minAge": 360, "requiresItem": "thunder-stone" }
+    },
     "lapras": { "hp": 74, "cost": 80, "cooldown": 140, "attack": { "damage": 14, "every": 32, "range": 4000, "chillTicks": 22 } },
     "zapdos": { "hp": 58, "cost": 110, "cooldown": 180, "maxActive": 1,
       "attack": { "damage": 30, "every": 42, "range": 5400 }, "income": { "amount": 18, "every": 160 }
@@ -34,7 +36,8 @@
     "tank-3": { "hp": 230, "attack": { "damage": 25, "every": 24, "range": 1200 } },
     "raichu": { "hp": 62, "income": { "amount": 24, "every": 120 } },
     "metapod": { "hp": 310, "evolution": { "id": "butterfree", "cost": 75, "minAge": 360 } },
-    "butterfree": { "hp": 245, "sleepOnHit": { "duration": 40, "cooldown": 200 } }
+    "butterfree": { "hp": 245, "sleepOnHit": { "duration": 40, "cooldown": 200 } },
+    "jolteon": { "hp": 86, "attack": { "damage": 14, "every": 16, "range": 2800 }, "income": { "amount": 16, "every": 140 } }
   },
   "enemies": {
     "scout": { "hp": 60, "speed": 25, "attack": { "damage": 9, "every": 20 } },

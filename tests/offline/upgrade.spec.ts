@@ -71,7 +71,10 @@ test('a previously installed version updates with another tab open', async ({ pa
         request.onsuccess = () => {
           const db = request.result;
           const transaction = db.transaction('progress', 'readwrite');
-          transaction.objectStore('progress').put({ id: 'local', coins: 60, wonLevels: ['kanto-01'] });
+          transaction.objectStore('progress').put({
+            id: 'local', coins: 60, eevee: true,
+            wonLevels: Array.from({ length: 10 }, (_, index) => `kanto-${String(index + 1).padStart(2, '0')}`),
+          });
           transaction.onabort = () => reject(transaction.error);
           transaction.oncomplete = () => { db.close(); resolve(); };
         };
@@ -100,14 +103,29 @@ test('a previously installed version updates with another tab open', async ({ pa
     online = true;
     await page.reload();
     await expect(page.getByText('Portada servida por la red')).toBeVisible();
-    await expect(page.getByText('1/15 misiones completadas')).toBeVisible();
+    await expect(page.getByText('10/15 misiones completadas')).toBeVisible();
     await page.getByRole('button', { name: 'Pokédex' }).tap();
     await expect(page.locator('.dex-entries > li[data-unit="attacker"] > .dex-portrait img'))
       .toHaveJSProperty('naturalWidth', 34);
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByText('Portada servida por la red')).toHaveCount(0);
-    await expect(page.getByText('1/15 misiones completadas')).toBeVisible();
+    await expect(page.getByText('10/15 misiones completadas')).toBeVisible();
+    await page.clock.install();
+    await page.getByRole('button', { name: 'Pokédex' }).tap();
+    await page.getByText('Evoluciones de Eevee', { exact: true }).tap();
+    await expect(page.getByText('Piedra Trueno disponible', { exact: true })).toBeVisible();
+    await expect(page.getByRole('listitem').filter({ hasText: 'Jolteon' }).last().locator('img'))
+      .toHaveJSProperty('naturalWidth', 14);
+    await page.getByRole('button', { name: 'Elegir a Eevee' }).tap();
+    await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
+    await page.getByRole('button', { name: /Eevee · Atacante/ }).tap();
+    await page.getByRole('button', { name: 'Carril 5, casilla 1', exact: true }).tap();
+    const unit = page.getByRole('button', { name: 'Carril 5, casilla 1 ocupada' });
+    await unit.tap();
+    await page.clock.runFor(18_500);
+    await page.getByRole('button', { name: /Evolucionar a Jolteon/ }).tap();
+    await expect(unit).toHaveAttribute('title', 'Jolteon');
   } finally {
     server.close();
     server.closeAllConnections();

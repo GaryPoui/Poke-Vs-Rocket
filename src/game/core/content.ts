@@ -1,4 +1,5 @@
 import type { Catalog, DefenderStage, Level, Rate, Strike } from './types.ts';
+import { thunderStone } from './oak-shop.ts';
 
 export function lookup<T>(entries: Readonly<Record<string, T>>, id: string): T | undefined {
   return Object.hasOwn(entries, id) ? entries[id] : undefined;
@@ -39,6 +40,9 @@ function validateEvolution(id: string, stage: DefenderStage, stages: Catalog['ev
   for (let route = stage.evolution; route;) {
     integer(route.cost, `${id} evolution cost`);
     integer(route.minAge, `${id} evolution wait`);
+    if (route.requiresItem !== undefined && route.requiresItem !== thunderStone.id) {
+      throw new Error(`Unknown evolution item for ${id}: ${route.requiresItem}`);
+    }
     const target = lookup(stages, route.id);
     if (!target || seen.has(route.id)) throw new Error(`Invalid evolution for ${id}`);
     seen.add(route.id);

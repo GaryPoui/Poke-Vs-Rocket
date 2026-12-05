@@ -80,7 +80,7 @@ const segment: readonly MissionRecipe[] = [
   },
   {
     title: 'Túnel de servicio', theme: 'relay', energy: 245, coins: 160,
-    briefing: 'Las barreras del corredor de mantenimiento limitan las posiciones. Los saboteadores causan daño rápido al trabar una unidad.',
+    briefing: 'Las barreras del corredor de mantenimiento limitan las posiciones. Frená a los saboteadores y recuperá la Piedra Trueno.',
     hint: 'Colocá atacantes por detrás de tus bloqueadores.',
     blocked: [[1, 5], [2, 6], [3, 4], [3, 5], [4, 6], [5, 5]],
     waves: [
@@ -152,7 +152,7 @@ export const lateKanto = segment.map((mission, index) => {
   const level: Level = {
     id: `kanto-${order}`,
     title: mission.title,
-    version: 3,
+    version: 4,
     lanes: 5,
     columns: 8,
     initialEnergy: mission.energy,

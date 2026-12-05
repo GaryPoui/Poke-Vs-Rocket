@@ -28,6 +28,7 @@ export interface EvolutionRoute {
   id: string;
   cost: number;
   minAge: number;
+  requiresItem?: string;
 }
 
 export interface DefenderArchetype extends DefenderStage {
@@ -118,7 +119,7 @@ export type Command = Action & { tick: number; seq: number };
 export type RejectReason =
   | 'invalid-order' | 'invalid-cell' | 'occupied' | 'blocked'
   | 'unknown-archetype' | 'insufficient-energy' | 'cooldown' | 'deployment-limit'
-  | 'missing-unit' | 'no-evolution' | 'too-early' | 'no-supply';
+  | 'missing-unit' | 'no-evolution' | 'missing-evolution-item' | 'too-early' | 'no-supply';
 
 export interface BattleResult {
   attemptId: string;
@@ -153,6 +154,7 @@ export interface BattleSnapshot {
   tick: number;
   energy: number;
   supplyEnergy: number;
+  evolutionItems: readonly string[];
   wave: number;
   waveCount: number;
   gates: boolean[];

@@ -4,6 +4,8 @@ La energía se genera y consume en batalla. Las monedas persisten y se gastan en
 
 La primera versión de la tienda ofrece una Batería de campo por 40 monedas. El jugador puede equiparla antes de entrar para recibir 60 de energía en reserva. El objeto se consume al iniciar y la reserva se activa una vez. Las misiones con reserva incorporada usan su propio recurso.
 
+La victoria en Túnel de servicio otorga la Piedra Trueno permanente. La tienda indica si está disponible. Su disponibilidad se deriva de la victoria guardada y se conserva al restaurar las victorias de un respaldo.
+
 La versión jugable incluye tres encuentros de 8% por intento, una ficha de introducción en Kanto 07 y un grupo de tres premios. Eevee se obtiene en el sorteo o al ganar Kanto 15. La protección de racha para encuentros sigue como diseño pendiente.
 
 ## Valores de ensayo

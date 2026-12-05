@@ -30,3 +30,4 @@
 | 2026-12-04 | Menú y partida de borde a borde | [025-kanto-de-borde-a-borde](memories/025-kanto-de-borde-a-borde.md) |
 | 2026-12-04 | Generación eléctrica, sueño y giro de caparazón | [026-roles-de-campo](memories/026-roles-de-campo.md) |
 | 2026-12-04 | Duración y recarga del sueño de Butterfree | [027-sueno-butterfree](memories/027-sueno-butterfree.md) |
+| 2026-12-05 | Piedra Trueno y evolución de Eevee | [028-piedra-trueno](memories/028-piedra-trueno.md) |

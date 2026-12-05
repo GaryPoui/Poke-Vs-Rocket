@@ -1,7 +1,7 @@
 {
   "id": "kanto-02",
   "title": "Puente a contraluz",
-  "version": 3,
+  "version": 4,
   "lanes": 5,
   "columns": 8,
   "initialEnergy": 135,

@@ -13,7 +13,7 @@ Kanto tiene quince niveles jugables en el primer pase. Los cuatro primeros forma
 | 07 | Cruce nocturno | Leer señales de aparición con visibilidad reducida | Operativo especial habilitado |
 | 08 | Depósito sitiado | Elegir entre dos salidas protegidas con trayectorias de presión distintas | Primera recompensa de desafío |
 | 09 | Canal de carga | Reservar energía ante un convoy con señuelo | Encuentro de transporte habilitado |
-| 10 | Túnel de servicio | Reubicar frente a un saboteador que bloquea casillas anunciadas | Recompensa de objeto permanente |
+| 10 | Túnel de servicio | Reubicar frente a un saboteador que bloquea casillas anunciadas | Piedra Trueno permanente para evolucionar a Eevee |
 | 11 | Cota del viento | Interceptar amenazas aéreas durante ventanas de ráfagas | Acceso garantizado a un rol antiaéreo |
 | 12 | Señales falsas | Contrastar pistas del tablero antes de activar habilidades | Encuentro de interferencia habilitado |
 | 13 | El patio interior | Mantener dos objetivos de distinta resistencia | Nueva selección recomendada |
