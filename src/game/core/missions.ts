@@ -19,7 +19,7 @@ export const missions = [
   {
     level: outpost, order: '01', theme: 'outpost',
     briefing: 'El Equipo Rocket se acerca al puesto de investigación. Desplegá tu equipo y protegé las cinco compuertas.',
-    hint: 'Elegí un defensor y tocá una casilla. El carril 3 recibe la primera incursión.',
+    hint: 'Pikachu genera energía. Prepará el carril 3 para la primera incursión.',
     duration: '~2 min',
   },
   {

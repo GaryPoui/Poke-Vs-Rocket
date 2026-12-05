@@ -159,7 +159,7 @@ h1, h2, p { margin: 0; }
   border-radius: 3px;
 }
 .roster > button { color: #fcf1d7; }
-[data-unit="generator"], [data-role="generator"] { --accent: #f7cf77; }
+[data-unit="caterpie"], [data-role="caterpie"] { --accent: #b8cc78; }
 [data-unit="attacker"], [data-role="attacker"] { --accent: #94d595; }
 [data-unit="tank"], [data-role="tank"] { --accent: #9bbbd9; }
 [data-unit="pikachu"], [data-role="pikachu"] { --accent: #f4de6b; }
@@ -499,7 +499,7 @@ h1, h2, p { margin: 0; }
   }
   .hero-copy h1 { font-size: clamp(2.35rem, 10vw, 5.4rem); max-width: 14ch; }
   .route-progress progress { display: none; }
-  .roster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .roster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .roster-unit { display: block; min-width: 0; padding: .38rem; }
   .roster-unit .portrait { width: 32px; height: 30px; }
   .roster-unit small { font-size: .66rem; }

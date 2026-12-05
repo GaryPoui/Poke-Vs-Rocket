@@ -152,7 +152,7 @@ export const lateKanto = segment.map((mission, index) => {
   const level: Level = {
     id: `kanto-${order}`,
     title: mission.title,
-    version: 1,
+    version: 2,
     lanes: 5,
     columns: 8,
     initialEnergy: mission.energy,

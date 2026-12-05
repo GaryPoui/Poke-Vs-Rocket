@@ -1,7 +1,11 @@
 const starter = {
-  generator: {
-    id: 'generator', name: 'Caterpie', dex: '010', types: 'Bicho',
-    role: 'Generador', description: 'Produce energía',
+  pikachu: {
+    id: 'pikachu', name: 'Pikachu', dex: '025', types: 'Eléctrico',
+    role: 'Generador', description: 'Produce energía y aumenta su generación al evolucionar a Raichu.',
+  },
+  caterpie: {
+    id: 'caterpie', name: 'Caterpie', dex: '010', types: 'Bicho',
+    role: 'Tanque', description: 'Resiste golpes y se refuerza como Metapod. Butterfree puede dormir al rival que lo golpea.',
   },
   attacker: {
     id: 'attacker', name: 'Bulbasaur', dex: '001', types: 'Planta · Veneno',
@@ -9,17 +13,12 @@ const starter = {
   },
   tank: {
     id: 'tank', name: 'Squirtle', dex: '007', types: 'Agua',
-    role: 'Tanque', description: 'Bloquea el avance rival',
+    role: 'Peleador', description: 'Golpea de cerca girando el caparazón.',
   },
 } as const;
 
 export const roster = {
   ...starter,
-  pikachu: {
-    id: 'pikachu', name: 'Pikachu', dex: '025', types: 'Eléctrico',
-    role: 'Atacante', description: 'Ataca más rápido, con menos alcance',
-    unlock: 'Se suma al ganar Puente a contraluz.',
-  },
   eevee: {
     id: 'eevee', name: 'Eevee', dex: '133', types: 'Normal',
     role: 'Atacante', description: 'Defensa flexible con recarga más corta',
@@ -32,7 +31,7 @@ export const roster = {
   },
   zapdos: {
     id: 'zapdos', name: 'Zapdos', dex: '145', types: 'Eléctrico · Volador',
-    role: 'Atacante', description: 'Legendario. Largo alcance, 110 de energía y uno activo a la vez.',
+    role: 'Atacante', description: 'Ataca a larga distancia, produce energía y solo admite uno activo a la vez.',
     unlock: 'Derrotá al jefe de La última frecuencia.',
   },
 } as const;
@@ -44,18 +43,14 @@ export type Striker = Extract<FieldPokemon, { role: 'Atacante' }>['id'];
 export const evolvedSpecies = {
   'attacker-2': 'Ivysaur', 'attacker-3': 'Venusaur',
   'tank-2': 'Wartortle', 'tank-3': 'Blastoise',
+  raichu: 'Raichu', metapod: 'Metapod', butterfree: 'Butterfree',
 } as const;
-
-export function isPikachuUnlocked(wins: readonly string[]): boolean {
-  return wins.includes('kanto-02');
-}
 
 export function isEeveeUnlocked(wins: readonly string[], prizeUnlock = false): boolean {
   return prizeUnlock || wins.includes('kanto-15');
 }
 
 export function canField(id: FieldRole, wins: readonly string[], prizeUnlock = false): boolean {
-  if (id === 'pikachu') return isPikachuUnlocked(wins);
   if (id === 'eevee') return isEeveeUnlocked(wins, prizeUnlock);
   if (id === 'lapras') return wins.includes('kanto-06');
   if (id === 'zapdos') return wins.includes('kanto-15');
@@ -63,5 +58,5 @@ export function canField(id: FieldRole, wins: readonly string[], prizeUnlock = f
 }
 
 export function activeSquad(wins: readonly string[], preferred: Striker, prizeUnlock = false): readonly FieldPokemon[] {
-  return [roster.generator, roster[canField(preferred, wins, prizeUnlock) ? preferred : 'attacker'], roster.tank];
+  return [roster.pikachu, roster[canField(preferred, wins, prizeUnlock) ? preferred : 'attacker'], roster.caterpie, roster.tank];
 }

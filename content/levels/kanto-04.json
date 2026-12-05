@@ -1,7 +1,7 @@
 {
   "id": "kanto-04",
   "title": "El repetidor",
-  "version": 1,
+  "version": 2,
   "lanes": 5,
   "columns": 8,
   "initialEnergy": 160,

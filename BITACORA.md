@@ -202,3 +202,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - La portada llena el ancho y el alto disponibles. En escritorio amplio, la ruta y el equipo comparten la franja inferior. El control de pantalla completa está disponible antes de iniciar una misión y se conserva al volver a Kanto.
 - El tablero ocupa la superficie entre el HUD y los controles. Al redimensionar, los sprites conservan su proporción y los carriles siguen alineados con las casillas.
 - Los disparos eléctricos, el agua y el hielo tienen siluetas distintas. El avance del Equipo Rocket deja polvo en los carriles. Revisé capturas a 1920 × 998 y 640 × 320, las transiciones de vista y la apertura offline. [Especificación](specs/026-full-viewport/spec.md) · [Memoria](memories/025-kanto-de-borde-a-borde.md).
+
+## 2026-12-04 · Roles eléctricos, tanques y combate cercano
+
+- Pikachu se suma desde la primera misión como generador. Pasa de 12 de energía cada 7 segundos a 24 cada 6 al evolucionar a Raichu. Zapdos también genera energía y conserva su ataque.
+- Caterpie y Metapod defienden el carril. Butterfree duerme al rival que lo golpea durante 3 segundos cuando tiene lista la habilidad, con 8 segundos de recarga. Squirtle y su línea golpean de cerca con un giro de caparazón.
+- La Pokédex muestra costos, producción y sueño. Las tres etapas nuevas usan emblemas propios. Se verificaron la campaña de 15 misiones y las evoluciones con toque. [Especificación](specs/027-kanto-field-roles/spec.md) · [Memoria](memories/026-roles-de-campo.md).

@@ -165,7 +165,7 @@ export class Battle {
 
     this.#energy -= route.cost;
     evolveUnit(unit, current, next, routeId, this.#tick);
-    if (!current.income && next.income) unit.nextIncome = this.#tick + next.income.every;
+    if (next.income && current.income?.every !== next.income.every) unit.nextIncome = this.#tick + next.income.every;
     this.#emit({ type: 'evolved', unitId: unit.id });
   }
 
@@ -213,7 +213,12 @@ export class Battle {
     for (const enemy of this.#enemies) {
       const patrol = lookup(this.#catalog.enemies, enemy.archetypeId)?.patrol;
       if (!patrol) continue;
-      const age = this.#tick - enemy.deployedAt;
+      if (this.#tick < (enemy.asleepUntil ?? 0)) {
+        enemy.patrolDelay = (enemy.patrolDelay ?? 0) + 1;
+        if (enemy.movesAt !== undefined) enemy.movesAt += 1;
+        continue;
+      }
+      const age = this.#tick - enemy.deployedAt - (enemy.patrolDelay ?? 0);
       const elapsed = age % patrol.every;
       const index = Math.floor(age / patrol.every) % patrol.lanes.length;
       enemy.lane = patrol.lanes[index] ?? enemy.lane;
@@ -271,6 +276,7 @@ export class Battle {
 
   #advanceEnemies(): void {
     for (const enemy of this.#enemies) {
+      if (this.#tick < (enemy.asleepUntil ?? 0)) continue;
       const spec = lookup(this.#catalog.enemies, enemy.archetypeId);
       if (!spec) throw new Error(`Missing enemy ${enemy.archetypeId}`);
 
@@ -286,6 +292,12 @@ export class Battle {
         if (this.#tick >= enemy.nextStrike) {
           this.#hit(enemy.id, blocker, spec.attack.damage);
           enemy.nextStrike = this.#tick + spec.attack.every;
+          const sleep = this.#stage(blocker).sleepOnHit;
+          if (sleep && blocker.hp > 0 && this.#tick >= (blocker.nextSleep ?? 0)) {
+            blocker.nextSleep = this.#tick + sleep.cooldown;
+            enemy.asleepUntil = this.#tick + sleep.duration;
+            this.#emit({ type: 'sleep', enemyId: enemy.id });
+          }
         }
       } else {
         enemy.x = next;

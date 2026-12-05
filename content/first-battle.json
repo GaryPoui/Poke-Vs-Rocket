@@ -1,19 +1,26 @@
 {
   "defenders": {
-    "generator": { "hp": 36, "cost": 45, "cooldown": 100, "income": { "amount": 12, "every": 140 } },
+    "caterpie": { "hp": 240, "cost": 45, "cooldown": 160,
+      "evolution": { "id": "metapod", "cost": 55, "minAge": 280 }
+    },
     "attacker": {
       "hp": 56, "cost": 60, "cooldown": 100,
       "attack": { "damage": 12, "every": 24, "range": 4000 },
       "evolution": { "id": "attacker-2", "cost": 55, "minAge": 400 }
     },
     "tank": {
-      "hp": 240, "cost": 45, "cooldown": 160,
+      "hp": 95, "cost": 45, "cooldown": 100,
+      "attack": { "damage": 14, "every": 22, "range": 900 },
       "evolution": { "id": "tank-2", "cost": 55, "minAge": 280 }
     },
-    "pikachu": { "hp": 45, "cost": 65, "cooldown": 100, "attack": { "damage": 9, "every": 13, "range": 2700 } },
+    "pikachu": { "hp": 36, "cost": 45, "cooldown": 100, "income": { "amount": 12, "every": 140 },
+      "evolution": { "id": "raichu", "cost": 65, "minAge": 280 }
+    },
     "eevee": { "hp": 68, "cost": 55, "cooldown": 80, "attack": { "damage": 10, "every": 19, "range": 3200 } },
     "lapras": { "hp": 74, "cost": 80, "cooldown": 140, "attack": { "damage": 14, "every": 32, "range": 4000, "chillTicks": 22 } },
-    "zapdos": { "hp": 58, "cost": 110, "cooldown": 180, "maxActive": 1, "attack": { "damage": 30, "every": 42, "range": 5400 } }
+    "zapdos": { "hp": 58, "cost": 110, "cooldown": 180, "maxActive": 1,
+      "attack": { "damage": 30, "every": 42, "range": 5400 }, "income": { "amount": 18, "every": 160 }
+    }
   },
   "evolutions": {
     "attacker-2": {
@@ -21,8 +28,13 @@
       "evolution": { "id": "attacker-3", "cost": 95, "minAge": 440 }
     },
     "attacker-3": { "hp": 118, "attack": { "damage": 32, "every": 32, "range": 5000 } },
-    "tank-2": { "hp": 310, "evolution": { "id": "tank-3", "cost": 95, "minAge": 400 } },
-    "tank-3": { "hp": 374, "attack": { "damage": 15, "every": 32, "range": 2100 } }
+    "tank-2": { "hp": 150, "attack": { "damage": 18, "every": 22, "range": 1000 },
+      "evolution": { "id": "tank-3", "cost": 95, "minAge": 400 }
+    },
+    "tank-3": { "hp": 230, "attack": { "damage": 25, "every": 24, "range": 1200 } },
+    "raichu": { "hp": 62, "income": { "amount": 24, "every": 120 } },
+    "metapod": { "hp": 310, "evolution": { "id": "butterfree", "cost": 75, "minAge": 360 } },
+    "butterfree": { "hp": 245, "sleepOnHit": { "duration": 60, "cooldown": 160 } }
   },
   "enemies": {
     "scout": { "hp": 60, "speed": 25, "attack": { "damage": 9, "every": 20 } },

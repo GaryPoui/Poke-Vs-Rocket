@@ -38,11 +38,11 @@ function run(battle, actions, limit) {
 
 const defense = [
   deploy(1, 0, 4, 'attacker', 2),
-  deploy(1, 1, 0, 'generator', 4),
+  deploy(1, 1, 0, 'pikachu', 4),
   { type: 'evolve', tick: 420, seq: 2, unitId: 1, routeId: 'attacker-2' },
   deploy(650, 3, 4, 'attacker', 1),
   deploy(790, 4, 4, 'attacker', 3),
-  deploy(901, 5, 6, 'tank', 3),
+  deploy(901, 5, 6, 'caterpie', 3),
 ];
 
 test('Kanto 01 can be won deterministically with guaranteed roles and an evolution', () => {
@@ -64,7 +64,7 @@ test('Kanto 02 requires Kanto 01 and is winnable with the starting equipment', (
 
   const commands = [
     deploy(1, 0, 4, 'attacker', 2),
-    deploy(1, 1, 1, 'generator', 4),
+    deploy(1, 1, 1, 'pikachu', 4),
     deploy(211, 2, 5, 'attacker', 4),
     deploy(531, 3, 5, 'attacker', 0),
     { type: 'evolve', tick: 731, seq: 4, unitId: 1, routeId: 'attacker-2' },
@@ -77,12 +77,12 @@ test('Kanto 02 requires Kanto 01 and is winnable with the starting equipment', (
   assert.ok(!events.some(({ type }) => type === 'rejected'));
 });
 
-test('the deployable attacker follows the team and requires the bridge reward for Pikachu', () => {
-  const level = missions[0].level;
-  const blocked = createMissionBattle(level, 'locked-pikachu', 0, [], 'pikachu');
-  assert.equal(blocked.step([deploy(1, 0, 4, 'pikachu', 2)])[0].reason, 'unknown-archetype');
-  const available = createMissionBattle(level, 'available-pikachu', 0, ['kanto-02'], 'pikachu');
-  assert.equal(available.step([deploy(1, 0, 4, 'pikachu', 2)])[0].type, 'deployed');
+test('the starting team always has Pikachu and only the chosen ranged attacker', () => {
+  const mission = missions[0].level;
+  const starter = createMissionBattle(mission, 'starting-team', 0);
+  assert.equal(starter.step([deploy(1, 0, 4, 'pikachu', 2)])[0].type, 'deployed');
+  const available = createMissionBattle(mission, 'eevee-team', 0, [], 'eevee', true);
+  assert.equal(available.step([deploy(1, 0, 4, 'eevee', 2)])[0].type, 'deployed');
   assert.equal(available.step([deploy(2, 1, 3, 'attacker', 2)])[0].reason, 'unknown-archetype');
 });
 
@@ -172,13 +172,13 @@ test('Kanto 03 and 04 have winning deployments with the starting equipment', () 
   assert.equal(canPlay(relay, [bridge.level.id]), false);
   assert.ok(canPlay(relay, [nursery.level.id]));
   const nurseryDefense = [
-    deploy(1, 0, 4, 'attacker', 2), deploy(1, 1, 0, 'generator', 0),
+    deploy(1, 0, 4, 'attacker', 2), deploy(1, 1, 0, 'pikachu', 0),
     deploy(210, 2, 4, 'attacker', 1), deploy(410, 3, 4, 'attacker', 3),
     deploy(710, 4, 6, 'attacker', 0), deploy(915, 5, 6, 'attacker', 4),
     { type: 'evolve', tick: 1201, seq: 6, unitId: 1, routeId: 'attacker-2' },
   ];
   const relayDefense = [
-    deploy(1, 0, 4, 'attacker', 2), deploy(1, 1, 0, 'generator', 4),
+    deploy(1, 0, 4, 'attacker', 2), deploy(1, 1, 0, 'pikachu', 4),
     { type: 'supply', tick: 1, seq: 2 },
     deploy(120, 3, 4, 'attacker', 1), deploy(250, 4, 4, 'attacker', 3),
     { type: 'evolve', tick: 420, seq: 5, unitId: 1, routeId: 'attacker-2' },
@@ -326,25 +326,38 @@ test('Blastoise retains the blocking position and only strikes enemies within it
     evolve(281, 3, 'tank-2'),
     evolve(680, 4, 'tank-3'),
     evolve(681, 5, 'tank-3'),
-  ], 775);
+  ], 811);
   assert.deepEqual(events.filter(({ type }) => type === 'rejected').map(({ reason }) => reason),
     ['no-evolution', 'too-early', 'too-early']);
   assert.equal(events.some(({ type, sourceId }) => type === 'hit' && sourceId === 1), false);
-  assert.equal(battle.snapshot().enemies[0].x, 6600);
+  assert.equal(battle.snapshot().enemies[0].x, 5700);
   const firstHit = battle.step().find(({ type, sourceId }) => type === 'hit' && sourceId === 1);
-  assert.equal(firstHit.damage, 15);
+  assert.equal(firstHit.damage, 25);
   const { events: laterEvents, snapshot } = run(battle, [], 74);
   assert.equal(snapshot.units[0].stageId, 'tank-3');
   assert.equal(snapshot.units[0].archetypeId, 'tank');
   assert.equal(snapshot.units[0].col, 4);
   assert.equal(snapshot.energy, 55);
   const hits = laterEvents.filter(({ type, sourceId }) => type === 'hit' && sourceId === 1);
-  assert.deepEqual(hits.map(({ damage }) => damage), [15, 15]);
+  assert.deepEqual(hits.map(({ damage }) => damage), [25, 25]);
   const inLane = snapshot.enemies.find(({ lane }) => lane === 0);
   const otherLane = snapshot.enemies.find(({ lane }) => lane === 1);
-  assert.equal(inLane.hp, 15);
-  assert.equal(inLane.x, 5000);
+  assert.equal(inLane, undefined);
   assert.equal(otherLane.hp, 60);
+});
+
+test('Squirtle already attacks on deployment but only within close range', () => {
+  const mission = level([{ announceAt: 1, spawns: [
+    { at: 2, lane: 0, enemy: 'scout' }, { at: 2, lane: 1, enemy: 'scout' },
+  ] }], { initialEnergy: 50 });
+  const battle = createMissionBattle(mission, 'shell-strike', 0);
+  const { events, snapshot } = run(battle, [deploy(1, 0, 0, 'tank')], 25);
+  assert.equal(events.some(({ type }) => type === 'hit'), false);
+  assert.equal(snapshot.enemies[0].x, 1400);
+  const hit = battle.step().find(({ type }) => type === 'hit');
+  assert.equal(hit.damage, 14);
+  assert.equal(hit.targetId, snapshot.enemies[0].id);
+  assert.equal(battle.snapshot().enemies[1].hp, 60);
 });
 
 test('passive and generator income pay on their configured ticks', () => {
@@ -352,6 +365,45 @@ test('passive and generator income pay on their configured ticks', () => {
   const setup = level([wave], { passiveEnergy: { every: 3, amount: 2 } });
   const { snapshot } = run(new Battle(setup, catalog, 'energy', 2), [deploy(1, 0, 0, 'generator')], 3);
   assert.equal(snapshot.energy, 41);
+});
+
+test('Raichu increases Pikachu income and starts the faster cycle on evolution', () => {
+  const mission = level([{ announceAt: 800, spawns: [{ at: 820, lane: 1, enemy: 'scout' }] }], {
+    initialEnergy: 150, passiveEnergy: { every: 900, amount: 1 },
+  });
+  const battle = createMissionBattle(mission, 'electric-income', 0);
+  const { events, snapshot } = run(battle, [
+    deploy(1, 0, 0, 'pikachu'),
+    { type: 'evolve', tick: 281, seq: 1, unitId: 1, routeId: 'raichu' },
+  ], 521);
+  assert.deepEqual(events.filter(({ type }) => type === 'income').map(({ id, energy }) => [id.split(':')[1], energy]),
+    [['141', 12], ['401', 24], ['521', 24]]);
+  assert.equal(snapshot.units[0].stageId, 'raichu');
+  assert.equal(snapshot.energy, 100);
+});
+
+test('Butterfree sleeps its attacker after damage and respects its own cooldown', () => {
+  const mission = level([{ announceAt: 699, spawns: [{ at: 700, lane: 0, enemy: 'scout' }] }], {
+    columns: 8, initialEnergy: 200, passiveEnergy: { every: 1000, amount: 1 },
+  });
+  const battle = createMissionBattle(mission, 'butterfree', 0);
+  const { events, snapshot } = run(battle, [
+    deploy(1, 0, 7, 'caterpie'),
+    { type: 'evolve', tick: 281, seq: 1, unitId: 1, routeId: 'metapod' },
+    { type: 'evolve', tick: 641, seq: 2, unitId: 1, routeId: 'butterfree' },
+  ], 700);
+  assert.equal(snapshot.units[0].stageId, 'butterfree');
+  assert.equal(snapshot.units[0].hp, 245 - 9);
+  assert.deepEqual(events.slice(-2).map(({ type }) => type), ['hit', 'sleep']);
+  assert.equal(snapshot.enemies[0].asleepUntil, 760);
+  const nap = run(battle, [], 59);
+  assert.equal(nap.events.length, 0);
+  assert.equal(nap.snapshot.enemies[0].x, snapshot.enemies[0].x);
+  const cooldown = run(battle, [], 100);
+  assert.equal(cooldown.events.filter(({ type }) => type === 'hit').length, 5);
+  assert.equal(cooldown.events.filter(({ type }) => type === 'sleep').length, 0);
+  assert.deepEqual(battle.step().map(({ type }) => type), ['hit', 'sleep']);
+  assert.equal(battle.snapshot().enemies[0].asleepUntil, 920);
 });
 
 test('rejects unknown enemy IDs and out-of-order wave timelines before starting', () => {

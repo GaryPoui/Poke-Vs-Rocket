@@ -20,6 +20,7 @@ export interface DefenderStage {
   hp: number;
   attack?: RangedStrike;
   income?: Rate;
+  sleepOnHit?: { duration: number; cooldown: number };
   evolution?: EvolutionRoute;
 }
 
@@ -86,6 +87,7 @@ export interface Unit {
   evolvedAt?: number;
   nextStrike: number;
   nextIncome: number;
+  nextSleep?: number;
 }
 
 export interface Enemy {
@@ -95,6 +97,8 @@ export interface Enemy {
   x: number;
   hp: number;
   chilledUntil?: number;
+  asleepUntil?: number;
+  patrolDelay?: number;
   nextStrike: number;
   deployedAt: number;
   escapesAt?: number;
@@ -133,6 +137,7 @@ export type BattleEvent = { id: string } & (
   | { type: 'wave'; index: number; lanes: readonly number[] }
   | { type: 'supply'; energy: number }
   | { type: 'income'; unitId: number; energy: number }
+  | { type: 'sleep'; enemyId: number }
   | { type: 'patrol'; lane: number }
   | { type: 'encounter'; lane: number; enemy: string }
   | { type: 'encounter-defeated' | 'encounter-escaped' }

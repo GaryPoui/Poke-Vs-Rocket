@@ -1,7 +1,7 @@
 {
   "id": "kanto-01",
   "title": "Señal de auxilio",
-  "version": 1,
+  "version": 2,
   "lanes": 5,
   "columns": 8,
   "initialEnergy": 120,

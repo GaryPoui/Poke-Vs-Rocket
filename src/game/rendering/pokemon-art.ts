@@ -35,8 +35,8 @@ function officialArtwork(species: string, url: string): PokemonArtwork {
 }
 
 // Import each approved local PNG/WebP explicitly. Unregistered files are not referenced by the app.
-export const pokemonArt: Readonly<Record<PokemonStage, PokemonArtwork>> = {
-  generator: officialArtwork('caterpie', caterpie),
+export const pokemonArt: Readonly<Partial<Record<PokemonStage, PokemonArtwork>>> = {
+  caterpie: officialArtwork('caterpie', caterpie),
   attacker: officialArtwork('bulbasaur', bulbasaur),
   'attacker-2': officialArtwork('ivysaur', ivysaur),
   'attacker-3': officialArtwork('venusaur', venusaur),

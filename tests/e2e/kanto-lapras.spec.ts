@@ -8,10 +8,10 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
   await dex.tap();
   const selector = page.getByRole('combobox', { name: 'Mostrar' });
   await selector.selectOption('available');
-  await expect(page.locator('.dex-entries > li')).toHaveCount(3);
-  await selector.selectOption('pending');
   await expect(page.locator('.dex-entries > li')).toHaveCount(4);
-  await expect(page.getByText('3 de 7 Pokémon disponibles')).toBeVisible();
+  await selector.selectOption('pending');
+  await expect(page.locator('.dex-entries > li')).toHaveCount(3);
+  await expect(page.getByText('4 de 7 Pokémon disponibles')).toBeVisible();
   await expect(page.getByText('Se suma al ganar Tramo inundado.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Elegir a Lapras' })).toHaveCount(0);
   await page.evaluate(async () => {

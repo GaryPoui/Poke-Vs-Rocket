@@ -38,13 +38,13 @@ function campaignReplay(mission) {
         && defenders(boss.lane).some((unit) => unit.col < col));
       const evolve = boss && defenders(boss.lane).find((unit) => tick - unit.joinedAt >= 400
         && unit.stageId === 'attacker' && unit.col * 1000 + 500 <= boss.x);
-      if (block !== undefined && state.energy >= 45 && tick >= (state.cooldowns.tank ?? 0)) {
-        deploy('tank', boss.lane, block);
+      if (block !== undefined && state.energy >= 45 && tick >= (state.cooldowns.caterpie ?? 0)) {
+        deploy('caterpie', boss.lane, block);
       } else if (evolve && state.energy >= 55) {
         commands.push({ type: 'evolve', unitId: evolve.id, routeId: 'attacker-2', tick, seq: sequence++ });
-      } else if (!state.units.some((unit) => unit.archetypeId === 'generator') && tick < 220 && state.energy >= 45
+      } else if (!state.units.some((unit) => unit.archetypeId === 'pikachu') && tick < 220 && state.energy >= 45
         && generatorLane !== undefined) {
-        deploy('generator', generatorLane, 0);
+        deploy('pikachu', generatorLane, 0);
       } else if (shouldCover !== undefined && readyToDeploy) {
         deploy('attacker', shouldCover, attackColumns.find((col) => free(shouldCover, col)));
       } else if (shouldCover === undefined && readyToDeploy) {

@@ -35,6 +35,12 @@ export function drawFeedback(g: Phaser.GameObjects.Graphics, effect: Feedback, a
 
   if (effect.type !== 'impact' || age >= 8) return;
   const color = effect.friendly ? (shotColors[effect.style] ?? 0xe7fbb6) : 0xffa384;
+  if (effect.style === 'tank' && effect.friendly) {
+    const radius = reduced ? 12 : 12 + age;
+    g.lineStyle(2, color, (8 - age) / 8).strokeEllipse(effect.originX + 4, y + 4, radius * 2, radius);
+    g.fillStyle(0xfffbed, (8 - age) / 8).fillCircle(x, y - 4, 3);
+    return;
+  }
   const electric = effect.style === 'pikachu' || effect.style === 'zapdos';
   const muzzle = effect.originX + (effect.friendly ? 10 : -8);
   const distance = x - muzzle;
@@ -48,10 +54,6 @@ export function drawFeedback(g: Phaser.GameObjects.Graphics, effect: Feedback, a
         .lineBetween(middle - 3, center + 3, middle + 3, center - 5)
         .lineBetween(middle + 3, center - 5, head, center);
       g.fillStyle(0xfff6cc).fillCircle(head, center, 2);
-    } else if (effect.style === 'tank') {
-      g.fillStyle(color, 0.7).fillCircle(tail + 3, center + 3, 2).fillCircle(head - 7, center - 2, 3);
-      g.fillStyle(color).fillEllipse(head, center, 10, 7);
-      g.fillStyle(0xeefaff).fillCircle(head + 2, center - 1, 1.5);
     } else if (effect.style === 'lapras') {
       g.lineStyle(2, color, 0.6).lineBetween(tail, center, head - 3, center);
       g.fillStyle(color).fillTriangle(head - 5, center, head + 5, center, head, center - 5)

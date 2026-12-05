@@ -130,7 +130,11 @@ export function mountBattleView(
         const attackAge = attackTicks.get(entity.id) ?? 8;
         const thrust = reducedMotion ? 0 : Math.max(0, 1 - attackAge / 5);
         const idle = defender && !art?.idle && !reducedMotion ? Math.sin((state.tick + entity.id * 7) / 6) : 0;
-        image.setPosition(x + thrust * (defender ? 5 : -4), y + (16 + idle) * sizeFit)
+        const spinning = defender && entity.archetypeId === 'tank' && !reducedMotion && attackAge < 6;
+        const foot = y + (16 + idle) * sizeFit;
+        image.setOrigin(0.5, spinning ? 0.5 : 1)
+          .setPosition(x + thrust * (defender ? 5 : -4), spinning ? foot - image.height * scale / 2 : foot)
+          .setRotation(spinning ? (attackAge + 1) * Math.PI / 3 : 0)
           .setScale(scale * (1 + thrust * 0.12), scale * (1 - thrust * 0.08 + idle * 0.02))
           .setFlipX(hasArtwork);
         shadows.fillStyle(0x132014, 0.36).fillEllipse(x, y + 14 * sizeFit, boss ? 39 : 29, 8 * sizeFit);
@@ -148,6 +152,12 @@ export function mountBattleView(
         }
         if (!defender && state.tick < (entity.chilledUntil ?? 0)) {
           g.lineStyle(2, 0xc1f6ff, 0.83).strokeEllipse(x, y + 11 * sizeFit, 31, 9 * sizeFit);
+        }
+        if (!defender && state.tick < (entity.asleepUntil ?? 0)) {
+          const top = y - 18 * sizeFit;
+          g.fillStyle(0x26233d, 0.9).fillRoundedRect(x + 9, top - 6, 15, 13, 2);
+          g.lineStyle(2, 0xe1c8ff).lineBetween(x + 13, top - 3, x + 20, top - 3)
+            .lineBetween(x + 20, top - 3, x + 13, top + 4).lineBetween(x + 13, top + 4, x + 20, top + 4);
         }
         const healthY = y + 18 * sizeFit;
         g.fillStyle(0x1c2824).fillRect(x - 14, healthY, 28, 3);

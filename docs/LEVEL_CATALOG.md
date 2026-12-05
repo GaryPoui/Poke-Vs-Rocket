@@ -5,7 +5,7 @@ Kanto tiene quince niveles jugables en el primer pase. Los cuatro primeros forma
 | ID | Misión | Decisión central | Hito |
 | --- | --- | --- | --- |
 | 01 | Señal de auxilio | Distribuir unidades entre tres carriles activos. El tablero estándar muestra cinco desde el principio | Tutorial de energía, compuerta y evolución |
-| 02 | Puente a contraluz | Reforzar el centro estrecho y responder a un corredor por el flanco | Pikachu |
+| 02 | Puente a contraluz | Reforzar el centro estrecho y responder a un corredor por el flanco | 80 monedas en la primera victoria |
 | 03 | Vivero en alerta | Retirar una unidad sobrante para abrir espacio antes de la oleada larga | Primer objeto consumible |
 | 04 | El repetidor | Jefe con coberturas que abren ventanas en carriles alternos | Cierre del corte vertical |
 | 05 | Ruta de grava | Usar plataformas frente a enemigos con armadura ligera | Tienda regional ampliada |

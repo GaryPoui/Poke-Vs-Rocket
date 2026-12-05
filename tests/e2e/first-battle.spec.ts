@@ -13,9 +13,9 @@ test('mission art and team briefing fit mobile and desktop layouts', async ({ pa
   await expect(dex).toBeVisible();
   await expect(dex.getByRole('listitem').first()).toContainText('N.º 001 · Bulbasaur');
   await expect(dex.getByText('Veneno', { exact: true })).toBeVisible();
-  await expect(dex.getByRole('progressbar')).toHaveJSProperty('value', 3);
-  await expect(page.getByText('3 de 7 Pokémon disponibles')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Elegir a Pikachu' })).toHaveCount(0);
+  await expect(dex.getByRole('progressbar')).toHaveJSProperty('value', 4);
+  await expect(page.getByText('4 de 7 Pokémon disponibles')).toBeVisible();
+  await expect(dex.locator('[data-unit="pikachu"]')).toContainText('Genera12 cada 7 s');
   await page.getByRole('button', { name: 'Cerrar' }).tap();
   await expect(page.getByRole('button', { name: 'Pokédex' })).toBeFocused();
   await expect(page.getByRole('button', { name: 'Jugar como invitado' })).toBeDisabled();
@@ -189,9 +189,9 @@ test('guest victory can retry a save and unlocks the playable bridge', async ({ 
   await expect(page.getByText(/Último intento.*Victoria.*140 monedas/)).toBeVisible();
   await page.getByRole('button', { name: 'Pokédex' }).tap();
   await expect(page.getByText('4 de 7 Pokémon disponibles')).toBeVisible();
-  await page.getByRole('button', { name: 'Elegir a Pikachu' }).tap();
+  await page.getByRole('button', { name: 'Cerrar' }).tap();
   await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
-  await page.getByRole('button', { name: /Pikachu · Atacante/ }).tap();
+  await page.getByRole('button', { name: /Pikachu · Generador/ }).tap();
   await page.getByRole('button', { name: 'Carril 3, casilla 3' }).tap();
   await page.clock.runFor(100);
   await expect(page.getByRole('button', { name: 'Carril 3, casilla 3 ocupada' })).toHaveAttribute('title', 'Pikachu');

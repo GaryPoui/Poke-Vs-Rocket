@@ -2,6 +2,10 @@
 
 Bulbasaur se despliega como atacante inicial. Tras 20 segundos puede evolucionar a Ivysaur por 55 de energía. Ivysaur puede evolucionar a Venusaur por 95 de energía después de 22 segundos en esa etapa. Venusaur ocupa su misma casilla y tiene más vida, daño por impacto y alcance. Su ataque tarda más entre impactos que el de Ivysaur.
 
-Squirtle se despliega con 240 PS y bloquea rivales. Puede evolucionar a Wartortle por 55 de energía después de 14 segundos. Wartortle aumenta el máximo a 310 PS y evoluciona a Blastoise por 95 de energía tras otros 20 segundos. Blastoise bloquea con un máximo de 374 PS y puede golpear por 15 de daño cada 1,6 segundos, hasta 2,1 casillas al frente de su carril. [Pokédex oficial de la línea de Squirtle](https://www.pokemon.com/uk/pokedex/squirtle)
+Pikachu genera 12 de energía cada 7 segundos desde la primera misión. Tras 14 segundos puede evolucionar a Raichu por 65 de energía. Raichu inicia un nuevo ciclo y genera 24 cada 6 segundos. Zapdos genera 18 cada 8 segundos y conserva su ataque a distancia.
+
+Caterpie se despliega con 240 PS y evoluciona a Metapod por 55 de energía tras 14 segundos. Metapod tiene 310 PS. Después de otros 18 segundos puede evolucionar a Butterfree por 75 de energía. Butterfree tiene 245 PS y, al sobrevivir a un golpe, duerme a quien lo atacó durante 3 segundos. La habilidad vuelve a estar disponible 8 segundos después de activarse.
+
+Squirtle se despliega con 95 PS y golpea girando el caparazón a 0,9 casillas. Wartortle cuesta 55 de energía después de 14 segundos y sube a 150 PS y una casilla de alcance. Blastoise cuesta 95 de energía tras otros 20 segundos y golpea a 1,2 casillas con 230 PS.
 
 El catálogo indica la siguiente etapa, su costo y su espera. La edad empieza al desplegar o evolucionar. El motor conserva la vida relativa con redondeo hacia abajo y mínimo de un PS, cobra energía una vez y rechaza destinos fuera de la ruta. La selección de equipo habilita la línea desde su etapa base y cada combate vuelve a comenzar con ella. [Pokédex oficial de Venusaur](https://www.pokemon.com/us/pokedex/venusaur).

@@ -28,6 +28,10 @@ function validateStage(stage: DefenderStage, id: string): void {
     if (stage.attack.chillTicks !== undefined) integer(stage.attack.chillTicks, `${id} chill duration`);
   }
   if (stage.income) validateRate(stage.income, id);
+  if (stage.sleepOnHit) {
+    integer(stage.sleepOnHit.duration, `${id} sleep duration`);
+    integer(stage.sleepOnHit.cooldown, `${id} sleep cooldown`, stage.sleepOnHit.duration + 1);
+  }
 }
 
 function validateEvolution(id: string, stage: DefenderStage, stages: Catalog['evolutions']): void {

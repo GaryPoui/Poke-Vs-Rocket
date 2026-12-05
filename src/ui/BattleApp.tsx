@@ -46,6 +46,7 @@ function message(events: readonly BattleEvent[]): string | undefined {
     if (event.type === 'wave') return `Oleada ${event.index}. Amenazas por carril ${event.lanes.map((lane) => lane + 1).join(', ')}.`;
     if (event.type === 'gate') return `Compuerta del carril ${event.lane + 1} agotada.`;
     if (event.type === 'evolved') return 'Evolución completada.';
+    if (event.type === 'sleep') return 'Butterfree durmió al atacante.';
     if (event.type === 'removed') return 'Casilla liberada.';
     if (event.type === 'supply') return `Reserva usada. +${event.energy} de energía.`;
     if (event.type === 'patrol') return `El jefe se dirige al carril ${event.lane + 1}.`;
@@ -388,7 +389,10 @@ function BattleContent({ fullscreenControl }: { fullscreenControl: ReactNode }) 
       const stage = defenderStage(catalog, occupant);
       if (stage) {
         const reach = stage.attack ? ` · Alcance ${rangeFormat.format(stage.attack.range / CELL_WIDTH)} casillas` : '';
-        setNotice(`${speciesName(occupant) ?? 'Defensor'} · ${occupant.hp}/${stage.hp} PS${reach}`);
+        const income = stage.income ? ` · Genera ${stage.income.amount} cada ${rangeFormat.format(stage.income.every / TICKS_PER_SECOND)} s` : '';
+        const cooldown = Math.ceil(((occupant.nextSleep ?? 0) - (live.current?.tick ?? 0)) / TICKS_PER_SECOND);
+        const sleep = stage.sleepOnHit ? (cooldown > 0 ? ` · Sueño en ${cooldown} s` : ' · Sueño listo') : '';
+        setNotice(`${speciesName(occupant) ?? 'Defensor'} · ${occupant.hp}/${stage.hp} PS${reach}${income}${sleep}`);
       }
     } else if (role) {
       queue({ type: 'deploy', lane, col, archetypeId: role });

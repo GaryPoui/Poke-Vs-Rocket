@@ -7,7 +7,7 @@ import { canField, evolvedSpecies, roster } from '../game/core/kanto-roster.ts';
 import type { FieldPokemon, Striker } from '../game/core/kanto-roster.ts';
 import { lookup } from '../game/core/content.ts';
 import { CELL_WIDTH, TICKS_PER_SECOND } from '../game/core/types.ts';
-import type { Catalog, DefenderArchetype } from '../game/core/types.ts';
+import type { Catalog, DefenderArchetype, DefenderStage, Rate } from '../game/core/types.ts';
 import catalog from '../../content/first-battle.json' with { type: 'json' };
 import { getPokemonArtwork } from '../game/rendering/pokemon-art.ts';
 import { spriteCanvas } from '../game/rendering/sprites.ts';
@@ -67,6 +67,10 @@ function TypeBadges({ types }: { types: string }) {
   </span>;
 }
 
+function incomeText(income: Rate) {
+  return `${income.amount} cada ${dexNumber.format(income.every / TICKS_PER_SECOND)} s`;
+}
+
 function FieldStats({ spec }: { spec: DefenderArchetype }) {
   return <dl className="dex-stats">
     <div><dt>PS</dt><dd>{spec.hp}</dd></div>
@@ -76,19 +80,19 @@ function FieldStats({ spec }: { spec: DefenderArchetype }) {
       <div><dt>Daño</dt><dd>{spec.attack.damage}</dd></div>
       <div><dt>Alcance</dt><dd>{dexNumber.format(spec.attack.range / CELL_WIDTH)} casillas</dd></div>
     </>}
-    {spec.income && <div><dt>Genera</dt><dd>{spec.income.amount} cada {dexNumber.format(spec.income.every / TICKS_PER_SECOND)} s</dd></div>}
+    {spec.income && <div><dt>Genera</dt><dd>{incomeText(spec.income)}</dd></div>}
   </dl>;
 }
 
 function EvolutionGuide({ pokemon }: { pokemon: FieldPokemon }) {
   const definitions: Catalog = catalog;
   const base = definitions.defenders[pokemon.id];
-  const stages = new Map<keyof typeof evolvedSpecies, { cost: number; wait: number; hp: number }>();
+  const stages = new Map<keyof typeof evolvedSpecies, { cost: number; wait: number; stats: DefenderStage }>();
   for (let step = base?.evolution; step;) {
     const id = step.id as keyof typeof evolvedSpecies;
     const next = lookup(definitions.evolutions, id);
     if (!next || !Object.hasOwn(evolvedSpecies, id) || stages.has(id)) break;
-    stages.set(id, { cost: step.cost, wait: step.minAge / TICKS_PER_SECOND, hp: next.hp });
+    stages.set(id, { cost: step.cost, wait: step.minAge / TICKS_PER_SECOND, stats: next });
     step = next.evolution;
   }
   if (stages.size === 0) return null;
@@ -96,10 +100,12 @@ function EvolutionGuide({ pokemon }: { pokemon: FieldPokemon }) {
     <summary>Evoluciones de {pokemon.name}</summary>
     <ol aria-label={`Línea evolutiva de ${pokemon.name}`}>
       <li><Portrait sprite={pokemon.id} /><span><strong>{pokemon.name}</strong><small>Etapa inicial</small></span></li>
-      {Array.from(stages, ([stage, { cost, wait, hp }]) =>
+      {Array.from(stages, ([stage, { cost, wait, stats }]) =>
         <li key={stage}>
           <Portrait sprite={stage} />
-          <span><strong>{evolvedSpecies[stage]}</strong><small>{cost} de energía · {wait} s en la etapa anterior · {hp} PS</small>
+          <span><strong>{evolvedSpecies[stage]}</strong><small>{cost} de energía · {wait} s en la etapa anterior · {stats.hp} PS</small>
+            {stats.income && <small>Genera {incomeText(stats.income)}</small>}
+            {stats.sleepOnHit && <small>Al recibir un golpe, duerme al rival {stats.sleepOnHit.duration / TICKS_PER_SECOND} s · Recarga {stats.sleepOnHit.cooldown / TICKS_PER_SECOND} s</small>}
             <ArtworkCredit sprite={stage} /></span>
         </li>
       )}
