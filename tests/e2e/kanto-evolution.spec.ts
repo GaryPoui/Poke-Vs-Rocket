@@ -94,6 +94,10 @@ test('the first Kanto mission allows Squirtle to become Wartortle and then Blast
 test('Raichu produces a bigger charge and Butterfree sleeps a Rocket attacker', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');
+  await page.getByRole('button', { name: 'Pokédex' }).tap();
+  await page.getByText('Evoluciones de Caterpie', { exact: true }).tap();
+  await expect(page.getByText('Al recibir un golpe, duerme al rival 2 s · Recarga 10 s')).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar' }).tap();
   await page.getByRole('button', { name: 'Jugar como invitado' }).tap();
   await page.getByRole('button', { name: /Pikachu · Generador/ }).tap();
   await page.getByRole('button', { name: 'Carril 5, casilla 1', exact: true }).tap();
@@ -120,8 +124,16 @@ test('Raichu produces a bigger charge and Butterfree sleeps a Rocket attacker', 
   await bug.tap();
   await page.getByRole('button', { name: /Evolucionar a Butterfree/ }).tap();
   await expect(bug).toHaveAttribute('title', 'Butterfree');
+  const cooldown = page.locator('.sleep-cooldown');
   await expect.poll(async () => {
     await page.clock.runFor(100);
-    return page.getByRole('status').textContent();
-  }, { intervals: [20] }).toBe('Butterfree durmió al atacante.');
+    return [await page.getByRole('status').textContent(), await cooldown.textContent()];
+  }, { intervals: [20] }).toEqual(['Butterfree durmió al atacante.', 'Sueño en 10 s']);
+  await page.getByRole('button', { name: 'Pausa' }).tap();
+  const paused = await cooldown.textContent();
+  await page.clock.runFor(2200);
+  await expect(cooldown).toHaveText(paused!);
+  await page.getByRole('button', { name: 'Continuar' }).tap();
+  await page.clock.runFor(2200);
+  await expect(cooldown).not.toHaveText(paused!);
 });

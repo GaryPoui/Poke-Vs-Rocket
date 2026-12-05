@@ -34,7 +34,7 @@
     "tank-3": { "hp": 230, "attack": { "damage": 25, "every": 24, "range": 1200 } },
     "raichu": { "hp": 62, "income": { "amount": 24, "every": 120 } },
     "metapod": { "hp": 310, "evolution": { "id": "butterfree", "cost": 75, "minAge": 360 } },
-    "butterfree": { "hp": 245, "sleepOnHit": { "duration": 60, "cooldown": 160 } }
+    "butterfree": { "hp": 245, "sleepOnHit": { "duration": 40, "cooldown": 200 } }
   },
   "enemies": {
     "scout": { "hp": 60, "speed": 25, "attack": { "damage": 9, "every": 20 } },

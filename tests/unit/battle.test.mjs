@@ -395,15 +395,35 @@ test('Butterfree sleeps its attacker after damage and respects its own cooldown'
   assert.equal(snapshot.units[0].stageId, 'butterfree');
   assert.equal(snapshot.units[0].hp, 245 - 9);
   assert.deepEqual(events.slice(-2).map(({ type }) => type), ['hit', 'sleep']);
-  assert.equal(snapshot.enemies[0].asleepUntil, 760);
-  const nap = run(battle, [], 59);
+  assert.equal(snapshot.enemies[0].asleepUntil, 740);
+  assert.equal(snapshot.units[0].nextSleep, 900);
+  const nap = run(battle, [], 39);
   assert.equal(nap.events.length, 0);
   assert.equal(nap.snapshot.enemies[0].x, snapshot.enemies[0].x);
-  const cooldown = run(battle, [], 100);
-  assert.equal(cooldown.events.filter(({ type }) => type === 'hit').length, 5);
+  assert.deepEqual(battle.step().map(({ type }) => type), ['hit']);
+  assert.equal(battle.snapshot().tick, 740);
+  const cooldown = run(battle, [], 159);
+  assert.equal(cooldown.events.filter(({ type }) => type === 'hit').length, 7);
   assert.equal(cooldown.events.filter(({ type }) => type === 'sleep').length, 0);
   assert.deepEqual(battle.step().map(({ type }) => type), ['hit', 'sleep']);
-  assert.equal(battle.snapshot().enemies[0].asleepUntil, 920);
+  assert.equal(battle.snapshot().enemies[0].asleepUntil, 940);
+});
+
+test('a sleeping Rocket boss delays its patrol without repeating its warning', () => {
+  const mission = level([{ announceAt: 699, spawns: [{ at: 700, lane: 2, enemy: 'relay-boss' }] }], {
+    columns: 8, initialEnergy: 200, passiveEnergy: { every: 1000, amount: 1 },
+  });
+  const battle = createMissionBattle(mission, 'sleeping-patrol', 0);
+  const { events, snapshot } = run(battle, [
+    deploy(1, 0, 7, 'caterpie', 2),
+    { type: 'evolve', tick: 281, seq: 1, unitId: 1, routeId: 'metapod' },
+    { type: 'evolve', tick: 641, seq: 2, unitId: 1, routeId: 'butterfree' },
+  ], 838);
+  assert.equal(snapshot.enemies[0].lane, 2);
+  assert.equal(snapshot.enemies[0].movesAt, 839);
+  assert.deepEqual(events.filter(({ type }) => type === 'patrol').map(({ lane }) => lane), [1]);
+  battle.step();
+  assert.equal(battle.snapshot().enemies[0].lane, 1);
 });
 
 test('rejects unknown enemy IDs and out-of-order wave timelines before starting', () => {

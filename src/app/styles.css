@@ -440,7 +440,9 @@ h1, h2, p { margin: 0; }
 .evolve-action small { color: #d7e4b6; line-height: 1.1; }
 .unit-actions .evolve-action { border-color: #8bb471; color: #e7f3cf; }
 .evolve-action small { line-height: 1; }
-.controls > p { color: #d3dfbf; margin-top: .3rem; font-size: .85rem; min-height: 1.3rem; }
+.combat-status { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; column-gap: .5rem; color: #d3dfbf; margin-top: .3rem; font-size: .85rem; min-height: 1.3rem; }
+.sleep-cooldown { color: #e5d6ff; background: #352b4c; border-radius: .22rem; padding-inline: .3rem; white-space: nowrap; font: 750 .72rem/1.4 var(--mono); }
+.sleep-cooldown[data-ready="true"] { color: #fcf1ff; background: #543a69; }
 
 .result { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; background: #10211caa; }
 .result-panel { text-align: center; width: min(90%, 29rem); padding: .85rem; background: #1b3028; border: 1px solid #9b9a68; box-shadow: 0 10px 50px #07110bc0; }
@@ -475,7 +477,7 @@ h1, h2, p { margin: 0; }
   .hud { padding: 0 .38rem; }
   .stats { gap: .5rem; }
   .controls { padding: .22rem .38rem .15rem; }
-  .controls > p { min-height: 1.05rem; margin-top: .2rem; font-size: .75rem; }
+  .combat-status { min-height: 1.05rem; margin-top: .2rem; font-size: .75rem; }
   .roles .portrait { width: 25px; height: 26px; }
   .roles strong { font-size: .8rem; }
   .roles small { font-size: .59rem; }

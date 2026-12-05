@@ -4,7 +4,7 @@ Bulbasaur se despliega como atacante inicial. Tras 20 segundos puede evolucionar
 
 Pikachu genera 12 de energía cada 7 segundos desde la primera misión. Tras 14 segundos puede evolucionar a Raichu por 65 de energía. Raichu inicia un nuevo ciclo y genera 24 cada 6 segundos. Zapdos genera 18 cada 8 segundos y conserva su ataque a distancia.
 
-Caterpie se despliega con 240 PS y evoluciona a Metapod por 55 de energía tras 14 segundos. Metapod tiene 310 PS. Después de otros 18 segundos puede evolucionar a Butterfree por 75 de energía. Butterfree tiene 245 PS y, al sobrevivir a un golpe, duerme a quien lo atacó durante 3 segundos. La habilidad vuelve a estar disponible 8 segundos después de activarse.
+Caterpie se despliega con 240 PS y evoluciona a Metapod por 55 de energía tras 14 segundos. Metapod tiene 310 PS. Después de otros 18 segundos puede evolucionar a Butterfree por 75 de energía. Butterfree tiene 245 PS y, al sobrevivir a un golpe, duerme a quien lo atacó durante 2 segundos. La habilidad vuelve a estar disponible 10 segundos después de activarse. Al seleccionar a Butterfree, el HUD muestra el tiempo restante de recarga.
 
 Squirtle se despliega con 95 PS y golpea girando el caparazón a 0,9 casillas. Wartortle cuesta 55 de energía después de 14 segundos y sube a 150 PS y una casilla de alcance. Blastoise cuesta 95 de energía tras otros 20 segundos y golpea a 1,2 casillas con 230 PS.
 

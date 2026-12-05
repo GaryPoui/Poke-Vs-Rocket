@@ -29,3 +29,4 @@
 | 2026-12-04 | Pantalla completa, animaciones y sprites Rocket | [024-combate-pantalla-completa](memories/024-combate-pantalla-completa.md) |
 | 2026-12-04 | Menú y partida de borde a borde | [025-kanto-de-borde-a-borde](memories/025-kanto-de-borde-a-borde.md) |
 | 2026-12-04 | Generación eléctrica, sueño y giro de caparazón | [026-roles-de-campo](memories/026-roles-de-campo.md) |
+| 2026-12-04 | Duración y recarga del sueño de Butterfree | [027-sueno-butterfree](memories/027-sueno-butterfree.md) |

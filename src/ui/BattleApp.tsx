@@ -369,6 +369,9 @@ function BattleContent({ fullscreenControl }: { fullscreenControl: ReactNode }) 
   const range = selectedStage?.attack?.range;
   const evolutionTarget = evolution && lookup(evolvedSpecies, evolution.id);
   const evolutionSeconds = unit && evolution && state ? Math.ceil(evolutionWait(unit, evolution, state.tick) / TICKS_PER_SECOND) : 0;
+  const sleepSeconds = unit && selectedStage?.sleepOnHit && state
+    ? Math.max(0, Math.ceil(((unit.nextSleep ?? 0) - state.tick) / TICKS_PER_SECOND))
+    : null;
   const wave = state ? level.waves[state.wave] : undefined;
   const seconds = wave && state ? Math.ceil((wave.announceAt - state.tick) / TICKS_PER_SECOND) : null;
   const openGates = state?.gates.filter(Boolean).length ?? 0;
@@ -390,9 +393,7 @@ function BattleContent({ fullscreenControl }: { fullscreenControl: ReactNode }) 
       if (stage) {
         const reach = stage.attack ? ` · Alcance ${rangeFormat.format(stage.attack.range / CELL_WIDTH)} casillas` : '';
         const income = stage.income ? ` · Genera ${stage.income.amount} cada ${rangeFormat.format(stage.income.every / TICKS_PER_SECOND)} s` : '';
-        const cooldown = Math.ceil(((occupant.nextSleep ?? 0) - (live.current?.tick ?? 0)) / TICKS_PER_SECOND);
-        const sleep = stage.sleepOnHit ? (cooldown > 0 ? ` · Sueño en ${cooldown} s` : ' · Sueño listo') : '';
-        setNotice(`${speciesName(occupant) ?? 'Defensor'} · ${occupant.hp}/${stage.hp} PS${reach}${income}${sleep}`);
+        setNotice(`${speciesName(occupant) ?? 'Defensor'} · ${occupant.hp}/${stage.hp} PS${reach}${income}`);
       }
     } else if (role) {
       queue({ type: 'deploy', lane, col, archetypeId: role });
@@ -544,10 +545,15 @@ function BattleContent({ fullscreenControl }: { fullscreenControl: ReactNode }) 
         {unit && removal && <button type="button" onClick={() => { queue({ type: 'remove', unitId: unit.id }); setUnitId(null); setRemoval(false); }}>Confirmar retirada</button>}
       </div>}
       </div>
-      <p role="status">{portrait ? 'Girá el dispositivo para continuar.'
-        : paused ? 'Partida en pausa.'
-        : sceneStatus === 'loading' ? 'Cargando campo de batalla…'
-        : sceneStatus === 'error' ? 'No se pudo cargar el campo de batalla.' : notice}</p>
+      <div className="combat-status">
+        <p role="status">{portrait ? 'Girá el dispositivo para continuar.'
+          : paused ? 'Partida en pausa.'
+          : sceneStatus === 'loading' ? 'Cargando campo de batalla…'
+          : sceneStatus === 'error' ? 'No se pudo cargar el campo de batalla.' : notice}</p>
+        {sleepSeconds !== null && <span className="sleep-cooldown" data-ready={sleepSeconds === 0}>
+          {sleepSeconds === 0 ? 'Sueño listo' : `Sueño en ${sleepSeconds} s`}
+        </span>}
+      </div>
       {sceneStatus === 'error' && <button type="button" onClick={() => {
         setSceneStatus('loading');
         setSceneRetry((value) => value + 1);

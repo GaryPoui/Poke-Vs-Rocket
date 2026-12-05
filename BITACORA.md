@@ -208,3 +208,8 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Pikachu se suma desde la primera misión como generador. Pasa de 12 de energía cada 7 segundos a 24 cada 6 al evolucionar a Raichu. Zapdos también genera energía y conserva su ataque.
 - Caterpie y Metapod defienden el carril. Butterfree duerme al rival que lo golpea durante 3 segundos cuando tiene lista la habilidad, con 8 segundos de recarga. Squirtle y su línea golpean de cerca con un giro de caparazón.
 - La Pokédex muestra costos, producción y sueño. Las tres etapas nuevas usan emblemas propios. Se verificaron la campaña de 15 misiones y las evoluciones con toque. [Especificación](specs/027-kanto-field-roles/spec.md) · [Memoria](memories/026-roles-de-campo.md).
+
+## 2026-12-04 · Ajuste del sueño de Butterfree
+
+- El sueño dura 2 segundos y la recarga, 10 segundos desde la activación. Al seleccionar a Butterfree, el HUD muestra la cuenta regresiva y la mantiene fija durante la pausa.
+- La prueba de simulación comprobó el primer ataque después de despertar y la siguiente activación en el límite de recarga. Un jefe dormido retrasa su patrulla y anuncia su próximo cambio de carril una sola vez. Pasaron la campaña, 24 pruebas de navegador y las dos pruebas offline. [Especificación](specs/028-butterfree-sleep/spec.md) · [Memoria](memories/027-sueno-butterfree.md).
