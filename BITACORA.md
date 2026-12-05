@@ -190,3 +190,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - Verifiqué la PWA publicada, el guardado de una victoria, la recarga sin conexión y la apertura del acceso de Google en Chromium. Pasaron TypeScript, 26 verificaciones de motor y diseño y los dos escenarios offline locales. [CI de la corrección](https://github.com/GaryPoui/Poke-Vs-Rocket/actions/runs/47395817054).
 - El nuevo modo `--webkit` completó la primera misión por toque en un iPhone 13 emulado, guardó la victoria y reabrió el combate en modo sin conexión.
 - La CLI rechazó el vínculo con GitHub. ADB no encontró un teléfono conectado. Dejé documentados el vínculo y la sesión de prueba en teléfonos físicos. [Publicación](docs/DEPLOYMENT.md) · [Pruebas](docs/TESTING_STRATEGY.md) · [Memoria](memories/023-validacion-publicacion-kanto.md).
+
+## 2026-12-04 · Pantalla completa y animación del combate
+
+- El tablero aprovecha el ancho disponible. El HUD reordena controles y lectura de energía, y el botón ⛶ activa pantalla completa o la vista ampliada del navegador.
+- Los Pokémon reaccionan al atacar y el tablero muestra proyectiles, impactos, despliegues y energía producida. Nueve sprites originales distinguen a los agentes, operativos y vehículos del Equipo Rocket.
+- Revisé los encuadres de escritorio y de 640 × 320. Chromium verificó pantalla completa nativa, vista ampliada, un proyectil salido de Bulbasaur frente al recluta y el aviso de +12 por Caterpie. [Especificación](specs/025-immersive-battle/spec.md) · [Memoria](memories/024-combate-pantalla-completa.md).

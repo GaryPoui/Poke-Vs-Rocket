@@ -65,6 +65,7 @@ function speciesName(unit: Unit) {
 export function BattleApp() {
   const { audio, sound, soundAvailable, toggleSound, unlock } = useBattleAudio();
   const canvas = useRef<HTMLDivElement>(null);
+  const terminal = useRef<HTMLElement>(null);
   const battle = useRef<ReturnType<typeof createMissionBattle> | null>(null);
   const live = useRef<BattleSnapshot | null>(null);
   const feedback = useRef<Feedback[]>([]);
@@ -83,6 +84,8 @@ export function BattleApp() {
   const [wins, setWins] = useState<readonly string[]>([]);
   const [striker, setStriker] = useState<Striker>('attacker');
   const [paused, setPaused] = useState(false);
+  const [fullScreen, setFullScreen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [portrait, setPortrait] = useState(() => matchMedia(orientation).matches);
   const [selection, setSelection] = useState<FieldRole | null>(null);
   const [unitId, setUnitId] = useState<number | null>(null);
@@ -125,14 +128,31 @@ export function BattleApp() {
     const media = matchMedia(orientation);
     const resize = () => setPortrait(media.matches);
     const visibility = () => { if (document.hidden) setPaused(true); };
+    const fullscreen = () => setFullScreen(Boolean(terminal.current && document.fullscreenElement === terminal.current));
     media.addEventListener('change', resize);
     document.addEventListener('visibilitychange', visibility);
+    document.addEventListener('fullscreenchange', fullscreen);
     void refreshProfile().catch(() => setNotice('El navegador no pudo abrir el guardado.'));
     return () => {
       media.removeEventListener('change', resize);
       document.removeEventListener('visibilitychange', visibility);
+      document.removeEventListener('fullscreenchange', fullscreen);
     };
   }, []);
+
+  async function toggleFullscreen() {
+    const field = terminal.current;
+    if (!field) return;
+    if (document.fullscreenElement === field) await document.exitFullscreen().catch(() => undefined);
+    else if (expanded) setExpanded(false);
+    else if (document.fullscreenEnabled && field.requestFullscreen) {
+      try {
+        await field.requestFullscreen();
+      } catch {
+        if (terminal.current === field) setExpanded(true);
+      }
+    } else setExpanded(true);
+  }
 
   useEffect(() => {
     const parent = canvas.current;
@@ -315,6 +335,11 @@ export function BattleApp() {
   }
 
   function returnToCampaign(advance: boolean) {
+    if (terminal.current && document.fullscreenElement === terminal.current) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+    setFullScreen(false);
+    setExpanded(false);
     battle.current = null;
     live.current = null;
     commands.current = [];
@@ -398,13 +423,20 @@ export function BattleApp() {
   const finalWon = mission.order === missions.at(-1)?.order && state.result?.outcome === 'victory';
   const warningLane = boss?.movesAt !== undefined && boss.movesAt - state.tick <= 35 ? boss.nextLane : undefined;
   const blockedLabel = mission.theme === 'bridge' ? 'agua' : mission.theme === 'nursery' ? 'bancal' : 'bloqueada';
+  const produced = feedback.current.reduce((total, effect) => effect.type === 'income' ? total + effect.energy : total, 0);
+  const screenLabel = fullScreen ? 'Salir de pantalla completa' : expanded ? 'Salir de vista ampliada' : 'Pantalla completa';
 
-  return <main className="field-terminal" data-terrain={mission.theme}>
+  return <main ref={terminal} className="field-terminal" data-terrain={mission.theme} data-expanded={expanded}
+    onKeyDown={(event) => {
+      if (expanded && event.key === 'Escape' && !exitDialog.current?.open) setExpanded(false);
+    }}>
     <div className="mission-desk">
     <header className="hud">
       <div className="title"><span>KANTO · MISIÓN {mission.order}</span><h1>{level.title}</h1></div>
       <div className="stats">
-        <span className="charge"><small>Energía</small><strong><i aria-hidden="true">ϟ</i> {state.energy}</strong></span>
+        <span className="charge"><small>Energía</small><strong><i aria-hidden="true">ϟ</i> {state.energy}</strong>
+          {produced > 0 && <b className="income" aria-hidden="true">+{produced}</b>}
+        </span>
         {boss ? <span className="boss-state" aria-label={`Estado del ${bossName}`}>
           <small>{bossName} · {boss.hp} PS</small>
           <b>{boss.shielded ? 'Blindado' : 'Expuesto'}</b>
@@ -412,6 +444,10 @@ export function BattleApp() {
         <span className="round"><small>Oleada {state.wave}/{level.waves.length}</small>
           <progress aria-label="Avance de oleadas" value={state.wave} max={level.waves.length} />
           <span>{seconds !== null ? `Próxima en ${seconds} s` : 'Última defensa'}</span></span>
+        <button className="fullscreen-toggle" type="button" aria-label={screenLabel} title={screenLabel}
+          aria-pressed={fullScreen || expanded} onClick={() => void toggleFullscreen()}>
+          <span aria-hidden="true">{fullScreen || expanded ? '×' : '⛶'}</span>
+        </button>
         {!state.result && <button type="button" onClick={() => {
           if (paused && sound) unlock();
           setPaused(!paused);

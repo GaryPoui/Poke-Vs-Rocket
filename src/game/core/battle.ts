@@ -178,6 +178,7 @@ export class Battle {
       if (income && this.#tick >= unit.nextIncome) {
         this.#energy += income.amount;
         unit.nextIncome = this.#tick + income.every;
+        this.#emit({ type: 'income', unitId: unit.id, energy: income.amount });
       }
     }
   }

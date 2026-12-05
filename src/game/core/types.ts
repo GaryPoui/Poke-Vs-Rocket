@@ -132,6 +132,7 @@ export type BattleEvent = { id: string } & (
   | { type: 'deployed' | 'removed' | 'evolved'; unitId: number }
   | { type: 'wave'; index: number; lanes: readonly number[] }
   | { type: 'supply'; energy: number }
+  | { type: 'income'; unitId: number; energy: number }
   | { type: 'patrol'; lane: number }
   | { type: 'encounter'; lane: number; enemy: string }
   | { type: 'encounter-defeated' | 'encounter-escaped' }

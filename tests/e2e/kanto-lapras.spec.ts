@@ -54,6 +54,7 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
 
   const pixels = () => page.locator('canvas').evaluate((canvas: HTMLCanvasElement) =>
     Array.from(canvas.getContext('2d')!.getImageData(420, 100, 56, 50).data));
+  await page.clock.runFor(850);
   const staticFrame = await pixels();
   await page.clock.runFor(750);
   expect(await pixels()).toEqual(staticFrame);

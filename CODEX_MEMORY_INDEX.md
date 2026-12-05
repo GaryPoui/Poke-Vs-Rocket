@@ -26,3 +26,4 @@
 | 2026-12-04 | Sprites oficiales del equipo de Kanto | [021-sprites-oficiales-kanto](memories/021-sprites-oficiales-kanto.md) |
 | 2026-12-04 | Actualización de Kanto en pestañas abiertas | [022-actualizacion-kanto](memories/022-actualizacion-kanto.md) |
 | 2026-12-04 | Verificación de la publicación de Kanto | [023-validacion-publicacion-kanto](memories/023-validacion-publicacion-kanto.md) |
+| 2026-12-04 | Pantalla completa, animaciones y sprites Rocket | [024-combate-pantalla-completa](memories/024-combate-pantalla-completa.md) |

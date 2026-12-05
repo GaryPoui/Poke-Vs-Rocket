@@ -2,17 +2,18 @@ import Phaser from 'phaser';
 import catalog from '../../../content/first-battle.json' with { type: 'json' };
 import type { Mission } from '../core/missions.ts';
 import type { BattleSnapshot } from '../core/types.ts';
-import { FIELD_WIDTH, FIELD_HEIGHT, GRID_LEFT, GRID_WIDTH, fieldCanvas } from './field-art.ts';
+import { FIELD_WIDTH, FIELD_HEIGHT, fieldCanvas } from './field-art.ts';
+import { drawFeedback } from './combat-effects.ts';
 import { point } from './field-feedback.ts';
 import type { Feedback } from './field-feedback.ts';
 import { getPokemonArtwork, pokemonArt } from './pokemon-art.ts';
 import { sprites, spriteCanvas } from './sprites.ts';
 import type { Sprite } from './sprites.ts';
+import { rocketCanvas, rocketFrame, rocketIds } from './rocket-art.ts';
+import type { RocketId } from './rocket-art.ts';
 
 const health = new Map(Object.entries({ ...catalog.defenders, ...catalog.evolutions, ...catalog.enemies })
   .map(([id, entry]) => [id, entry.hp]));
-const encounterSprite: Readonly<Record<string, string>> = { messenger: 'runner', courier: 'guard', interferer: 'saboteur' };
-
 export function mountBattleView(
   parent: HTMLElement,
   mission: Mission,
@@ -24,6 +25,7 @@ export function mountBattleView(
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   class Field extends Phaser.Scene {
     #actors = new Map<number, Phaser.GameObjects.Image>();
+    #shadows?: Phaser.GameObjects.Graphics;
     #effects?: Phaser.GameObjects.Graphics;
     #last?: BattleSnapshot | null;
     #lastReducedMotion?: boolean;
@@ -45,6 +47,14 @@ export function mountBattleView(
       for (const sprite of Object.keys(sprites) as Sprite[]) {
         this.textures.addCanvas(sprite, spriteCanvas(sprite));
       }
+      for (const id of rocketIds) {
+        const sheet = rocketCanvas(id);
+        const texture = this.textures.addCanvas(`rocket-${id}`, sheet);
+        for (let left = 0; left < sheet.width; left += sheet.height) {
+          texture?.add(String(left / sheet.height), 0, left, 0, sheet.height, sheet.height);
+        }
+      }
+      this.#shadows = this.add.graphics();
       this.#effects = this.add.graphics().setDepth(2);
       ready();
     }
@@ -52,8 +62,10 @@ export function mountBattleView(
     update() {
       const state = read();
       const g = this.#effects;
+      const shadows = this.#shadows;
       const reducedMotion = motion.matches;
-      if (!g || (state === this.#last && reducedMotion === this.#lastReducedMotion)) return;
+      if (!g || !shadows || (state === this.#last && reducedMotion === this.#lastReducedMotion)) return;
+      const previous = this.#last?.attemptId === state?.attemptId ? this.#last : null;
       if (this.#last && state?.attemptId !== this.#last.attemptId) {
         for (const image of this.#actors.values()) image.destroy();
         this.#actors.clear();
@@ -61,13 +73,19 @@ export function mountBattleView(
       this.#last = state;
       this.#lastReducedMotion = reducedMotion;
       g.clear();
+      shadows.clear();
       if (!state) return;
 
+      const effects = readFeedback();
+      const attackTicks = new Map<number, number>();
+      for (const effect of effects) {
+        if (effect.type === 'impact') attackTicks.set(effect.sourceId, state.tick - effect.tick);
+      }
+      const enemyPositions = new Map(previous?.enemies.map((enemy) => [enemy.id, enemy.x]));
       const visible = new Set<number>();
       for (const entity of [...state.units, ...state.enemies]) {
         const defender = 'stageId' in entity;
         const id = defender ? entity.stageId : entity.archetypeId;
-        const marker = encounterSprite[id] ?? id;
         const artwork = `pokemon-${id}`;
         const art = defender ? getPokemonArtwork(id) : undefined;
         let frame = art?.frame?.index;
@@ -77,22 +95,29 @@ export function mountBattleView(
         }
         const hasArtwork = defender && this.textures.exists(artwork)
           && (frame === undefined || this.textures.get(artwork).has(String(frame)));
-        const sprite = hasArtwork ? artwork : marker;
-        const imageFrame = hasArtwork ? frame : undefined;
+        const sprite = defender ? (hasArtwork ? artwork : id) : `rocket-${id}`;
+        const walking = !defender && !reducedMotion && enemyPositions.get(entity.id) !== entity.x;
+        const imageFrame = defender ? (hasArtwork ? frame : undefined)
+          : rocketFrame(id as RocketId, state.tick - entity.deployedAt, walking);
         const { x, y } = point(entity, level);
         visible.add(entity.id);
         let image = this.#actors.get(entity.id);
         if (!image) {
-          image = this.add.image(x, y, sprite, imageFrame).setDepth(1);
+          image = this.add.image(x, y, sprite, imageFrame).setDepth(1).setOrigin(0.5, 1);
           this.#actors.set(entity.id, image);
         }
         if (image.texture.key !== sprite) image.setTexture(sprite, imageFrame);
         else if (imageFrame !== undefined && String(image.frame.name) !== String(imageFrame)) image.setFrame(imageFrame);
         const boss = !defender && entity.movesAt !== undefined;
-        const scale = boss || (defender && id.endsWith('-3')) ? 3.2
-          : defender && id.endsWith('-2') ? 3 : 2.6;
-        const textureScale = sprite === artwork ? 17 / Math.max(image.width, image.height) : 1;
-        image.setPosition(x, y - 2).setScale(scale * textureScale).setFlipX(hasArtwork);
+        const size = boss || (defender && id.endsWith('-3')) ? 43 : id.endsWith('-2') ? 41 : 37;
+        const scale = size / Math.max(image.width, image.height);
+        const attackAge = attackTicks.get(entity.id) ?? 8;
+        const thrust = reducedMotion ? 0 : Math.max(0, 1 - attackAge / 5);
+        const idle = defender && !art?.idle && !reducedMotion ? Math.sin((state.tick + entity.id * 7) / 6) : 0;
+        image.setPosition(x + thrust * (defender ? 5 : -4), y + 16 + idle)
+          .setScale(scale * (1 + thrust * 0.12), scale * (1 - thrust * 0.08 + idle * 0.02))
+          .setFlipX(hasArtwork);
+        shadows.fillStyle(0x132014, 0.36).fillEllipse(x, y + 14, boss ? 39 : 29, 8);
         if (boss && entity.shielded) {
           g.lineStyle(2, 0xb2e8eb, 0.85).strokeRoundedRect(x - 24, y - 24, 48, 42, 6);
         }
@@ -113,23 +138,7 @@ export function mountBattleView(
           this.#actors.delete(id);
         }
       }
-      for (const effect of readFeedback()) {
-        const age = state.tick - effect.tick;
-        if (effect.type === 'impact' && age < 6 && !reducedMotion) {
-          const color = effect.friendly ? 0xe7fbb6 : 0xffbc7c;
-          g.lineStyle(2, color, (6 - age) / 6).lineBetween(effect.originX, effect.y - 3, effect.x, effect.y - 3);
-          g.fillStyle(color, (6 - age) / 6).fillRect(effect.x - 2, effect.y - 8 - age, 4, 8);
-        }
-        if (effect.type === 'evolution' && age < 15) {
-          const radius = reducedMotion ? 19 : 17 + age;
-          g.lineStyle(3, 0xd6ffc0, reducedMotion ? 0.7 : (15 - age) / 15).strokeCircle(effect.x, effect.y, radius);
-        }
-        if (effect.type === 'pulse' && age < 15) {
-          const pulseHeight = reducedMotion ? 4 : 28;
-          g.fillStyle(0x8be3d5, reducedMotion ? 0.65 : (15 - age) / 22)
-            .fillRect(GRID_LEFT, effect.y - pulseHeight / 2, GRID_WIDTH, pulseHeight);
-        }
-      }
+      for (const effect of effects) drawFeedback(g, effect, state.tick - effect.tick, reducedMotion);
     }
   }
 
