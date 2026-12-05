@@ -213,3 +213,4 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 
 - El sueño dura 2 segundos y la recarga, 10 segundos desde la activación. Al seleccionar a Butterfree, el HUD muestra la cuenta regresiva y la mantiene fija durante la pausa.
 - La prueba de simulación comprobó el primer ataque después de despertar y la siguiente activación en el límite de recarga. Un jefe dormido retrasa su patrulla y anuncia su próximo cambio de carril una sola vez. Pasaron la campaña, 24 pruebas de navegador y las dos pruebas offline. [Especificación](specs/028-butterfree-sleep/spec.md) · [Memoria](memories/027-sueno-butterfree.md).
+- La revisión móvil detectó 16 px de desbordamiento horizontal en WebKit a 844 × 390. El HUD ajusta el ancho de sus columnas y mantiene visible el botón de pausa. Verificado por toque a 640 × 320 y 740 × 360 en Chromium y a 844 × 390 en WebKit.

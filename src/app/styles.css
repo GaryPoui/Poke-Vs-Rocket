@@ -352,19 +352,19 @@ h1, h2, p { margin: 0; }
 }
 .title span { display: block; color: var(--scene-accent); font: 750 .66rem/1.2 var(--mono); letter-spacing: .1em; }
 .title h1 { margin-top: .13rem; font: 800 clamp(1.08rem, 3vw, 1.8rem)/1 var(--display); }
-.stats { gap: .8rem; }
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; gap: .8rem; }
 .stats strong { font: 800 1.16rem/1.1 var(--mono); }
 .charge { position: relative; min-width: 4.4rem; }
 .charge strong { color: #ffdc82; }
 .charge i { font-style: normal; }
 .charge .income { position: absolute; top: 0; right: 0; color: #2e2a16; background: #ffe49b; padding-inline: .2rem; border-radius: .2rem; font: 800 .65rem/1.35 var(--mono); }
-.stats .round { min-width: 5.55rem; }
+.stats .round { width: 5.55rem; }
 .boss-state b { display: block; color: #ffc0a0; font: 800 .85rem var(--mono); }
 .unit-actions .resupply { border-color: #c7a15b; background-color: #3d4329; color: #ffe1a2; }
 .round > span, .hud small { font-size: .65rem; color: var(--hud-muted); display: block; }
 .hud button { color: #fff5dd; background: #253f39; border-color: #6a8972; }
 .hud button:focus-visible { outline-color: var(--gold); }
-.fullscreen-toggle { padding: 0; flex: 0 0 44px; font: 700 1.4rem/1 system-ui; }
+.fullscreen-toggle { width: 44px; padding: 0; flex: 0 0 44px; font: 700 1.4rem/1 system-ui; }
 .masthead .fullscreen-toggle { background: #fdf7e9; border-color: #b6a987; }
 .stats progress { display: block; width: 100%; height: .35rem; accent-color: var(--scene-accent); }
 
@@ -514,7 +514,7 @@ h1, h2, p { margin: 0; }
 @media (orientation: landscape) and (max-width: 700px) {
   .hud, .stats { gap: .34rem; }
   .title span { letter-spacing: .04em; }
-  .stats .round { min-width: 0; }
+  .stats .round { width: 4.65rem; }
   .charge { min-width: 3.65rem; }
   .stats > button { padding-inline: .42rem; }
 }

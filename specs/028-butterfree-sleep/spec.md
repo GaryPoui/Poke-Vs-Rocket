@@ -4,6 +4,7 @@ Como jugador, quiero que Butterfree interrumpa al atacante durante dos segundos 
 
 - FR-001 El sueño reactivo dura 40 ticks. La recarga dura 200 ticks desde que se activa la habilidad.
 - FR-002 Al seleccionar a Butterfree, el HUD muestra la recarga en segundos o el estado listo, según el tick de combate. La Pokédex muestra los valores del catálogo.
+- FR-003 El HUD conserva las estadísticas y los botones dentro de la superficie móvil horizontal en Chromium y WebKit.
 
 ## Aceptación
 
