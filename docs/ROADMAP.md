@@ -21,4 +21,4 @@ Fundación (001) → combate, tablero, emergencia y entrada de batalla (002) →
 
 ## Estado de Kanto
 
-La primera versión pública cubre los quince niveles, tienda e inventario iniciales, fichas, Pokédex, Zapdos como recompensa del jefe final, respaldo de cuenta y PWA. Se comprobó en Chromium y WebKit con perfiles móviles simulados. Para cerrar el pase de pulido quedan las pruebas en dispositivos físicos, los sprites autorizados y las ampliaciones del catálogo y de objetos previstas. [Bitácora](../BITACORA.md) · [Juego web](https://poke-vs-rocket.vercel.app/).
+La versión pública cubre los quince niveles, tienda e inventario iniciales, fichas, Pokédex, Zapdos como recompensa del jefe final, respaldo de cuenta y PWA. Los sprites autorizados de las once formas jugables están publicados. Quedan las pruebas en dispositivos físicos, el vínculo entre Vercel y GitHub y las ampliaciones previstas del catálogo y los objetos. [Bitácora](../BITACORA.md) · [Juego web](https://poke-vs-rocket.vercel.app/).

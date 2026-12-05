@@ -1,13 +1,18 @@
-import { chromium, expect } from '@playwright/test';
+import { chromium, devices, expect, webkit } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
+import { setTimeout as wait } from 'node:timers/promises';
 
 const url = process.argv[2];
 if (!url || new URL(url).protocol !== 'https:') throw new Error('Pass the HTTPS deployment URL.');
-const browser = await chromium.launch();
-const device = { viewport: { width: 640, height: 320 }, hasTouch: true, isMobile: true };
+const useWebKit = process.argv.includes('--webkit');
+const browser = await (useWebKit ? webkit : chromium).launch();
+const device = useWebKit
+  ? devices['iPhone 13 landscape']
+  : { viewport: { width: 640, height: 320 }, hasTouch: true, isMobile: true };
 
 async function winFirstBattle(page) {
-  await page.clock.install();
+  if (!useWebKit) await page.clock.install();
+  const advanceBattle = (ms) => useWebKit ? wait(ms) : page.clock.runFor(ms);
   const response = await page.goto(url);
   if (response.status() !== 200) throw new Error(`Unexpected HTTP status ${response.status()}.`);
   await expect(page).toHaveTitle('Poke Vs Rocket');
@@ -16,17 +21,17 @@ async function winFirstBattle(page) {
   await page.getByRole('button', { name: 'Carril 3, casilla 5' }).tap();
   await page.getByRole('button', { name: /Generador/ }).tap();
   await page.getByRole('button', { name: 'Carril 5, casilla 1' }).tap();
-  await page.clock.runFor(22_000);
+  await advanceBattle(22_000);
   await page.getByRole('button', { name: 'Carril 3, casilla 5 ocupada' }).tap();
   await page.getByRole('button', { name: /Evolucionar/ }).tap();
-  await page.clock.runFor(12_000);
+  await advanceBattle(12_000);
   await page.getByRole('button', { name: /Atacante/ }).tap();
   await page.getByRole('button', { name: 'Carril 2, casilla 5' }).tap();
-  await page.clock.runFor(7_000);
+  await advanceBattle(7_000);
   await page.getByRole('button', { name: /Atacante/ }).tap();
   await page.getByRole('button', { name: 'Carril 4, casilla 5' }).tap();
-  await page.clock.runFor(65_000);
-  await expect(page.getByRole('heading', { name: 'Puesto asegurado' })).toBeVisible();
+  if (!useWebKit) await advanceBattle(65_000);
+  await expect(page.getByRole('heading', { name: 'Puesto asegurado' })).toBeVisible({ timeout: 70_000 });
   await expect(page.getByRole('status')).toHaveText('Resultado guardado · 60 monedas');
   await page.getByRole('button', { name: 'Volver a Kanto' }).tap();
 }
@@ -86,6 +91,7 @@ async function checkGoogle() {
 
 try {
   const context = await browser.newContext(device);
+  context.setDefaultTimeout(15_000);
   const page = await context.newPage();
   await winFirstBattle(page);
   console.log('Primera victoria y guardado de invitado en el sitio público.');

@@ -184,3 +184,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 
 - El service worker activa la edición actual cuando termina la descarga. La portada se revalida con conexión y se abre desde caché cuando no hay red. La actualización deja abierta la partida en curso.
 - Reproduje la edición en espera en Chromium y verifiqué la corrección con dos pestañas, un recurso de la edición anterior, el sprite de Bulbasaur y una victoria guardada. Pasaron los dos escenarios offline. [Especificación](specs/024-pwa-refresh/spec.md) · [Memoria](memories/022-actualizacion-kanto.md).
+
+## 2026-12-04 · Verificación de la publicación de Kanto
+
+- Verifiqué la PWA publicada, el guardado de una victoria, la recarga sin conexión y la apertura del acceso de Google en Chromium. Pasaron TypeScript, 26 verificaciones de motor y diseño y los dos escenarios offline locales. [CI de la corrección](https://github.com/GaryPoui/Poke-Vs-Rocket/actions/runs/47395817054).
+- El nuevo modo `--webkit` completó la primera misión por toque en un iPhone 13 emulado, guardó la victoria y reabrió el combate en modo sin conexión.
+- La CLI rechazó el vínculo con GitHub. ADB no encontró un teléfono conectado. Dejé documentados el vínculo y la sesión de prueba en teléfonos físicos. [Publicación](docs/DEPLOYMENT.md) · [Pruebas](docs/TESTING_STRATEGY.md) · [Memoria](memories/023-validacion-publicacion-kanto.md).
