@@ -44,7 +44,7 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
   await page.getByRole('button', { name: 'Carril 3, casilla 5' }).tap();
   await expect(page.getByRole('button', { name: 'Carril 3, casilla 5 ocupada' })).toHaveAttribute('title', 'Lapras');
   await expect.poll(() => page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
-    const pixels = canvas.getContext('2d')!.getImageData(420, 100, 56, 50).data;
+    const pixels = canvas.getContext('2d')!.getImageData(420, Math.floor(canvas.height / 2) - 25, 56, 50).data;
     let count = 0;
     for (let i = 0; i < pixels.length; i += 4) {
       if (pixels[i] === 58 && pixels[i + 1] === 123 && pixels[i + 2] === 165) count += 1;
@@ -53,7 +53,7 @@ test('Lapras enters the field when a flooded route victory is saved', async ({ p
   })).toBeGreaterThan(25);
 
   const pixels = () => page.locator('canvas').evaluate((canvas: HTMLCanvasElement) =>
-    Array.from(canvas.getContext('2d')!.getImageData(420, 100, 56, 50).data));
+    Array.from(canvas.getContext('2d')!.getImageData(420, Math.floor(canvas.height / 2) - 25, 56, 50).data));
   await page.clock.runFor(850);
   const staticFrame = await pixels();
   await page.clock.runFor(750);

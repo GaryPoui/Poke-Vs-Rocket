@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import catalog from '../../content/first-battle.json' with { type: 'json' };
 import { createMissionBattle } from '../game/core/first-battle.ts';
 import { lookup } from '../game/core/content.ts';
@@ -63,9 +63,44 @@ function speciesName(unit: Unit) {
 }
 
 export function BattleApp() {
+  const screen = useRef<HTMLDivElement>(null);
+  const [fullScreen, setFullScreen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    const update = () => setFullScreen(Boolean(screen.current && document.fullscreenElement === screen.current));
+    document.addEventListener('fullscreenchange', update);
+    return () => document.removeEventListener('fullscreenchange', update);
+  }, []);
+
+  async function toggleFullscreen() {
+    const element = screen.current;
+    if (!element) return;
+    if (document.fullscreenElement === element) await document.exitFullscreen().catch(() => undefined);
+    else if (expanded) setExpanded(false);
+    else if (document.fullscreenEnabled && element.requestFullscreen) {
+      try {
+        await element.requestFullscreen();
+      } catch {
+        setExpanded(true);
+      }
+    } else setExpanded(true);
+  }
+
+  const label = fullScreen ? 'Salir de pantalla completa' : expanded ? 'Salir de vista ampliada' : 'Pantalla completa';
+  const control = <button className="fullscreen-toggle" type="button" aria-label={label} title={label}
+    aria-pressed={fullScreen || expanded} onClick={() => void toggleFullscreen()}>
+    <span aria-hidden="true">{fullScreen || expanded ? '×' : '⛶'}</span>
+  </button>;
+
+  return <div ref={screen} className="game-screen" data-expanded={expanded} onKeyDown={(event) => {
+    if (expanded && event.key === 'Escape' && !event.currentTarget.querySelector('dialog[open]')) setExpanded(false);
+  }}><BattleContent fullscreenControl={control} /></div>;
+}
+
+function BattleContent({ fullscreenControl }: { fullscreenControl: ReactNode }) {
   const { audio, sound, soundAvailable, toggleSound, unlock } = useBattleAudio();
   const canvas = useRef<HTMLDivElement>(null);
-  const terminal = useRef<HTMLElement>(null);
   const battle = useRef<ReturnType<typeof createMissionBattle> | null>(null);
   const live = useRef<BattleSnapshot | null>(null);
   const feedback = useRef<Feedback[]>([]);
@@ -84,8 +119,6 @@ export function BattleApp() {
   const [wins, setWins] = useState<readonly string[]>([]);
   const [striker, setStriker] = useState<Striker>('attacker');
   const [paused, setPaused] = useState(false);
-  const [fullScreen, setFullScreen] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   const [portrait, setPortrait] = useState(() => matchMedia(orientation).matches);
   const [selection, setSelection] = useState<FieldRole | null>(null);
   const [unitId, setUnitId] = useState<number | null>(null);
@@ -128,31 +161,14 @@ export function BattleApp() {
     const media = matchMedia(orientation);
     const resize = () => setPortrait(media.matches);
     const visibility = () => { if (document.hidden) setPaused(true); };
-    const fullscreen = () => setFullScreen(Boolean(terminal.current && document.fullscreenElement === terminal.current));
     media.addEventListener('change', resize);
     document.addEventListener('visibilitychange', visibility);
-    document.addEventListener('fullscreenchange', fullscreen);
     void refreshProfile().catch(() => setNotice('El navegador no pudo abrir el guardado.'));
     return () => {
       media.removeEventListener('change', resize);
       document.removeEventListener('visibilitychange', visibility);
-      document.removeEventListener('fullscreenchange', fullscreen);
     };
   }, []);
-
-  async function toggleFullscreen() {
-    const field = terminal.current;
-    if (!field) return;
-    if (document.fullscreenElement === field) await document.exitFullscreen().catch(() => undefined);
-    else if (expanded) setExpanded(false);
-    else if (document.fullscreenEnabled && field.requestFullscreen) {
-      try {
-        await field.requestFullscreen();
-      } catch {
-        if (terminal.current === field) setExpanded(true);
-      }
-    } else setExpanded(true);
-  }
 
   useEffect(() => {
     const parent = canvas.current;
@@ -161,10 +177,9 @@ export function BattleApp() {
     let dispose: (() => void) | undefined;
     void import('../game/rendering/battle-view.ts').then(({ mountBattleView }) => {
       if (!active) return;
-      const game = mountBattleView(parent, mission, () => live.current, () => feedback.current, () => {
+      dispose = mountBattleView(parent, mission, () => live.current, () => feedback.current, () => {
         if (active) setSceneStatus('ready');
       });
-      dispose = () => game.destroy(true);
     }).catch(() => { if (active) setSceneStatus('error'); });
     return () => { active = false; dispose?.(); };
   }, [hasBattle, mission, sceneRetry]);
@@ -335,11 +350,6 @@ export function BattleApp() {
   }
 
   function returnToCampaign(advance: boolean) {
-    if (terminal.current && document.fullscreenElement === terminal.current) {
-      void document.exitFullscreen().catch(() => undefined);
-    }
-    setFullScreen(false);
-    setExpanded(false);
     battle.current = null;
     live.current = null;
     commands.current = [];
@@ -409,6 +419,7 @@ export function BattleApp() {
   }
 
   if (!state) return <FieldBriefing portrait={portrait} start={() => void start()} last={last}
+    fullscreenControl={fullscreenControl}
     shop={{ coins, fieldBatteries, buying, notice: shopNotice, onPurchase: () => void buyBattery() }}
     rewards={{ ...rewards, drawing, notice: rewardNotice, onDraw: () => void drawPrize() }}
     equipping={equipping} equippedBattery={equippedBattery} onEquip={setEquippedBattery} startError={startError}
@@ -424,12 +435,7 @@ export function BattleApp() {
   const warningLane = boss?.movesAt !== undefined && boss.movesAt - state.tick <= 35 ? boss.nextLane : undefined;
   const blockedLabel = mission.theme === 'bridge' ? 'agua' : mission.theme === 'nursery' ? 'bancal' : 'bloqueada';
   const produced = feedback.current.reduce((total, effect) => effect.type === 'income' ? total + effect.energy : total, 0);
-  const screenLabel = fullScreen ? 'Salir de pantalla completa' : expanded ? 'Salir de vista ampliada' : 'Pantalla completa';
-
-  return <main ref={terminal} className="field-terminal" data-terrain={mission.theme} data-expanded={expanded}
-    onKeyDown={(event) => {
-      if (expanded && event.key === 'Escape' && !exitDialog.current?.open) setExpanded(false);
-    }}>
+  return <main className="field-terminal" data-terrain={mission.theme}>
     <div className="mission-desk">
     <header className="hud">
       <div className="title"><span>KANTO · MISIÓN {mission.order}</span><h1>{level.title}</h1></div>
@@ -444,10 +450,7 @@ export function BattleApp() {
         <span className="round"><small>Oleada {state.wave}/{level.waves.length}</small>
           <progress aria-label="Avance de oleadas" value={state.wave} max={level.waves.length} />
           <span>{seconds !== null ? `Próxima en ${seconds} s` : 'Última defensa'}</span></span>
-        <button className="fullscreen-toggle" type="button" aria-label={screenLabel} title={screenLabel}
-          aria-pressed={fullScreen || expanded} onClick={() => void toggleFullscreen()}>
-          <span aria-hidden="true">{fullScreen || expanded ? '×' : '⛶'}</span>
-        </button>
+        {fullscreenControl}
         {!state.result && <button type="button" onClick={() => {
           if (paused && sound) unlock();
           setPaused(!paused);

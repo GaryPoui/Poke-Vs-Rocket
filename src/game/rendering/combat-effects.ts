@@ -7,15 +7,16 @@ const shotColors: Readonly<Record<string, number>> = {
   pikachu: 0xffec75, zapdos: 0xffd467,
 };
 
-export function drawFeedback(g: Phaser.GameObjects.Graphics, effect: Feedback, age: number, reduced: boolean) {
+export function drawFeedback(g: Phaser.GameObjects.Graphics, effect: Feedback, age: number, reduced: boolean, laneScale: number) {
+  const y = effect.y * laneScale;
   if (effect.type === 'pulse') {
-    const height = reduced ? 4 : 24;
+    const height = reduced ? 4 : 24 * Math.min(1, laneScale);
     g.fillStyle(0x8be3d5, reduced ? 0.7 : (15 - age) / 20)
-      .fillRect(GRID_LEFT, effect.y - height / 2, GRID_WIDTH, height);
+      .fillRect(GRID_LEFT, y - height / 2, GRID_WIDTH, height);
     return;
   }
 
-  const { x, y } = effect;
+  const { x } = effect;
   if (effect.type === 'income') {
     const top = y - (reduced ? 20 : 13 + age);
     g.fillStyle(0x302924, 0.9).fillCircle(x + 12, top, 7);
@@ -40,9 +41,26 @@ export function drawFeedback(g: Phaser.GameObjects.Graphics, effect: Feedback, a
   if (!reduced && effect.friendly && age < 4 && distance > 8) {
     const head = muzzle + distance * (age + 1) / 4;
     const tail = Math.max(muzzle, head - (electric ? 26 : 18));
-    g.lineStyle(3, color, 0.88).lineBetween(tail, y - 4, head, y - 4);
-    if (electric) g.lineStyle(2, 0xfff6cc).lineBetween(head - 9, y - 9, head - 3, y - 4);
-    g.fillStyle(color).fillCircle(head, y - 4, 4).fillStyle(0xfffbed).fillCircle(head, y - 4, 2);
+    const center = y - 4;
+    if (electric) {
+      const middle = (tail + head) / 2;
+      g.lineStyle(3, color).lineBetween(tail, center, middle - 3, center + 3)
+        .lineBetween(middle - 3, center + 3, middle + 3, center - 5)
+        .lineBetween(middle + 3, center - 5, head, center);
+      g.fillStyle(0xfff6cc).fillCircle(head, center, 2);
+    } else if (effect.style === 'tank') {
+      g.fillStyle(color, 0.7).fillCircle(tail + 3, center + 3, 2).fillCircle(head - 7, center - 2, 3);
+      g.fillStyle(color).fillEllipse(head, center, 10, 7);
+      g.fillStyle(0xeefaff).fillCircle(head + 2, center - 1, 1.5);
+    } else if (effect.style === 'lapras') {
+      g.lineStyle(2, color, 0.6).lineBetween(tail, center, head - 3, center);
+      g.fillStyle(color).fillTriangle(head - 5, center, head + 5, center, head, center - 5)
+        .fillTriangle(head - 5, center, head + 5, center, head, center + 5);
+      g.fillStyle(0xf0ffff).fillCircle(head, center, 2);
+    } else {
+      g.lineStyle(3, color, 0.88).lineBetween(tail, center, head, center);
+      g.fillStyle(color).fillCircle(head, center, 4).fillStyle(0xfffbed).fillCircle(head, center, 2);
+    }
     return;
   }
   const spread = reduced ? 6 : 4 + age;

@@ -196,3 +196,9 @@ Registro acumulativo del proyecto. Cada bloque agrega el alcance, las decisiones
 - El tablero aprovecha el ancho disponible. El HUD reordena controles y lectura de energía, y el botón ⛶ activa pantalla completa o la vista ampliada del navegador.
 - Los Pokémon reaccionan al atacar y el tablero muestra proyectiles, impactos, despliegues y energía producida. Nueve sprites originales distinguen a los agentes, operativos y vehículos del Equipo Rocket.
 - Revisé los encuadres de escritorio y de 640 × 320. Chromium verificó pantalla completa nativa, vista ampliada, un proyectil salido de Bulbasaur frente al recluta y el aviso de +12 por Caterpie. [Especificación](specs/025-immersive-battle/spec.md) · [Memoria](memories/024-combate-pantalla-completa.md).
+
+## 2026-12-04 · Kanto de borde a borde
+
+- La portada llena el ancho y el alto disponibles. En escritorio amplio, la ruta y el equipo comparten la franja inferior. El control de pantalla completa está disponible antes de iniciar una misión y se conserva al volver a Kanto.
+- El tablero ocupa la superficie entre el HUD y los controles. Al redimensionar, los sprites conservan su proporción y los carriles siguen alineados con las casillas.
+- Los disparos eléctricos, el agua y el hielo tienen siluetas distintas. El avance del Equipo Rocket deja polvo en los carriles. Revisé capturas a 1920 × 998 y 640 × 320, las transiciones de vista y la apertura offline. [Especificación](specs/026-full-viewport/spec.md) · [Memoria](memories/025-kanto-de-borde-a-borde.md).

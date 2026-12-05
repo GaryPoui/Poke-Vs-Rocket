@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import type { BattleResult } from '../game/core/types.ts';
 import { canPlay, missions } from '../game/core/missions.ts';
 import type { Mission } from '../game/core/missions.ts';
@@ -107,6 +108,7 @@ function EvolutionGuide({ pokemon }: { pokemon: FieldPokemon }) {
 }
 
 interface BriefingProps {
+  fullscreenControl: ReactNode;
   portrait: boolean;
   start: () => void;
   last: BattleResult | null;
@@ -129,7 +131,7 @@ interface BriefingProps {
 export function FieldBriefing({
   portrait, start, last, shop, rewards, equipping, equippedBattery, onEquip, onRestore, startError,
   mission, wins, squad, onStriker, select,
-  sound, onSound,
+  sound, onSound, fullscreenControl,
 }: BriefingProps) {
   const pokedex = useRef<HTMLDialogElement>(null);
   const route = useRef<HTMLElement>(null);
@@ -166,6 +168,7 @@ export function FieldBriefing({
 
   function revealBriefing() {
     missionHeading.current?.focus({ preventScroll: true });
+    missionHeading.current?.closest('.game-screen')?.scrollTo(0, 0);
     window.scrollTo(0, 0);
   }
   return <main className={`landing ${mission.theme}`}>
@@ -178,6 +181,7 @@ export function FieldBriefing({
           <KantoRewards {...rewards} />
           {canUseCloud && <button className="pokedex-button" type="button" disabled={offline}
             onClick={() => setAccount(true)}>Cuenta</button>}
+          {fullscreenControl}
         </div>
       </header>
       <section className="mission-hero" aria-labelledby="mission-title">

@@ -20,15 +20,22 @@ export function mountBattleView(
   read: () => BattleSnapshot | null,
   readFeedback: () => readonly Feedback[],
   ready: () => void,
-): Phaser.Game {
+): () => void {
   const { level } = mission;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const measureHeight = () => parent.clientWidth && parent.clientHeight
+    ? Math.max(1, Math.round(FIELD_WIDTH * parent.clientHeight / parent.clientWidth))
+    : FIELD_HEIGHT;
+  let height = measureHeight();
+  const resize = new ResizeObserver(() => { height = measureHeight(); });
   class Field extends Phaser.Scene {
     #actors = new Map<number, Phaser.GameObjects.Image>();
+    #terrain?: Phaser.GameObjects.Image;
     #shadows?: Phaser.GameObjects.Graphics;
     #effects?: Phaser.GameObjects.Graphics;
     #last?: BattleSnapshot | null;
     #lastReducedMotion?: boolean;
+    #layoutHeight = 0;
 
     preload() {
       for (const [stage, art] of Object.entries(pokemonArt)) {
@@ -43,7 +50,7 @@ export function mountBattleView(
 
     create() {
       this.textures.addCanvas('field', fieldCanvas(mission));
-      this.add.image(0, 0, 'field').setOrigin(0).setScale(2);
+      this.#terrain = this.add.image(0, 0, 'field').setOrigin(0);
       for (const sprite of Object.keys(sprites) as Sprite[]) {
         this.textures.addCanvas(sprite, spriteCanvas(sprite));
       }
@@ -63,8 +70,16 @@ export function mountBattleView(
       const state = read();
       const g = this.#effects;
       const shadows = this.#shadows;
+      const resized = this.#layoutHeight !== height;
       const reducedMotion = motion.matches;
-      if (!g || !shadows || (state === this.#last && reducedMotion === this.#lastReducedMotion)) return;
+      if (!g || !shadows || (!resized && state === this.#last && reducedMotion === this.#lastReducedMotion)) return;
+      if (resized) {
+        if (this.scale.height !== height) this.scale.resize(FIELD_WIDTH, height);
+        this.#terrain?.setDisplaySize(FIELD_WIDTH, height);
+        this.#layoutHeight = height;
+      }
+      const laneScale = height / FIELD_HEIGHT;
+      const sizeFit = Math.min(1, laneScale);
       const previous = this.#last?.attemptId === state?.attemptId ? this.#last : null;
       if (this.#last && state?.attemptId !== this.#last.attemptId) {
         for (const image of this.#actors.values()) image.destroy();
@@ -99,7 +114,8 @@ export function mountBattleView(
         const walking = !defender && !reducedMotion && enemyPositions.get(entity.id) !== entity.x;
         const imageFrame = defender ? (hasArtwork ? frame : undefined)
           : rocketFrame(id as RocketId, state.tick - entity.deployedAt, walking);
-        const { x, y } = point(entity, level);
+        const { x, y: laneCenter } = point(entity, level);
+        const y = laneCenter * laneScale;
         visible.add(entity.id);
         let image = this.#actors.get(entity.id);
         if (!image) {
@@ -110,26 +126,33 @@ export function mountBattleView(
         else if (imageFrame !== undefined && String(image.frame.name) !== String(imageFrame)) image.setFrame(imageFrame);
         const boss = !defender && entity.movesAt !== undefined;
         const size = boss || (defender && id.endsWith('-3')) ? 43 : id.endsWith('-2') ? 41 : 37;
-        const scale = size / Math.max(image.width, image.height);
+        const scale = size * sizeFit / Math.max(image.width, image.height);
         const attackAge = attackTicks.get(entity.id) ?? 8;
         const thrust = reducedMotion ? 0 : Math.max(0, 1 - attackAge / 5);
         const idle = defender && !art?.idle && !reducedMotion ? Math.sin((state.tick + entity.id * 7) / 6) : 0;
-        image.setPosition(x + thrust * (defender ? 5 : -4), y + 16 + idle)
+        image.setPosition(x + thrust * (defender ? 5 : -4), y + (16 + idle) * sizeFit)
           .setScale(scale * (1 + thrust * 0.12), scale * (1 - thrust * 0.08 + idle * 0.02))
           .setFlipX(hasArtwork);
-        shadows.fillStyle(0x132014, 0.36).fillEllipse(x, y + 14, boss ? 39 : 29, 8);
+        shadows.fillStyle(0x132014, 0.36).fillEllipse(x, y + 14 * sizeFit, boss ? 39 : 29, 8 * sizeFit);
+        if (walking && imageFrame === 0) {
+          const phase = (state.tick - entity.deployedAt) % 4;
+          shadows.fillStyle(0xf0d593, 0.38 - phase * 0.06)
+            .fillCircle(x + 15 + phase, y + 12 * sizeFit, 2 + phase * 0.35)
+            .fillCircle(x + 20 + phase, y + 14 * sizeFit, 1.5);
+        }
         if (boss && entity.shielded) {
-          g.lineStyle(2, 0xb2e8eb, 0.85).strokeRoundedRect(x - 24, y - 24, 48, 42, 6);
+          g.lineStyle(2, 0xb2e8eb, 0.85).strokeRoundedRect(x - 24, y - 24 * sizeFit, 48, 42 * sizeFit, 6);
         }
         if (!defender && entity.escapesAt !== undefined) {
-          g.lineStyle(2, 0xffde86, 0.9).strokeCircle(x, y - 3, 22);
+          g.lineStyle(2, 0xffde86, 0.9).strokeEllipse(x, y - 3, 44, 44 * sizeFit);
         }
         if (!defender && state.tick < (entity.chilledUntil ?? 0)) {
-          g.lineStyle(2, 0xc1f6ff, 0.83).strokeEllipse(x, y + 11, 31, 9);
+          g.lineStyle(2, 0xc1f6ff, 0.83).strokeEllipse(x, y + 11 * sizeFit, 31, 9 * sizeFit);
         }
-        g.fillStyle(0x1c2824).fillRect(x - 14, y + 18, 28, 3);
+        const healthY = y + 18 * sizeFit;
+        g.fillStyle(0x1c2824).fillRect(x - 14, healthY, 28, 3);
         g.fillStyle(defender ? 0xb5ed94 : 0xffaa83).fillRect(
-          x - 13, y + 19, 26 * entity.hp / (health.get(id) ?? entity.hp), 1,
+          x - 13, healthY + 1, 26 * entity.hp / (health.get(id) ?? entity.hp), 1,
         );
       }
       for (const [id, image] of this.#actors) {
@@ -138,14 +161,16 @@ export function mountBattleView(
           this.#actors.delete(id);
         }
       }
-      for (const effect of effects) drawFeedback(g, effect, state.tick - effect.tick, reducedMotion);
+      for (const effect of effects) drawFeedback(g, effect, state.tick - effect.tick, reducedMotion, laneScale);
     }
   }
 
-  return new Phaser.Game({
-    type: Phaser.CANVAS, parent, width: FIELD_WIDTH, height: FIELD_HEIGHT, scene: Field,
+  const game = new Phaser.Game({
+    type: Phaser.CANVAS, parent, width: FIELD_WIDTH, height, scene: Field,
     pixelArt: true, banner: false, autoFocus: false,
     audio: { noAudio: true },
     input: { mouse: false, touch: false, keyboard: false },
   });
+  resize.observe(parent);
+  return () => { resize.disconnect(); game.destroy(true); };
 }
